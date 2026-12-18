@@ -62,6 +62,68 @@ def verify(view):
     def read(selector):
         return js(f"document.querySelector({json.dumps(selector)}).textContent")
 
+    def voice_replay(doc):
+        phase = "document.querySelector('#mic-room').dataset.phase"
+        panel = "document.querySelector('#voice-space')"
+
+        def capture(name):
+            if os.environ.get("GUANYAN_REPLAY_QA") == "1":
+                folder = ROOT / ".runtime" / "replay"
+                folder.mkdir(exist_ok=True, parents=True)
+                assert view.grab().save(str(folder/(name+".png")))
+
+        click("#talk-immerse")
+        assert "实测回放" in read("#talk-dlg-title")
+        assert not js("document.querySelector('#mic-start').getClientRects().length")
+        assert not js("document.querySelector('#mic-permit').getClientRects().length")
+        click("#mic-ideas")
+        assert js("document.querySelector('#mic-review').checked")
+        capture("options")
+        click("#mic-example")
+        until(lambda: js(f"{panel}.open && {phase}==='listen'"))
+        assert "离线实测回放" in read("#space-device")
+        until(lambda: "暂判" in read("#mic-cue"))
+        capture("listen")
+        until(lambda: js(f"{phase}==='review'"))
+        assert "偏负向" in read("#mic-cue")
+        assert "开口就忘词" in js("document.querySelector('#mic-edit').value")
+        for w,h in [(1366,768),(1024,640),(375,812)]:
+            view.resize(w,h)
+            wait(200)
+            assert js(f"{panel}.scrollWidth <= innerWidth+1")
+            assert js("document.querySelector('.space-face').getBoundingClientRect().width>150")
+            assert js("document.querySelector('.space-pond').getBoundingClientRect().width>=innerWidth-20")
+            assert js("document.querySelector('#mic-next').getBoundingClientRect().bottom <= innerHeight+1")
+            capture("review-"+str(w))
+        view.resize(1366,768)
+        wait(180)
+        click("#mic-trace")
+        until(lambda: js(f"!!{doc}?.querySelector('[data-step]')"))
+        assert "语音样例" in read("#research-heading") and "偏负向" in js(f"{doc}.body.innerText")
+        capture("decision")
+        click("#close-research")
+        assert js(f"{panel}.open && {phase}==='review'")
+        click("#mic-adopt")
+        assert js("document.querySelector('#mic-trace').hidden")
+        click("#mic-adopt")
+        js("window.originalExample = document.querySelector('#mic-edit').value")
+        js("(()=>{let e=document.querySelector('#mic-edit');e.value='我觉得还好';e.dispatchEvent(new Event('input'))})()")
+        assert js("document.querySelector('#mic-trace').hidden && document.querySelector('#mic-use').hidden")
+        js("(()=>{let e=document.querySelector('#mic-edit');e.value=originalExample;e.dispatchEvent(new Event('input'))})()")
+        assert not js("document.querySelector('#mic-trace').hidden")
+        click("#mic-next")
+        until(lambda: js(f"{panel}.dataset.speaking==='true'"))
+        assert "开头这一句" in read("#space-reply")
+        capture("reply")
+        until(lambda: js(f"{phase}==='done'"), 14)
+        click("#mic-repeat")
+        until(lambda: js(f"{phase}==='repeat'"))
+        click("#mic-pause")
+        click("#mic-end")
+        assert js(f"!{panel}.open && document.querySelector('#talk-auto').getAttribute('aria-pressed')==='false'")
+        assert not page.errors, page.errors
+        print("PASS: offline voice sample, audio clock, C2 trace, opt-out, reply and repeat", flush=True)
+
     def fits():
         assert js("document.documentElement.scrollWidth <= innerWidth")
         assert js("innerWidth < 901 || document.querySelector('#continue').getBoundingClientRect().bottom <= innerHeight")
@@ -107,6 +169,17 @@ def verify(view):
         click("#close-compare")
         click("#stamps button:nth-child(2)")
         assert "2.5" in read("#fusion-head")
+        doc = "document.querySelector('#research-page').contentDocument"
+        click("#open-decision")
+        until(lambda: js(f"""!!{doc}?.querySelector('[data-index="1"][aria-pressed=true]')"""))
+        assert js(f"{doc}.querySelectorAll('[data-step]').length")==4
+        assert js(f"{doc}.documentElement.scrollWidth <= {doc}.documentElement.clientWidth+1")
+        click("#close-research")
+        if i in (0,4):
+            click("#open-lab")
+            until(lambda: js(f"!!{doc}?.querySelector('[data-kpi]')"))
+            assert js(f"{doc}.documentElement.scrollWidth <= {doc}.documentElement.clientWidth+1")
+            click("#close-research")
         click("#continue")
         click("#continue")
         expected = {"negative":"break","neutral":"grounding","positive":"task_split"}[tone]
@@ -122,6 +195,7 @@ def verify(view):
         assert js("document.querySelector('#walk-stage').clientHeight >= 200")
         assert js("document.querySelector('.talk-header').scrollWidth <= document.querySelector('.talk-header').clientWidth+1")
         if i == 0:
+            voice_replay(doc)
             click("#talk-voice-settings")
             assert "本机" in read("#reply-provider")
             assert not js("document.querySelector('#reply-enabled').checked")

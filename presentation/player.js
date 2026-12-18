@@ -2,13 +2,72 @@ import {mountWalkthrough} from "studio/walkthrough.js";
 import {MOODS} from "studio/observation.js";
 
 const $ = id => document.getElementById(id);
-const {items,sounds} = JSON.parse($('payload').textContent);
+const {items,sounds,labDoc,utterance} = JSON.parse($('payload').textContent);
 $('payload').remove();
 const video = $('video');
 const canvas = $('wave');
 const ctx = canvas.getContext('2d');
 const frame = $('screen');
-const walk = mountWalkthrough(leave, name=>sounds[name]);
+// This adapter has no device or network methods. The decoded audio is the
+// only clock for the saved meter readings and the two C2 prefix results.
+function sampleReplay() {
+  let emit, active=null, pending=0, last=0;
+  function stop() {
+    cancelAnimationFrame(pending);
+    if(active) {
+      active.onended=active.onerror=null;
+      active.pause();
+      active=null;
+    }
+  }
+  return {
+    replayOnly:true,
+    onVoice(listener){emit=listener;},
+    inspecting:()=>$('research-dialog').open,
+    async voiceInput({turn,action,device,allowMic}) {
+      if(action==='stop') {if(turn===last) {stop();last=0;} return;}
+      if(action==='inspect' && turn===last && !active) {
+        openResearch('C2 决策过程 · 语音样例',utterance.decisionDoc);
+        return;
+      }
+      if(action!=='start' || device!=='example' || allowMic!==false) throw new Error('只支持离线回放。');
+      stop();
+      last=turn;
+      const audio=active=new Audio(sounds['voice-example.wav']);
+      audio.volume=.65;
+      let pos=0;
+      function advance() {
+        if(active!==audio) return;
+        while(pos<utterance.events.length && utterance.events[pos][0]<=audio.currentTime) {
+          const [elapsed,value,packet]=utterance.events[pos++];
+          emit(typeof value==='number'?{type:'meter',level:value,elapsed,turn}:
+            {type:'preview',text:value,packet,turn});
+        }
+        if(!audio.ended) pending=requestAnimationFrame(advance);
+      }
+      audio.onerror=()=>{
+        if(active!==audio) return;
+        stop();
+        emit({type:'error',turn,message:'语音回放失败，请重新打开完整的演示文件。'});
+      };
+      audio.onended=()=>{
+        if(active!==audio) return;
+        stop();
+        emit({type:'processing',turn});
+        emit({type:'final',...utterance.final,turn,trace:true});
+      };
+      try {await audio.play();} catch {
+        if(active!==audio) return;
+        stop();
+        throw new Error('浏览器未能播放这段音频，请允许声音后重试。');
+      }
+      if(active!==audio) return;
+      emit({type:'listening',turn});
+      advance();
+    }
+  };
+}
+const walk = mountWalkthrough(leave, name=>sounds[name],{replay:sampleReplay()});
 const svgNS = 'http://www.w3.org/2000/svg';
 let clip, pointing, current, finished, previousFrame, request, group = -1;
 const word = (id,value) => {$(id).textContent=value;};
@@ -190,7 +249,7 @@ $('continue').onclick=()=>{
   $('player').hidden=true;
   $('home-link').hidden=false;
   word('page-title','调节与复测');
-  word('subtitle','在聊天里核对感受，体验推荐练习，再对比两次现场自评。');
+  word('subtitle','核对感受，点「沉浸陪伴」回放语音样例，或选择练习并复测。');
   walk.open(clip.packet);
 };
 $('open-compare').onclick=()=>{
@@ -208,6 +267,24 @@ $('open-compare').onclick=()=>{
   $('comparison').showModal();
 };
 $('close-compare').onclick=()=>$('comparison').close();
+const research=$('research-dialog'), paper=$('research-page');
+function openResearch(title,source,selected=-1) {
+  video.pause();
+  word('close-research',$('player').hidden?'返回陪伴':'返回演示');
+  paper.title=$('research-heading').textContent=title;
+  paper.onload=()=>{
+    const doc=paper.contentDocument;
+    if (!doc || !research.open) return;
+    if (selected>=0) doc.querySelector(`[data-index="${selected}"]`)?.click();
+    doc.addEventListener('keydown',e=>{if (e.key==='Escape') research.close()});
+  };
+  paper.srcdoc=source;
+  research.showModal();
+}
+$('open-lab').onclick=()=>openResearch('算法实验与评估中心',labDoc);
+$('open-decision').onclick=()=>openResearch('C2 决策过程 · '+clip.title,clip.decisionDoc,current);
+$('close-research').onclick=()=>research.close();
+research.onclose=()=>{paper.onload=null;paper.removeAttribute('srcdoc')};
 $('full').hidden=!document.fullscreenEnabled;
 $('full').onclick=async()=>{
   if (document.fullscreenElement) await document.exitFullscreen();
@@ -216,7 +293,7 @@ $('full').onclick=async()=>{
 document.onfullscreenchange=()=>{$('full').querySelector('span').textContent=document.fullscreenElement?'退出全屏':'全屏演示';};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){video.pause();walk.suspend();}});
 document.addEventListener('keydown',e=>{
-  if ($('player').hidden || $('comparison').open || e.target.matches('input,select') || e.ctrlKey || e.altKey || e.metaKey) return;
+  if ($('player').hidden || $('comparison').open || research.open || e.target.matches('input,select') || e.ctrlKey || e.altKey || e.metaKey) return;
   if(e.code==='Space' && !e.repeat) {
     if (e.target.matches('button:focus-visible') && ![frame,$('play')].includes(e.target)) return;
     e.preventDefault();void toggle();

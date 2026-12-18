@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="embedded offline">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; media-src data: blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; media-src data: blob:; img-src data:; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@@TITLE@@</title>
 <style>@@STYLE@@</style>
@@ -25,7 +25,7 @@
 <div id="portable">
   <div class="mast">
     <div class="logotype"><svg><use href="#i-wave"/></svg><div><strong>观颜听语</strong><small>基于音视频多模态的情绪量化与自适应调节系统</small></div></div>
-    <div class="top-controls"><span>本地离线演示</span><button id="full"><svg><use href="#i-full"/></svg> <span>全屏演示</span></button></div>
+    <div class="top-controls"><span>本地离线演示</span><button id="open-lab">算法评估</button><button id="full" aria-label="全屏演示"><svg><use href="#i-full"/></svg> <span>全屏演示</span></button></div>
   </div>
   <div class="title-line"><h1 id="page-title">演示中心</h1><p id="subtitle">回放 C2 实测音视频，查看声音、画面、文字与融合结果。</p>
     <button id="home-link" hidden>←　返回演示中心</button>
@@ -62,7 +62,7 @@
           <button id="continue" class="primary"></button>
         </article>
       </div>
-      <div class="provenance"><span id="source"></span><button id="open-compare">实测对照</button></div>
+      <div class="provenance"><span id="source"></span><button id="open-decision">决策过程</button><button id="open-compare">实测对照</button></div>
       <dialog id="comparison">
         <div class="analysis-heading"><h2 id="compare-heading">C2 实测对照</h2><button id="close-compare">返回演示</button></div>
         <div class="table-wrap"><table><thead><tr><th>输入</th><th>L</th><th>H</th><th>T</th><th>C2 融合</th><th>复核规则</th></tr></thead><tbody id="views"></tbody></table></div>
@@ -74,9 +74,15 @@
     </section>
     @@STUDIO@@
   </main>
+  <dialog id="research-dialog" aria-labelledby="research-heading">
+    <div class="analysis-heading"><h2 id="research-heading"></h2><button id="close-research">返回演示</button></div>
+    <iframe id="research-page" title="实验数据"></iframe>
+  </dialog>
   <details class="notes"><summary>播放说明与素材信息</summary>
     <p>用空格播放或暂停，用左右方向键切换推理节点。回放不连接设备，不发送数据。需要用当前模型重新识别原片时，请在桌面版点击“本机重算”。</p>
+    <p>在任一推理节点打开“决策过程”，可逐步查看教师初判、共识候选、复核条件和最终结果。顶部“算法评估”提供两组实测汇总，可查看混淆矩阵和输入消融。</p>
     <p>点“一键调节与复测”，试着在对话框发“我其实很紧张”，或点“体验档案”更改回应和练习偏好。离线版使用本地引导，不会调用在线模型。访问 DeepSeek 需要使用桌面版并单独授权。</p>
+    <p>在聊天框下选择“沉浸陪伴”，可播放合成发言与 C2 的本机实测记录，修改转写，试听三种 Serena 样例回复。此处按音频进度回放，实时开麦识别需桌面版。</p>
     <p>实测原片来自本机 CH-SIMS v2 和 MER 2023 数据集，仅用于本地答辩演示。未嵌入模型权重、个人档案或访问令牌。</p>
     <p>演示使用 Kevin MacLeod（incompetech.com）的 Meditation Impromptu 02、Windswept、Carefree、Bossa Antigua、Dream Culture 前 30 秒，转为 Opus 并淡出。采用 CC BY 4.0 授权（https://creativecommons.org/licenses/by/4.0/）。三段中文配音来自调节项目内置的 Serena 语音素材。</p>
   </details>

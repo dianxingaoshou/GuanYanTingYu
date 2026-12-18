@@ -55,7 +55,7 @@ def choose(c):
     assert not c.js("document.querySelector('#mic-permit').checked")
 
 
-def check_sample(c, live):
+def check_sample(c, live, immersive=False):
     bridge = c.studio.bridge
     frames = []
     events, audio = [], []
@@ -80,12 +80,20 @@ def check_sample(c, live):
     assert c.text("#talk-auto-label") == "自动朗读"
     c.shot("home")
     choose(c)
+    if immersive:
+        c.click("#mic-immerse")
     c.click("#mic-review")
     c.click("#mic-ideas")
     assert c.js("document.querySelector('#mic-share').checked")
     wait(300)
     c.shot("panel")
     c.click("#mic-example")
+    if immersive:
+        wait_for(lambda: c.w.isFullScreen() and c.shown("#voice-space"))
+        if QApplication.platformName() == "offscreen":
+            c.w.resize(1440, 900)
+        assert "全程不开麦" in c.text("#space-device")
+        c.shot("space-prepare")
     wait_for(lambda: listening or any(e["type"] == "error" for e in events), seconds=125)
     assert listening and bridge.voice.turn.device == "example", "C2 not ready"
     while monotonic()-listening < 30:
@@ -104,6 +112,31 @@ def check_sample(c, live):
     assert last["packet"]["recognition"]["modalities"] == ["audio","text"]
     assert last["packet"]["visual"] == "missing" and not bridge.voice.turn
     assert c.js("document.querySelector('#mic-edit').value") == last["text"]
+    if immersive:
+        assert c.shown("#mic-use") and "C2" in c.text("#mic-cue")
+        assert last.get("trace") and not set(last) & {"_local","decision_inputs","scores"}
+        assert bridge.voice.decision and c.shown("#mic-trace")
+        # For screenshots we explicitly resized the offscreen surface, which
+        # can clear Qt's fullscreen flag. Compare to the actual pre-modal state.
+        window_state = c.w.windowState()
+        c.click("#mic-trace")
+        wait_for(lambda:c.studio.decision_dialog is not None)
+        sheet=c.studio.decision_dialog
+        def current_label():
+            response=[]
+            sheet.view.page().runJavaScript("window.routeView?.get()?.label || ''",0,response.append)
+            wait_for(lambda:response)
+            return response[0]
+        wait_for(lambda:current_label()==last["packet"]["combined"])
+        assert not bridge.voice.turn and not c.requests
+        if c.pictures:
+            wait(200)
+            assert sheet.grab().save(str(c.pictures/"voice-trace.png"))
+        sheet.close()
+        wait_for(lambda:c.studio.decision_dialog is None)
+        assert c.shown("#mic-edit") and c.shown("#voice-space") and not c.w.heading_bar.isVisible()
+        assert c.w.windowState() == window_state
+        assert c.js("document.querySelector('#mic-edit').value") == last["text"]
     assert "整句结果" in c.text("#walk-state")
     assert not c.requests and not bridge.gateway.pending
     c.shot("confirmed")
@@ -127,12 +160,33 @@ def check_sample(c, live):
     assert audio and audio[0][:4] == b"RIFF", "No warm speaker audio"
     render_time = monotonic()-start-response_time
     wait_for(lambda: "正在朗读" in c.text(LAST+" .talk-speech-note"))
+    if immersive:
+        wait_for(lambda: c.js("document.querySelector('#voice-space').dataset.speaking==='true'"))
+        assert c.text("#space-reply")==reply and "参考本句 C2" in c.text("#space-route")
+        assert last["text"] in c.text("#space-user")
+        assert not bridge.voice.turn
     c.shot("speaking")
     print("Serena", bridge.speaker.engines[bridge.speaker.index].parent.name,
           round(render_time,2), "s · local WAV", len(audio[0]), flush=True)
+    if immersive:
+        wait_for(lambda:c.shown("#mic-repeat"),seconds=78)
+        c.shot("space-finished")
+        assert not bridge.voice.turn
+        count_before=len(audio)
+        c.click("#mic-repeat")
+        wait_for(lambda: c.js("document.querySelector('#voice-space').dataset.speaking==='true'"))
+        assert not bridge.speaker.key and len(audio)==count_before
+        c.click("#mic-pause")
+        assert not c.shown(LAST+" .talk-read[data-playing=true]") and not bridge.voice.turn
+        c.click("#mic-end")
+        wait_for(lambda: c.w.sidebar.isVisible() and not c.w.isFullScreen())
     wait_for(lambda: not c.shown("#mic-room"), seconds=78)
     c.shot("finished")
-    assert "重听" in c.text(LAST+" .talk-read") and not bridge.voice.turn
+    # An explicit end in full screen appends a status row after the reply.
+    if immersive:
+        assert "已结束" in c.text(LAST)
+    read_button = ("#talk-log li:nth-last-child(2)" if immersive else LAST)+" .talk-read"
+    assert "重听" in c.text(read_button) and not bridge.voice.turn and not bridge.voice.decision
     count = len(audio)
     if not live:
         assert count == 2, "The long fixture should have two spoken sentences"
@@ -144,9 +198,9 @@ def check_sample(c, live):
             "live":live, "frames":frames, "model":bridge.gateway.direct.model, "text":last["text"],
             "packet":last["packet"], "replySeconds":response_time, "voiceSeconds":render_time,
         },ensure_ascii=False,indent=2), encoding="utf8")
-    c.click(LAST+" .talk-read")
-    assert c.shown(LAST+" .talk-read[data-playing=true]") and not bridge.speaker.key
-    c.click(LAST+" .talk-read")
+    c.click(read_button)
+    assert c.shown(read_button+"[data-playing=true]") and not bridge.speaker.key
+    c.click(read_button)
     assert len(audio)==count, "Replay should use the in-memory clips"
     bridge.voice.emitted.disconnect(record)
     bridge.speaker.done.disconnect(speech)
@@ -241,6 +295,7 @@ def main():
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--sample-only", action="store_true", help="Skip simulated mic tests")
+    parser.add_argument("--immersive", action="store_true", help="Exercise native fullscreen and cached spoken replay")
     args = parser.parse_args()
     if args.live and not sys.stdin.isatty():
         raise SystemExit("Use a private interactive terminal for the live test.")
@@ -274,7 +329,7 @@ def main():
             wait_for(lambda:w.studio.online)
             wait_for(lambda:c.shown("#talk-form"))
             assert "DeepSeek · 已启用" in c.text("#talk-status")
-            check_sample(c, args.live)
+            check_sample(c, args.live, args.immersive)
             if not args.live and not args.sample_only:
                 loop_checks(c)
             c.click("#talk-connect")

@@ -2,9 +2,10 @@
 .offline {font-family:"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif}
 .offline [hidden] {display:none!important}
 .offline body {display:block}
+.offline:has(#voice-space[open]),.offline:has(#research-dialog[open]) {overflow:hidden}
 .offline button {transition:background-color .12s ease}
 .offline .sprites {height:0;width:0;position:absolute;pointer-events:none}
-.offline svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.offline svg:not(:where(.space-pond,.space-face)) {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #portable {width:min(100%,1460px);margin:0 auto;padding:0 clamp(16px,3vw,54px) 24px}
 #portable main {padding:0;width:100%;margin:0}
 .mast,.logotype,.top-controls,.title-line,.analysis-heading,.transport,.provenance,.sources,.readout>div {
@@ -80,7 +81,14 @@
 #stamps button {padding:5px 1px;font-size:13px;flex:1;color:var(--muted)}
 #stamps [aria-pressed=true] {background:#eaf4ed;border-color:var(--green);color:var(--deep);font-weight:600}
 #continue {font-size:17px;min-height:46px}
-.provenance {font-size:13px;color:var(--muted)}
+.provenance {font-size:13px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.provenance span {margin-right:auto;overflow-wrap:anywhere}
+#research-dialog {width:min(98vw,1440px);height:min(97vh,1120px);border:0;padding:0;border-radius:18px;color:var(--ink);background:#f4f7f5}
+#research-dialog[open] {display:flex;flex-direction:column}
+#research-dialog::backdrop {background:#082d27aa}
+#research-dialog .analysis-heading {padding:10px 20px;gap:8px;background:white;border-bottom:1px solid var(--line)}
+#close-research {white-space:nowrap}
+#research-page {flex:1;min-height:0;border:0;width:100%;padding:12px 18px}
 #open-compare {white-space:nowrap}
 #comparison {width:min(92vw,800px);border:none;border-radius:16px;padding:24px;color:var(--ink)}
 #comparison::backdrop {background:#0d26216b}
@@ -152,6 +160,14 @@
 @media(max-width:690px) {
   #portable {padding:0 12px 20px}
   .mast {height:64px}
+  .top-controls {gap:6px}
+  .top-controls button {padding-inline:10px}
+  #full span {display:none}
+  #research-dialog {width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  #research-dialog .analysis-heading {padding:8px 12px}
+  #research-heading {font-size:15px}
+  #research-page {padding:8px}
+  .provenance span {flex:1 0 100%}
   .logotype {gap:8px}
   .logotype strong {font-size:19px}
   .logotype small,#clips video {display:none}

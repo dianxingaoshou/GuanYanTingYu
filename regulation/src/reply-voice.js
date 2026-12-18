@@ -53,7 +53,8 @@ export function mountReplyVoice({$,node,symbol,panel,close,api,mediaUrl,settings
   const status=$('reply-test-status'), volume=$('reply-volume'), rate=$('reply-rate');
   const defaults={enabled:!!api,volume:65,rate:0.98,name:warm && !['local','gateway'].includes(settings?.()?.voiceMode)?'serena':''};
   let prefs={...defaults}, active=null, last=null, timer=null,quietProfile=false;
-  const enabled=()=>prefs.enabled && !quietProfile;
+  let replayVoice=null;
+  const enabled=()=>replayVoice ?? (prefs.enabled && !quietProfile);
   let lastClip=null, playId=0;
   function warmClip(text) {
     if(!lastClip || lastClip.text!==active.text) lastClip={text:active.text,parts:new Map()};
@@ -81,8 +82,8 @@ export function mountReplyVoice({$,node,symbol,panel,close,api,mediaUrl,settings
     $('talk-auto-label').textContent=enabled()?'自动朗读':'仅文字';
   }
   function setEnabled(value) {
-    quietProfile=false;
-    prefs.enabled=value;
+    if(replayVoice!==null) replayVoice=value;
+    else {quietProfile=false;prefs.enabled=value;}
     if(!value) stop();
     showMode();
   }
@@ -133,6 +134,7 @@ export function mountReplyVoice({$,node,symbol,panel,close,api,mediaUrl,settings
     const id=++playId;
     const parts=mode==='serena'?speechParts(item.text):[item.text];
     active=item;
+    item.audible=false;
     item.prefetching=false;
     mark(item,true);
     item.info.textContent=mode==='system'?'':mode==='serena'?'正在准备温柔音色…':'正在合成…';
@@ -143,8 +145,10 @@ export function mountReplyVoice({$,node,symbol,panel,close,api,mediaUrl,settings
       const more=index+1<parts.length;
       try {
         const result=await player.speak(parts[index],{mode,rate:values.rate,voiceName:values.name,
+          started:()=>{if(current()) item.audible=true;},
           finished:error=>{
             if(!current()) return;
+            item.audible=false;
             clearTimeout(timer);
             if(error || !more) {finish(item,error);return;}
             // Keep active true between phrases so the microphone cannot
@@ -241,9 +245,14 @@ export function mountReplyVoice({$,node,symbol,panel,close,api,mediaUrl,settings
     }
     if(action==='stop') {stop();return '已停止本次朗读。';}
     setEnabled(action==='on');
-    return prefs.enabled?'已开启自动朗读。':'已关闭自动朗读，仍可单独重听。';
+    return enabled()?'已开启自动朗读。':'已关闭自动朗读，仍可单独重听。';
   }
-  return {stop,attach,command,showMode,openSettings,
+  return {stop,attach,command,showMode,openSettings,setEnabled,
+    sampleVoice(value){replayVoice=value;showMode();},
+    get prefersQuiet(){return quietProfile;},
+    replay(){if(last && !active) void play(last);},
+    get audible(){return !!active?.audible;},
+    get explanation(){return last?.info.textContent || '';},
     prepare(){if(enabled() && prefs.name==='serena') void api.prepareVoice().catch(()=>{});},
     get playing(){return !!active;}, get enabled(){return enabled();},
     clear(){stop();last=lastClip=null;},

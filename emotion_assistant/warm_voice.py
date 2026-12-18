@@ -10,6 +10,7 @@ import socket
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, QUrl, Signal
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkProxy, QNetworkReply, QNetworkRequest
+from shiboken6 import isValid
 
 from .paths import ROOT
 
@@ -71,7 +72,6 @@ class WarmVoice(QObject):
         self.priming = False
         self.network = QNetworkAccessManager(self)
         self.network.setProxy(QNetworkProxy(QNetworkProxy.ProxyType.NoProxy))
-        self.network.finished.connect(self._finished)
         self.retry = QTimer(self, singleShot=True, interval=100)
         self.retry.timeout.connect(self._send)
         self.watch = QTimer(self, singleShot=True)
@@ -143,15 +143,26 @@ class WarmVoice(QObject):
             self.priming = self.key == ""
             req.setRawHeader(b"Content-Type", b"application/json")
             self.watch.start(65000)
-            self.reply = self.network.post(req, self.body)
+            reply = self.network.post(req, self.body)
         else:
-            self.reply = self.network.get(req)
+            reply = self.network.get(req)
+        # Localhost may refuse a probe synchronously while the native worker
+        # boots. Track this exact request before accepting its completion.
+        # A manager-wide finished signal can arrive before get() returns.
+        self.reply = reply
+        if reply.isFinished():
+            QTimer.singleShot(0, self, lambda: self._finished(reply))
+        else:
+            reply.finished.connect(lambda: self._finished(reply))
 
     def _finished(self, reply):
-        reply.deleteLater()
         if reply is not self.reply:
             return
         self.reply = None
+        if not isValid(reply):
+            self._failed()
+            return
+        reply.deleteLater()
         ok = (reply.error() == QNetworkReply.NetworkError.NoError and
               reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute) == 200)
         if not self.ready:
@@ -196,8 +207,10 @@ class WarmVoice(QObject):
         self.priming = False
         self.origin = self.password = ""
         reply, self.reply = self.reply, None
-        if reply:
-            reply.abort()
+        if reply is not None and isValid(reply):
+            if not reply.isFinished():
+                reply.abort()
+            reply.deleteLater()
         proc, self.process = self.process, None
         if proc:
             if proc.state() != QProcess.ProcessState.NotRunning:

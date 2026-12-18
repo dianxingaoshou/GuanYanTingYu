@@ -61,11 +61,21 @@ def classify(condition, light, head, teacher):
             source = "HT"
             scores = [(a + b) / 2 for a, b in zip(view.head, view.teacher, strict=True)]
     used = sorted(set(view.light_seen) | set(view.teacher_seen))
+    # Keep only the exact numeric inputs used by the local decision. No media,
+    # timing, filename, or transcript is part of the rule replay.
+    decision_inputs = {
+        name: {"status": item["status"], "scores": dict(item["scores"]),
+               "label": item["label"], "used_modalities": list(seen)}
+        if item["status"] == "ok" else {"status": "insufficient_evidence"}
+        for name, item, seen in (("L", light, view.light_seen), ("H", head, view.light_seen),
+                                 ("T", teacher, view.teacher_seen))
+    }
     return {
         "status": "ok" if choice.label else "insufficient_evidence",
         "label": choice.label, "route": ROUTE, "condition": condition,
         "scores": dict(zip(LABELS, scores, strict=True)) if scores else None,
         "score_source": source, "used_modalities": used, "evidence": used,
+        "decision_inputs": decision_inputs,
         "per_modality_scores": {
             k: v for k, v in (teacher.get("per_modality_scores") or {}).items()
             if k in view.teacher_seen

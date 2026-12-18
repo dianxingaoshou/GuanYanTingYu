@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {AudioPlayer,bundledSpeech,chineseVoices} from '../src/audio.js';
-import {dialogueLines} from '../src/dialogue.js';
+import {dialogueLines,sampleLines} from '../src/dialogue.js';
+import {readFileSync} from 'node:fs';
 import {speechText,voiceCommand,voiceMode} from '../src/reply-voice.js';
+
+test('the three spoken example replies use bundled recordings only for exact matches',()=>{
+  assert.deepEqual(Object.keys(sampleLines).sort(),['ideas','listen','open']);
+  for(const [key,line] of Object.entries(sampleLines)) {
+    const name=bundledSpeech(speechText(line));
+    assert.equal(name,'sample-'+key);
+    const file=readFileSync(new URL('../src/media/'+name+'.ogg',import.meta.url));
+    assert.equal(file.toString('ascii',0,4),'OggS');
+    assert.equal(bundledSpeech('修改'+line),null);
+  }
+});
 
 test('read only reply text, retaining Chinese sentence boundaries and meaningful numbers',()=>{
   assert.equal(speechText('  **紧张** 😟。先想好第 1 个问题。  '),'紧张。先想好第 1 个问题。');

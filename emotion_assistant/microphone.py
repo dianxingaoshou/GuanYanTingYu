@@ -31,7 +31,7 @@ class Turn:
     warm_reply: bool = False
 
 
-def recognize(pcm, cancelled):
+def recognize(pcm, cancelled, *, trace=False, example=False):
     """Get transcription and frozen C2 output from the identical audio buffer."""
     import numpy as np
     samples = np.frombuffer(pcm, dtype="<f4")
@@ -44,8 +44,15 @@ def recognize(pcm, cancelled):
     text = (result.get("transcript") or "").strip()
     if not text:
         raise ValueError("No reliable transcription")
-    return {"text": text[:1000], "packet": packet, "seconds": round(clip.end,2),
+    data = {"text": text[:1000], "packet": packet, "seconds": round(clip.end,2),
             "latency": round(monotonic()-start,2)}
+    if trace and packet and result.get("decision_inputs"):
+        from .decision_view import utterance_decisions
+        try:
+            data["_local"] = utterance_decisions(result, example=example)
+        except (KeyError, ValueError, TypeError):
+            pass
+    return data
 
 
 def child(parent):
@@ -68,6 +75,7 @@ class VoiceInput(QObject):
     def __init__(self,parent=None):
         super().__init__(parent)
         self.turn = self.stream = self.scan = None
+        self.decision = None
         self.warmed = False
         self.closed = False
         self.worker=ThreadPoolExecutor(1,thread_name_prefix="voice-c2")
@@ -110,6 +118,8 @@ class VoiceInput(QObject):
         if action=="stop":
             if self.turn and self.turn.identity==serial:
                 self.stop()
+            elif not self.turn and self.decision and self.decision[0]==serial:
+                self.decision=None
             return True
         if action=="finish":
             if self.turn and self.turn.identity==serial and self.stream and self.turn.phase=="listen":
@@ -217,7 +227,7 @@ class VoiceInput(QObject):
                                               cancelled=turn.revoked.is_set)
                 data=result["status"] in ("ok","insufficient_evidence")
             else:
-                data=recognize(pcm,turn.revoked)
+                data=recognize(pcm,turn.revoked,trace=kind=="final",example=turn.device=="example")
                 if kind=="final":
                     data["limit"]=limit
         except Exception:
@@ -251,10 +261,16 @@ class VoiceInput(QObject):
             turn.preview=False
             if turn.warm_reply:
                 self.worker.submit(make_room_for_speech)
-            self._event("final",**data)
+            # Keep the decision in native memory for this turn only. The
+            # chat renderer receives a capability flag, never branch scores.
+            trace=data.pop("_local",None)
+            self._event("final",trace=bool(trace),**data)
             self.stop()
+            if trace and not self.closed:
+                self.decision=(turn.identity,trace)
 
     def stop(self):
+        self.decision=None
         self.deadline.stop()
         if self.turn:
             if self.turn.phase=="infer" or self.turn.preview:

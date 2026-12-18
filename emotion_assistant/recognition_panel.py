@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLab
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from .c2 import LABELS, RULE_TEXT
+from .decision_view import DecisionDialog, file_decisions
 from .local_media import AUDIO_EXTENSIONS, VIDEO_EXTENSIONS
 from .observation import CHANNEL_NAMES, EMOJI, TONE
 from .studio_design import Lakeside, button, icon, label
@@ -66,6 +67,7 @@ class RecognitionPanel(QScrollArea):
         self.setAcceptDrops(True)
         self.setObjectName("recognitionPage")
         self.data = None
+        self.decision_dialog = self.trace_data = None
         self.busy = False
         self.clock = QElapsedTimer()
         self.tick = QTimer(self)
@@ -285,6 +287,9 @@ class RecognitionPanel(QScrollArea):
         self.continue_button = button(" 带入调节", "leaf", "primary")
         self.continue_button.clicked.connect(self._handoff)
         actions.addWidget(self.continue_button)
+        self.trace_button = button(" 决策过程", "route", "secondary")
+        self.trace_button.clicked.connect(self.show_decision)
+        actions.addWidget(self.trace_button)
         self.another = button("重新选择", role="plain")
         self.another.clicked.connect(self.reset)
         actions.addWidget(self.another)
@@ -308,6 +313,7 @@ class RecognitionPanel(QScrollArea):
         head.addStretch()
         self.rule = label("", "meta", _MUTED)
         head.addWidget(self.rule)
+        head.addSpacing(4)
         body.addLayout(head)
         channels = _row(16)
         self.cues = {}
@@ -354,6 +360,7 @@ class RecognitionPanel(QScrollArea):
         self.fileRequested.emit(str(path), self.transcribe.isChecked())
 
     def begin(self):
+        self.clear_decision()
         self.data = None
         self.busy = True
         self.cancel.setEnabled(True)
@@ -370,6 +377,7 @@ class RecognitionPanel(QScrollArea):
         self.verticalScrollBar().setValue(0)
 
     def reset(self):
+        self.clear_decision()
         self.tick.stop()
         self.busy = False
         self.data = None
@@ -398,6 +406,11 @@ class RecognitionPanel(QScrollArea):
             self.inform("　".join(result.get("reasons") or ["当前线索不足，暂缓判断。可以换一段音频或视频。"]))
             return
         self.data = packet
+        try:
+            self.trace_data = file_decisions(result, recheck)
+        except (ValueError, KeyError, TypeError):
+            self.trace_data = None
+        self.trace_button.setVisible(self.trace_data is not None)
         tone = packet["combined"]
         if recheck:
             self.back_demo.show()
@@ -450,6 +463,24 @@ class RecognitionPanel(QScrollArea):
         self.demo_button.hide()
         self.evidence.show()
         self.stack.setCurrentIndex(2)
+
+    def clear_decision(self):
+        if self.decision_dialog:
+            self.decision_dialog.reject()
+        self.trace_data = None
+
+    def show_decision(self):
+        if self.trace_data and not self.decision_dialog:
+            try:
+                self.decision_dialog = DecisionDialog(self.trace_data, self)
+            except OSError:
+                self.inform("无法打开决策页面，请检查研究界面文件。")
+                return
+            self.decision_dialog.finished.connect(self._decision_closed)
+            self.decision_dialog.open()
+
+    def _decision_closed(self):
+        self.decision_dialog = None
 
     def _handoff(self):
         if self.data and not self.busy:

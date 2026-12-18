@@ -1,6 +1,6 @@
 import {guidance} from './guidance.js';
 import {MEDIA} from './core.js';
-import {dialogueLines} from './dialogue.js';
+import {dialogueLines,sampleLines} from './dialogue.js';
 
 const PREVIEW_SECONDS = 5;
 
@@ -15,6 +15,8 @@ export function chineseVoices() {
 export function bundledSpeech(text) {
   const guide = guidance.find(step => step.text === text);
   if (guide) return 'guide-' + guide.clip;
+  const sample = Object.keys(sampleLines).find(name=>sampleLines[name] === text);
+  if (sample) return 'sample-' + sample;
   const key = Object.keys(dialogueLines).find(name=>dialogueLines[name] === text);
   return key ? 'dialogue-' + key : null;
 }
@@ -106,7 +108,7 @@ export class AudioPlayer {
     return false;
   }
 
-  async speak(text, {mode = 'system', rate = 1, fallback = '', voiceName = '', finished = () => {}} = {}) {
+  async speak(text, {mode = 'system', rate = 1, fallback = '', voiceName = '', finished = () => {}, started = () => {}} = {}) {
     this.stop();
     const generation = this.generation;
     const ended = () => {
@@ -140,11 +142,12 @@ export class AudioPlayer {
         this.speechActive(true);
         await voice.play();
         if (generation !== this.generation) return false;
+        started();
         this.status('正在播放' + label);
         return mode;
       } catch {
         if (generation !== this.generation) return false;
-        return this.speak(text,{rate,voiceName,finished,mode:'system',fallback:label + '暂不可用，'});
+        return this.speak(text,{rate,voiceName,finished,started,mode:'system',fallback:label + '暂不可用，'});
       }
     }
     if (clip) {
@@ -158,6 +161,7 @@ export class AudioPlayer {
       try { await recording.play(); }
       catch { failed('引导音频无法播放，当前步骤仍可阅读。'); return false; }
       if (generation !== this.generation) return false;
+      started();
       this.status(clip.startsWith('guide-') ? '正在播放中文引导配音' : '正在播放对话配音');
       return 'recording';
     }
@@ -189,7 +193,7 @@ export class AudioPlayer {
       utterance.pitch = question ? 1.06 : 1;
       utterance.volume = this.volume;
       utterance.onstart = () => {
-        if (generation === this.generation) this.status(fallback + '正在播放系统语音');
+        if (generation === this.generation) {started();this.status(fallback + '正在播放系统语音');}
       };
       utterance.onend = () => {
         if (generation !== this.generation) return;

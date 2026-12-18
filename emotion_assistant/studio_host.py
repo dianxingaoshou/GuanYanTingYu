@@ -61,6 +61,7 @@ class StudioBridge(QObject):
     ready = Signal()
     changed = Signal(dict)
     voiceEvent = Signal(str)
+    companionRequested = Signal(bool)
     returnRequested = Signal()
 
     def __init__(self, store, parent):
@@ -151,6 +152,11 @@ class StudioBridge(QObject):
             elif method == "microphones":
                 self.voice.devices(key)
                 return
+            elif method == "voiceSpace":
+                if type(payload) is not bool or (payload and not self.parent().isVisible()):
+                    raise ValueError("请在语音对话中切换陪伴模式。")
+                self.companionRequested.emit(payload)
+                result = True
             elif method == "prepareVoice":
                 if self.parent().isVisible() and self.voice.turn and self.speaker.available:
                     self.voice.turn.warm_reply = True
@@ -167,7 +173,10 @@ class StudioBridge(QObject):
             elif method == "voiceInput":
                 if payload.get("action") == "start" and not self.parent().isVisible():
                     raise ValueError("请先回到小观对话页。")
-                result = self.voice.control(payload)
+                if payload.get("action") == "inspect":
+                    result = self.parent().show_voice_decision(payload.get("turn"))
+                else:
+                    result = self.voice.control(payload)
             elif method == "connection":
                 result = self._connection(payload)
             elif method == "ready":
@@ -213,11 +222,13 @@ class StudioWidget(QWidget):
     changed = Signal(dict)
     returnRequested = Signal()
     loaded = Signal()
+    companionRequested = Signal(bool)
 
     def __init__(self, parent=None, *, store=None):
         super().__init__(parent)
         self.store = store
         self.view = self.bridge = None
+        self.decision_dialog = None
         self.online = False
         self.pending = None
         self.demonstrating = False
@@ -251,6 +262,21 @@ class StudioWidget(QWidget):
         elif self.online:
             self._deliver()
 
+    def show_voice_decision(self, serial):
+        from .decision_view import DecisionDialog
+        decision = self.bridge.voice.decision
+        if (not self.isVisible() or self.bridge.voice.turn or type(serial) is not int
+                or not decision or decision[0] != serial):
+            raise ValueError("本句决策已清除。")
+        if self.decision_dialog is None:
+            self.decision_dialog = DecisionDialog(decision[1], self)
+            self.decision_dialog.finished.connect(self._decision_closed)
+            self.decision_dialog.open()
+        return True
+
+    def _decision_closed(self):
+        self.decision_dialog = None
+
     def _start(self):
         self.online = False
         self.retry.hide()
@@ -281,6 +307,7 @@ class StudioWidget(QWidget):
             self.channel.registerObject("studio", self.bridge)
             self.bridge.ready.connect(self._ready)
             self.bridge.returnRequested.connect(self.returnRequested)
+            self.bridge.companionRequested.connect(self.companionRequested)
             self.bridge.changed.connect(self.changed)
             self.page.setWebChannel(self.channel)
             qt_script = QFile(":/qtwebchannel/qwebchannel.js")
@@ -304,6 +331,9 @@ class StudioWidget(QWidget):
             self._failed(f"调节组件初始化失败，位置为 {where}")
 
     def _failed(self, reason):
+        if self.decision_dialog:
+            self.decision_dialog.reject()
+        self.companionRequested.emit(False)
         if self.bridge:
             self.bridge.voice.stop()
             self.bridge.speaker.shutdown()
@@ -330,6 +360,9 @@ class StudioWidget(QWidget):
             self.pending = None
 
     def hideEvent(self, event):
+        if self.decision_dialog:
+            self.decision_dialog.reject()
+        self.companionRequested.emit(False)
         if self.bridge:
             self.bridge.voice.stop()
             self.bridge.speaker.shutdown()

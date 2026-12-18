@@ -4,6 +4,10 @@ import {mountReplyVoice} from './reply-voice.js';
 import {FEELINGS, SCENARIOS, STYLES, METHODS, LENGTHS, BASE_PROFILE, feeling, readFeeling, resemblesKey} from './checkin.js';
 
 const paths={
+  expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  collapse:'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5',
+  pause:'M8 5v14M16 5v14',
+  replay:'M3 4v6h6M3 10a9 9 0 1 1 1 7',
   mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v3M9 21h6',
   speak:'M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
   mute:'M3 9h4l5-4v14l-5-4H3ZM16.5 9l6 6m0-6-6 6',
@@ -89,6 +93,7 @@ export function mountChat(actions) {
     if(meta.childElementCount) entry.append(meta);
     row.append(avatar,entry);
     log.append(row);
+    if(!mine) actions.caption?.(text,source,!!meta.querySelector('.talk-read'));
     down();
     return entry;
   }
@@ -97,6 +102,7 @@ export function mountChat(actions) {
     row.dataset.kind='note';
     row.append(node('small',text));
     log.append(row);
+    actions.caption?.(text,'',false);
     down();
   }
   function chips(items) {

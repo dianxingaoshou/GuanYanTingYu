@@ -396,6 +396,50 @@
         }
       },
       "transcript": "有一个像你这样。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.05302488058805466,
+            "neutral": 0.5035151839256287,
+            "positive": 0.4434598982334137
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.04482213372919345,
+            "neutral": 0.38721421305581144,
+            "positive": 0.5679636532149951
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.04178482297000581,
+            "neutral": 0.6375598183801992,
+            "positive": 0.32065535864979494
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -440,6 +484,50 @@
         }
       },
       "transcript": "有一个像你这样能。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.020861515775322914,
+            "neutral": 0.37033677101135254,
+            "positive": 0.6088017225265503
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.030275819100138306,
+            "neutral": 0.19860721168292617,
+            "positive": 0.7711169692169355
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.08562185927225693,
+            "neutral": 0.5413355039263348,
+            "positive": 0.3730426368014082
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "accept_consensus",
@@ -484,6 +572,50 @@
         }
       },
       "transcript": "有一个像你这样能永远给我惊喜。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.00448695058003068,
+            "neutral": 0.029435867443680763,
+            "positive": 0.9660771489143372
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.012721551033027915,
+            "neutral": 0.03654454732173969,
+            "positive": 0.9507339016452324
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.06647907831962932,
+            "neutral": 0.2534696326603404,
+            "positive": 0.6800512890200303
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -528,6 +660,50 @@
         }
       },
       "transcript": "有一个像你这样能永远给我惊喜的人。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.0021581402979791164,
+            "neutral": 0.01614176668226719,
+            "positive": 0.9817001223564148
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.016448866530973414,
+            "neutral": 0.06038861487218863,
+            "positive": 0.923162518596838
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.02340840873079734,
+            "neutral": 0.2954683951362316,
+            "positive": 0.681123196132971
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -572,6 +748,50 @@
         }
       },
       "transcript": "有一个像你这样，永远给我惊喜的人，我也挺开心的。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.0023102855775505304,
+            "neutral": 0.009249711409211159,
+            "positive": 0.9884399175643921
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.0050197413779057756,
+            "neutral": 0.017278441417246146,
+            "positive": 0.9777018172048481
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.022114019054030272,
+            "neutral": 0.6920095716666269,
+            "positive": 0.28587640927934277
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "accept_consensus",

@@ -1,7 +1,7 @@
 // Chat is the primary view for both personal check-ins and sample playback.
 // Personal and sample conversations require separate grants and context.
 import {MOODS, normalizeObservation} from './observation.js';
-import {localDialogue, dialogueResult, explicitTopicChange} from './dialogue.js';
+import {localDialogue, dialogueResult, explicitTopicChange, sampleLines} from './dialogue.js';
 import {METHODS, LENGTHS, feeling, contextFor, activeMood, evidenceText, suggested,
   initialMessages, supportPreference, stylePreference, readFeeling, chatPayload, guidedResponse,
   activityCommand, demoPayload, attachedFeeling, resemblesKey} from './checkin.js';
@@ -27,6 +27,7 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
   const reference=()=>!!basis.packet && !basis.personal && !basis.ignored;
   const mayConfirm=()=>reference() && !basis.accepted && !!MOODS[basis.packet.combined]?.self;
   const chat=mountChat({
+    caption:(...args)=>mic.caption?.(...args),
     send,cancel:()=>cancel(true),correct,saveProfile,setConnection,advanced,more,leaveVoice:()=>mic.stop(),
     voice:{api:host.api,mediaUrl,warm:host.warm,settings:host.settings,demo:()=>!!basis?.demo,
       quiet:()=>profile()?.music==='quiet',practice:()=>practice},
@@ -39,7 +40,7 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
   });
   const practice=mountPractice({basis:()=>basis,profile,chat,mediaUrl,record:host.record,refresh:chips,
     onReturn,explain:why,transition:()=>{mic.stop();cancel();proposed=null;}});
-  const mic=mountMicrophone({api:host.api,chat,send,cancel,provider,sharing,preview:renderMood,preference:()=>preference,
+  const mic=mountMicrophone({api:host.api ?? host.replay,chat,send,cancel,provider,sharing,preview:renderMood,preference:()=>preference,
     prepare:()=>{if(practice.state.active) practice.suspend();}});
   function cancel(announce=false) {
     chat.voice.stop();
@@ -250,9 +251,7 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
   function sampleGuide(text,spoken) {
     const answer=spoken.changed?guidedResponse({text,basis:contextFor(),profile:null,preference:spoken.preference,
       turn:0,reported:false,selected:'grounding',stage:'ready'}):
-      spoken.preference==='listen'?'你已经准备了很久，还是担心开口的那一刻。嗯，我在听，慢慢说。':
-      spoken.preference==='ideas'?'要不我们只练开头这一句？先说说，你最想让老师记住什么。':
-      '准备了这么久，开口那一下还是会担心。要不要跟我试一遍开场白？';
+      sampleLines[spoken.preference] || sampleLines.open;
     chat.message(answer,'assistant','本地样例引导');
   }
   async function send(text,spoken=null) {
@@ -265,7 +264,7 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
     }
     cancel();
     const detail=spoken?(spoken.example?'语音样例':'语音')+' · '+Number(spoken.seconds).toFixed(1)+' 秒 · '+
-      (spoken.changed?'转写已修改':voiceSummary(spoken.packet)):'';
+      (spoken.changed?'转写已修改':spoken.ignored?'已忽略本句情绪线索':voiceSummary(spoken.packet)):'';
     chat.message(text,'user',detail);
     if(spoken?.example) {
       if(connected()) return ask(text,spoken);

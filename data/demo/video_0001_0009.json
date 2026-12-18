@@ -396,6 +396,50 @@
         }
       },
       "transcript": "说到。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.012058052234351635,
+            "neutral": 0.7460052967071533,
+            "positive": 0.24193666875362396
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.014227325707046686,
+            "neutral": 0.12663967811468607,
+            "positive": 0.8591329961782673
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.48322247061198603,
+            "neutral": 0.010751954209809136,
+            "positive": 0.5060255751782048
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -440,6 +484,50 @@
         }
       },
       "transcript": "说到演讲啊。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.004880421794950962,
+            "neutral": 0.49761006236076355,
+            "positive": 0.4975094795227051
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.018921724421584945,
+            "neutral": 0.5192271560643693,
+            "positive": 0.4618511195140458
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.23354388373889218,
+            "neutral": 0.049466573682110285,
+            "positive": 0.7169895425789976
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -484,6 +572,50 @@
         }
       },
       "transcript": "说到演讲啊，我不禁想。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.011775881983339787,
+            "neutral": 0.935474157333374,
+            "positive": 0.05274997279047966
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.030372837571862772,
+            "neutral": 0.9090613737585277,
+            "positive": 0.060565788669609495
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.5336221819631151,
+            "neutral": 0.025882152071400055,
+            "positive": 0.4404956659654849
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "accept_consensus",
@@ -528,6 +660,50 @@
         }
       },
       "transcript": "说到演讲啊，我不禁想起了我在我的母校。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.03487319126725197,
+            "neutral": 0.9000057578086853,
+            "positive": 0.06512100994586945
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.060426187783003606,
+            "neutral": 0.8212150808501513,
+            "positive": 0.11835873136684524
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.3302929996289006,
+            "neutral": 0.06953472494452324,
+            "positive": 0.6001722754265763
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "accept_consensus",

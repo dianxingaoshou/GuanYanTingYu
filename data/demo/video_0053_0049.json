@@ -396,6 +396,50 @@
         }
       },
       "transcript": "还没入府。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.025574617087841034,
+            "neutral": 0.9589704871177673,
+            "positive": 0.015454912558197975
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9128598132409235,
+            "neutral": 0.02877536044228791,
+            "positive": 0.05836482631678857
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.4894196401811725,
+            "neutral": 0.06303059560876154,
+            "positive": 0.44754976421006604
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -440,6 +484,50 @@
         }
       },
       "transcript": "还没入府这宫里。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.017947563901543617,
+            "neutral": 0.9791322946548462,
+            "positive": 0.0029201102443039417
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.925332207487097,
+            "neutral": 0.05817273037700884,
+            "positive": 0.016495062135894207
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.37797469511706633,
+            "neutral": 0.23895828536148328,
+            "positive": 0.3830670195214504
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -484,6 +572,50 @@
         }
       },
       "transcript": "还没入伏，这宫里热的就。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.23343916237354279,
+            "neutral": 0.720661997795105,
+            "positive": 0.04589882120490074
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9379052185294225,
+            "neutral": 0.019184593596313654,
+            "positive": 0.04291018787426368
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.34819673157957826,
+            "neutral": 0.10888706319326448,
+            "positive": 0.5429162052271572
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -528,6 +660,50 @@
         }
       },
       "transcript": "还没入伏，这宫里热的就跟蒸笼一样。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.4801129400730133,
+            "neutral": 0.48052242398262024,
+            "positive": 0.039364613592624664
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9392724819657865,
+            "neutral": 0.02939994249083539,
+            "positive": 0.031327575543378096
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.37610119440000583,
+            "neutral": 0.21821570237576213,
+            "positive": 0.40568310322423196
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -572,6 +748,50 @@
         }
       },
       "transcript": "还没入府，这宫里热的就跟蒸笼一样。本宫的。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.06273858994245529,
+            "neutral": 0.866223156452179,
+            "positive": 0.07103830575942993
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.8778873485179708,
+            "neutral": 0.0775571834390688,
+            "positive": 0.04455546804296038
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.40809248747001564,
+            "neutral": 0.18744750517383058,
+            "positive": 0.4044600073561537
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -616,6 +836,50 @@
         }
       },
       "transcript": "还没入伏，这宫里热的就跟蒸笼一样，本宫的身子实在是燥得很",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.7237632274627686,
+            "neutral": 0.23544569313526154,
+            "positive": 0.04079113528132439
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9751935957508514,
+            "neutral": 0.01523530564866032,
+            "positive": 0.009571098600488307
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.2627938810796441,
+            "neutral": 0.10954557854085493,
+            "positive": 0.627660540379501
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "accept_consensus",

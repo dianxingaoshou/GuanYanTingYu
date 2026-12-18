@@ -1,13 +1,14 @@
 """Build a local, single-file browser backup from the verified desktop catalog.
 
 Only rendering copies are re-encoded. No inference runs on the browser copies.
-Keep this file private with the datasets. No web server or build service needed.
+The portable copy contains six teaching examples. No web server or build service needed.
 """
 from __future__ import annotations
 
 import argparse
 from base64 import b64encode
 from fractions import Fraction
+from hashlib import sha256
 from html import escape
 from io import BytesIO
 import json
@@ -19,16 +20,19 @@ import numpy as np
 
 from emotion_assistant import APP_TITLE
 from emotion_assistant.c2 import RULE_TEXT
+from emotion_assistant.decision_view import demo_decisions
 from emotion_assistant.demo_catalog import CONDITIONS, SAMPLES, load_catalog
+from emotion_assistant.evaluation import load_benchmark
 from emotion_assistant.observation import CHANNELS, direction
 from emotion_assistant.paths import ROOT
+from emotion_assistant.research_view import document
 
 SRC = ROOT / "regulation/src"
 PRESENTATION = ROOT / "presentation"
 CACHE = ROOT / ".runtime/offline"
 TRACKS = ("meditation-impromptu-02", "windswept", "carefree", "bossa-antigua", "dream-culture")
 MODULES = ("activity-intent", "audio", "core", "dialogue", "goals", "guidance", "observation",
-           "checkin", "reply-voice", "chat-ui", "practice", "microphone", "walkthrough")
+           "checkin", "reply-voice", "chat-ui", "practice", "voice-space", "microphone", "walkthrough")
 
 
 def data_uri(kind, payload):
@@ -120,6 +124,7 @@ def serialize(clip):
                            row["label"],RULE_TEXT[fusion["rule"]]])
     return {"title":clip.title,"corpus":clip.corpus,"id":clip.path.stem,"hash":clip.sha256,
             "duration":clip.duration,"steps":steps,"packet":clip.packet,"wave":clip.waveform,
+            "decisionDoc":document("decision",demo_decisions(clip)),
             "comparison":comparison,"media":data_uri("video/webm", webm(clip))}
 
 
@@ -145,6 +150,15 @@ def build(target, media_only=False):
         sounds[name+".ogg"] = data_uri("audio/ogg",(SRC / "media" / (name+".ogg")).read_bytes())
     if media_only:
         return
+    replay = json.loads((PRESENTATION / "voice-example.json").read_bytes())
+    for name, digest in [("voice-example.wav", replay["sha256"]), *(
+            (f"sample-{kind}.ogg", replay["replies"][kind]) for kind in ("listen", "open", "ideas"))]:
+        raw = (SRC / "media" / name).read_bytes()
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError(f"Offline voice data mismatch: {name}")
+        sounds[name] = data_uri("audio/wav" if name.endswith(".wav") else "audio/ogg", raw)
+    utterance = {"events": replay["events"], "final": replay["final"],
+                 "decisionDoc": document("decision", replay["decision"])}
     # A local import map keeps the unmodified studio ES modules isolated.
     modules = {}
     for name in MODULES:
@@ -156,8 +170,10 @@ def build(target, media_only=False):
     section = studio[start:studio.index('<section id="home"',start)]
     template = read(PRESENTATION/"player.html")
     values = {"TITLE":escape(APP_TITLE), "STUDIO":section, "IMPORTS":safe_json({"imports":modules}),
-              "STYLE":"\n".join(read(p) for p in (SRC/"studio.css",SRC/"walkthrough.css",PRESENTATION/"player.css")),
-              "DATA":safe_json({"items":items,"sounds":sounds}),
+              "STYLE":"\n".join(read(p) for p in (SRC/"studio.css", SRC/"walkthrough.css",
+                                                  SRC/"voice-space.css", PRESENTATION/"player.css")),
+              "DATA":safe_json({"items":items,"sounds":sounds,"utterance":utterance,
+                                "labDoc":document("lab", load_benchmark(), desktop=False)}),
               "SCRIPT":read(PRESENTATION/"player.js")}
     html = re.sub(r"@@([A-Z]+)@@",lambda m:values[m[1]],template)
     target.parent.mkdir(exist_ok=True,parents=True)

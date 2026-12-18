@@ -1,0 +1,88 @@
+/* Follow the evidence from input cues to the selected branch.
+   Keep the four steps in reading order at every width. */
+body.desktop {padding:0 8px 12px 0}
+.choose, .origin, .conclusion, .resultHead, .cues, .flowtitle, .path,.arrows {display:flex;align-items:center;gap:12px}
+.choose {justify-content:space-between;flex-wrap:wrap;gap:8px}
+.choose:empty {display:none}
+.choose .segment {flex:1 0 auto}
+.choose .segment button {padding:4px 10px}
+.origin {justify-content:space-between;flex-wrap:wrap;margin:10px 0 12px;font-size:12px;color:var(--muted);gap:4px}
+.origin span+span {color:var(--deep)}
+.conclusion {background:radial-gradient(ellipse at 80% 0,#eff4dd,transparent 65%),#e3f3ec;border-radius:12px;padding:16px 20px;justify-content:space-between}
+.face {font-size:40px;line-height:1.2}
+.resultHead small {font-size:13px}
+.resultHead h1 {font-size:24px;color:var(--forest)}
+.resultHead h1 span {font-size:13px;color:var(--deep);margin-left:12px;font-weight:500}
+.cues {gap:8px}
+.cues>div {display:grid;grid-template-columns:auto auto;gap:2px 8px;align-items:center;background:#ffffffba;border-radius:8px;padding:8px 12px;min-width:92px}
+.cues span {font-size:12px;color:var(--muted)}
+.cues span:last-child {text-align:right}
+.cues b {font-size:14px;grid-row:2;grid-column:1/3}
+.flowtitle {margin:12px 0 8px;justify-content:space-between}
+#animate {color:var(--deep);min-width:96px;padding:6px 16px;font-weight:600;font-size:13px}
+.path {display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:24px;margin-bottom:16px}
+.path button {position:relative;display:flex;align-items:center;text-align:left;gap:12px;padding:12px 16px;border-radius:12px;border-color:var(--line)}
+.path button+button:before {content:'→';display:block;position:absolute;left:-25px;width:24px;text-align:center;top:50%;transform:translateY(-50%);color:#718f82}
+.path button em {border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none;background:var(--tint);color:var(--deep);font-style:normal;font-weight:bold;font-size:13px}
+.path button small,.path button b {display:block}
+.path button b {font-size:16px}
+.path button[aria-pressed=true] {background:var(--forest);color:white;border-color:var(--forest)}
+.path button[aria-pressed=true] small {color:#d4e9df}
+.path button[aria-pressed=true] em {background:#39655a;color:#fff2d3}
+.decisionGrid {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.chart .cardhead {margin-bottom:8px}
+.scores {margin-inline:-4px}
+.scoreRow {display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;padding:6px 10px;align-items:center;min-height:42px}
+.scoreRow.adopted {background:var(--tint);border-radius:8px}
+.branchName {display:flex;align-items:baseline;gap:6px}
+.branchName b {width:22px}
+.branchName span {font-size:12px;white-space:nowrap;color:var(--muted)}
+.legendRow {color:var(--muted);font-size:12px;text-align:right;min-height:24px}
+.legendRow span:first-child {text-align:left}
+.bar {text-align:right;line-height:1.25}
+.bar>div {height:5px;background:#e3ece7;border-radius:4px;overflow:hidden;margin-top:4px}
+.bar>div i {display:block;height:100%;border-radius:4px;background:#aac8be}
+.bar.hot i {background:var(--brand)}
+.bar span {color:var(--muted);font-size:13px}
+.bar.hot span {color:var(--deep);font-weight:700}
+.arrows {gap:6px}
+.arrows button {font-size:16px;font-weight:bold;min-width:36px;min-height:32px;padding:2px 6px}
+.detail {line-height:1.8}
+.detail h2 {margin-bottom:8px}
+.detail p {color:var(--muted)}
+.gate {border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.gate .hold {color:var(--amber);background:var(--sand)}
+.gate p {font-size:13px;margin-top:4px}
+.footnote {margin-top:12px;font-size:12px;color:var(--muted)}
+@media(max-width:920px) {
+  .choose .segment button {padding:4px 6px}
+  .path button {padding:10px 12px;gap:8px}
+  .decisionGrid {gap:12px}
+  .scoreRow {grid-template-columns:102px repeat(3,1fr);gap:8px}
+  .detail p {font-size:13px}
+  .cues>div {min-width:82px;padding:8px}
+}
+@media(max-width:740px) {
+  .conclusion {padding:12px;align-items:stretch;flex-direction:column}
+  .cues>div {flex:1}
+  .path button {padding:8px;justify-content:center;text-align:center}
+  .path button em {display:none}
+  .path button b {font-size:14px}
+  .decisionGrid {grid-template-columns:1fr}
+  .detail {order:-1}
+}
+@media(max-width:540px) {
+  body.desktop {padding:4px}
+  .choose .segment {max-width:100%;overflow:auto}
+  .path {gap:6px}
+  .path button+button:before {display:none}
+  .path button {padding:8px 2px}
+  .path button small {font-size:11px}
+  .path button b {font-size:12px}
+  .choose .segment button {font-size:12px}
+  .scoreRow {grid-template-columns:94px repeat(3,1fr);gap:6px;padding:8px 4px}
+  .branchName b {width:18px}
+  .origin span+span {display:none}
+  .cues {gap:4px}
+  .cues span {font-size:11px}
+}

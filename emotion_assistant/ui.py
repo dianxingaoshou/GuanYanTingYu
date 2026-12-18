@@ -32,6 +32,7 @@ from .ui_theme import APP_STYLE, COLORS, SPACE, TYPE, RADIUS
 from .studio_design import DESKTOP_STYLE, icon, button as studio_button
 from .studio_host import StudioWidget
 from .demo_center import DemoCenter
+from .research_view import LabPage
 from .observation import EMOJI, TONE, interval_packet
 from .ui_widgets import TrendChart, SignalDistribution, StepIndicator, ChartLegend
 from .regulation import ACTIVITIES as ACTIVITY_LIBRARY, NEEDS
@@ -413,6 +414,7 @@ class MainWindow(QMainWindow):
         self._prompt_source = None
         self._next_teacher = False
         self._presenting = False
+        self._companion_state = None
         self.setWindowTitle(APP_TITLE)
         self.setWindowIcon(icon("brand"))
         self.resize(1440, 920)
@@ -463,15 +465,15 @@ class MainWindow(QMainWindow):
         brand_copy.addWidget(sub)
         brand.addLayout(brand_copy)
         side_l.addLayout(brand)
-        side_l.addSpacing(26)
+        side_l.addSpacing(16)
         caption = QLabel("  工作空间")
         caption.setObjectName("sidebarCaption")
         side_l.addWidget(caption)
-        names = ("实时观察", "实验调节", "历史记录", "使用说明", "对照实验", "首页", "调节与复测", "演示中心")
-        self._nav_symbols = ("camera", "timer", "history", "book", "flask", "waves", "leaf", "video")
+        names = ("实时观察", "实验调节", "历史记录", "使用说明", "对照实验", "首页", "调节与复测", "演示中心", "算法评估")
+        self._nav_symbols = ("camera", "timer", "history", "book", "flask", "waves", "leaf", "video", "compare")
         self.nav_buttons = [None] * len(names)
-        for index in (5, 7, 0, 6, 2, 3, 4, 1):
-            if index == 4:
+        for index in (5, 7, 0, 6, 2, 3, 8, 4, 1):
+            if index == 8:
                 side_l.addSpacing(16)
                 section = QLabel("  研究工具")
                 section.setObjectName("sidebarCaption")
@@ -496,7 +498,9 @@ class MainWindow(QMainWindow):
         main_l = QVBoxLayout(self.content_frame)
         main_l.setContentsMargins(24, 20, 24, 8)
         main_l.setSpacing(16)
-        heading = QHBoxLayout()
+        self.heading_bar = QWidget()
+        heading = QHBoxLayout(self.heading_bar)
+        heading.setContentsMargins(0, 0, 0, 0)
         heading.setSpacing(18)
         heading_copy = QVBoxLayout()
         heading_copy.setSpacing(4)
@@ -521,6 +525,15 @@ class MainWindow(QMainWindow):
         self.quick_chat.setToolTip("进入对话后可以打字或选择语音对话。使用麦克风需单独授权。")
         self.quick_chat.clicked.connect(lambda: self._open_studio())
         heading.addWidget(self.quick_chat)
+        self.lab_csv = studio_button(" 导出 CSV", "download", "plain")
+        self.lab_pdf = studio_button(" 导出报告", "book", "primary")
+        self.lab_csv.setToolTip("导出所选实验的指标、混淆矩阵和改判次数")
+        self.lab_pdf.setToolTip("将所选对照和四个视图一起导出为 PDF")
+        self.lab_csv.clicked.connect(lambda: self.lab.export(False))
+        self.lab_pdf.clicked.connect(lambda: self.lab.export(True))
+        for item in (self.lab_csv, self.lab_pdf):
+            item.setEnabled(False)
+            heading.addWidget(item)
         self.voice_replay = studio_button(" 语音实测", "waves", "plain")
         self.voice_replay.setToolTip("播放 C2 识别、DeepSeek 回复和小观朗读的实测短片。无需联网或开麦。")
         self.voice_replay.clicked.connect(lambda: self.demo.show_voice_replay())
@@ -537,7 +550,7 @@ class MainWindow(QMainWindow):
         self.return_to_source = studio_button(" 返回首页", "back", "plain")
         self.return_to_source.clicked.connect(self._leave_studio)
         heading.addWidget(self.return_to_source)
-        main_l.addLayout(heading)
+        main_l.addWidget(self.heading_bar)
 
         self.session_panel = controls = QFrame()
         controls.setObjectName("sessionPanel")
@@ -664,6 +677,10 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.studio, "调节与复测")
         self.demo = DemoCenter()
         self.tabs.addTab(self.demo, "演示中心")
+        self.lab = LabPage()
+        self.tabs.addTab(self.lab, "算法评估")
+        self.lab.ready.connect(self.lab_csv.setEnabled)
+        self.lab.ready.connect(self.lab_pdf.setEnabled)
         self.demo.regulationRequested.connect(self._open_studio)
         self.demo.recheckRequested.connect(self._recheck_demo)
         self.local_media_page.regulate.connect(self._open_studio)
@@ -673,6 +690,7 @@ class MainWindow(QMainWindow):
         panel.feelingSelected.connect(lambda tone: self._open_studio(feeling=tone))
         panel.moodRequested.connect(lambda: self._open_studio(view="mood"))
         self.studio.returnRequested.connect(self._leave_studio)
+        self.studio.companionRequested.connect(self._set_companion)
         self.tabs.tabBar().hide()
         self.tabs.currentChanged.connect(self._on_page_changed)
         main_l.addWidget(self.tabs, 1)
@@ -717,7 +735,41 @@ class MainWindow(QMainWindow):
             return
         self.tabs.setCurrentIndex(index)
 
+    def _set_companion(self, enabled):
+        """Temporarily expand the same conversation without starting another capture."""
+        if enabled == (self._companion_state is not None):
+            return
+        if enabled:
+            if self.tabs.currentIndex() != 6 or not self.isVisible():
+                return
+            self._companion_state = self.windowState()
+            self.heading_bar.hide()
+            self.sidebar.hide()
+            self.statusBar().hide()
+            self.exit_presentation.setEnabled(False)
+            self.content_frame.layout().setContentsMargins(0, 0, 0, 0)
+            if not self.isFullScreen():
+                self.showFullScreen()
+        else:
+            previous, self._companion_state = self._companion_state, None
+            self.heading_bar.show()
+            self.sidebar.setVisible(not self._presenting)
+            self.statusBar().setVisible(not self._presenting)
+            self.exit_presentation.setEnabled(self._presenting)
+            # Keep the user's minimize action. An interrupted turn must not
+            # bring the window back to the foreground or reopen the mic.
+            self.setWindowState(previous | (self.windowState() & Qt.WindowState.WindowMinimized))
+            self._content_margins()
+
+    def _content_margins(self):
+        if self._companion_state is None:
+            pad = 16 if self.width() < 1090 else 24
+            compact = self.height() < 730
+            self.content_frame.layout().setContentsMargins(pad, 10 if compact else 20, pad, 6 if compact else 8)
+
     def _toggle_presentation(self):
+        if self._companion_state is not None:
+            return
         self._presenting = not self._presenting
         self.exit_presentation.setEnabled(self._presenting)
         self.sidebar.setVisible(not self._presenting)
@@ -734,7 +786,7 @@ class MainWindow(QMainWindow):
                 self.showMaximized()
             else:
                 self.showNormal()
-        self.presentation_button.setVisible(self._presenting or self.tabs.currentIndex() == 7)
+        self.presentation_button.setVisible(self._presenting or self.tabs.currentIndex() in (7, 8))
         if self.tabs.currentIndex() == 7:
             self.demo.setFocus(Qt.FocusReason.OtherFocusReason)
 
@@ -792,7 +844,8 @@ class MainWindow(QMainWindow):
                   ("对照实验", "自愿参加两场会话，比较不同安排下的提示体验和调节反馈。"),
                   ("观颜听语", APP_TITLE.partition("-")[2]),
                   ("调节与复测", "和小观聊一聊，按自己的感受选择练习，结束后对比前后变化。"),
-                  ("演示中心", "回放 C2 实测音视频，按播放进度查看各通道与融合结果。"))
+                  ("演示中心", "回放 C2 实测音视频，按播放进度查看各通道与融合结果。"),
+                  ("算法实验与评估中心", "对比五种方案，查看各类误判和缺失输入的影响。"))
         title, subtitle = titles[index]
         self.page_title.setText(title)
         self.page_subtitle.setText(subtitle)
@@ -803,7 +856,7 @@ class MainWindow(QMainWindow):
             self.demo.pause()
         else:
             self.demo.setFocus(Qt.FocusReason.OtherFocusReason)
-        if index in (6, 7) and self.session_state == "running":
+        if index in (6, 7, 8) and self.session_state == "running":
             self.controller.pause_session(True)
         if self.studio.view is not None:
             self.studio.page.setAudioMuted(index != 6)
@@ -814,7 +867,9 @@ class MainWindow(QMainWindow):
                 self._studio_return = 5
                 self.studio.open()
             self.return_to_source.setText(" 返回" + self.tabs.tabText(self._studio_return))
-        self.presentation_button.setVisible(index == 7 or self._presenting)
+        self.presentation_button.setVisible(index in (7, 8) or self._presenting)
+        self.lab_csv.setVisible(index == 8)
+        self.lab_pdf.setVisible(index == 8)
         self.voice_replay.setVisible(index == 7)
         self.quick_chat.setVisible(index == 5)
         self.profile_button.setVisible(index == 5)
@@ -1564,9 +1619,11 @@ class MainWindow(QMainWindow):
             ("01  播放实测样例", "按空格播放或暂停，用左右方向键切换识别节点。点击“换一组”查看更多样例。全屏时按 Esc 退出。\n\n分段结果由本机预先转写和推理。整段结果来自原实验的参考文字和封存分数。"),
             ("02  实时观察", "开始前选择设备并同意采集。短时声画按时间和质量融合。模拟回放使用预设数据，和演示中心的实测原片分开。\n\n开启麦克风、语音转写和 C2 后，每次发言结束再单独复核。以下设置只用于短时声画。"),
             ("03  检测自己的音视频", "在首页选择或拖入 60 秒内的音视频。勾选本机转写可增加文字线索，授权仅用于下一次检测。\n\n演示中心的“本机重算”会用自动转写重新分析样例，结论可能和原实验不同。"),
-            ("04  如何读懂结果", "表情符号表示模型识别出的表达倾向。单通道显示教师模型分别只用一路输入时的分数，缺失或难以区分时会标明。\n\nC2 结合多个模型分支复核。点击“实测对照”查看去掉某个通道后的结果。"),
+            ("04  如何读懂结果", "表情符号表示模型识别出的表达倾向。单通道显示教师模型分别只用一路输入时的分数，缺失或难以区分时会标明。\n\n点“决策过程”，从教师初判跟到融合结果。在演示中心可切换时间点，点“实测对照”比较去掉某个通道后的结果。"),
             ("05  对话调节与复测", "点“直接聊聊”或带入检测结果。在小观头像旁连接 DeepSeek。点“语音对话”，试一句样例或选择设备后开麦。小观读完再听下一句。\n\n在“我的心情”中纠正判断，也可直接说“我其实很紧张”。档案可选填称呼、兴趣和练习偏好。活动前后由你自评。"),
-            ("06  本机与隐私", "仅在本人同意的单人场景采集。进入演示或调节会暂停实时观察，语音对话单独开麦。点“结束语音”或离开对话页即可停止。\n\n默认本地引导。联网时发送本句转写，可先确认或关闭随附的 C2 线索。不上传原音和画面。导出完整识别结果时请留意转写。")
+            ("06  本机与隐私", "仅在本人同意的单人场景采集。进入演示或调节会暂停实时观察，语音对话单独开麦。点“结束语音”或离开对话页即可停止。\n\n默认本地引导。联网时发送本句转写，可先确认或关闭随附的 C2 线索。不上传原音和画面。导出完整识别结果时请留意转写。"),
+            ("07  沉浸陪伴", "在对话框下点“沉浸陪伴”，勾选“先看转写”，点“用样例试一句”即可体验，全程不开麦。停顿后可修改转写、查看决策或取消采用本句线索。\n\n自己说话时单独允许麦克风。开启连续对话后，小观读完会再次开麦。在沉浸页点“结束语音”或按 Esc 停止。"),
+            ("08  算法评估", "打开研究工具中的“算法评估”。选择历史五套或 EmotionTalk，比较五种方案及四种输入条件。点“规则实验”，逐项开关保护规则，观察纠正和改错次数。\n\n实验使用归档结果，不影响日常识别。分数按数据集与输入条件等权计算，次数按片段累加。可导出 CSV 和 PDF。"),
         )
         for index, (title, body) in enumerate(sections):
             card, card_l = _card(title)
@@ -2020,7 +2077,7 @@ class MainWindow(QMainWindow):
         super().resizeEvent(event)
         self._resize_preview()
         if hasattr(self, "sidebar"):
-            compact = self.height() < 690
+            compact = self.height() < 730
             narrow = self.width() < 1090
             if (compact, narrow) != getattr(self, "_shell_size", None):
                 self._shell_size = compact, narrow
@@ -2029,10 +2086,9 @@ class MainWindow(QMainWindow):
                 side.setSpacing(3 if compact else 6)
                 side.setContentsMargins(*((12, 12, 12, 8) if compact or narrow else (14, 26, 14, 18)))
                 for button in self.nav_buttons:
-                    button.setMinimumHeight(38 if compact else 44)
-                pad = 16 if narrow else 24
+                    button.setMinimumHeight(36 if compact else 44)
                 body = self.content_frame.layout()
-                body.setContentsMargins(pad, 10 if compact else 20, pad, 6 if compact else 8)
+                self._content_margins()
                 body.setSpacing(8 if compact else 16)
         if hasattr(self, "content_frame") and hasattr(self, "controls_grid"):
             self._reflow_controls(2 if self.width() - 252 < 950 else 4)

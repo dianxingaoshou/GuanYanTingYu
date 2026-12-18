@@ -49,3 +49,34 @@ def test_wav_transport_and_bad_responses():
     for raw in (b"", b"RIFF"+b"? "*1000, b"RIFF1234WAVE"+b"x"*voice.MAX_AUDIO):
         with pytest.raises(ValueError):
             voice.as_audio(raw)
+
+
+def test_local_probe_completes_before_get_returns(tmp_path, monkeypatch):
+    """A fast connection refusal must schedule a new probe, not lose the job."""
+    from PySide6.QtCore import QObject, Signal
+    from PySide6.QtWidgets import QApplication
+
+    class Probe(QObject):
+        finished = Signal()
+
+        def isFinished(self):
+            return True
+
+        def error(self):
+            return voice.QNetworkReply.NetworkError.ConnectionRefusedError
+
+    app = QApplication.instance() or QApplication([])
+    worker = voice.WarmVoice(None, tmp_path)
+    worker.key = "one"
+    worker.process = voice.QProcess(worker)
+    worker.origin = "http://127.0.0.1:1"
+    probe = Probe(worker)
+    monkeypatch.setattr(worker.network, "get", lambda request: probe)
+    worker._send()
+    app.processEvents()
+    assert worker.reply is None and worker.retry.isActive() and worker.key == "one"
+    worker.cancel()
+    assert not worker.retry.isActive()
+    worker._finished(probe)
+    assert not worker.retry.isActive() and worker.key is None
+    worker.deleteLater()

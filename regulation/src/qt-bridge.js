@@ -36,7 +36,7 @@ export async function connectDesktop() {
     cancelDialogueSpeech: () => bridge.cancel('dialogueSpeech')
   };
   for (const method of ['load','ready','save','export','configure','profile','connection','plan','organize','memory',
-    'dialogue','demoDialogue','speech','dialogueSpeech','prepareVoice','warmSpeech','returnToRecognition','microphones','voiceInput']) {
+    'dialogue','demoDialogue','speech','dialogueSpeech','prepareVoice','warmSpeech','returnToRecognition','microphones','voiceInput','voiceSpace']) {
     api[method] = payload => call(method, payload);
   }
   window.desktop = Object.freeze(api);

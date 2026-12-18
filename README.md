@@ -2,24 +2,59 @@
 
 Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自己的感受，再和小观对话或练习。支持本地引导和按次授权的 DeepSeek 对话。
 
-**从 GitHub 下载后**，先看 [安装和还原说明](docs/RESTORE.md)。项目根目录内的启动入口是 `start.cmd`。也可以下载 [离线互动演示](答辩材料/观颜听语-离线互动演示.html)、[小观讲解版](答辩材料/观颜听语-小观讲解版.mp4) 或 [语音实测](答辩材料/观颜听语-DeepSeek语音实测.mp4)。项目含六条课堂展示样例和已计算的结果，现场重算需要另备推理环境。
+**[下载离线答辩包](https://github.com/dianxingaoshou/GuanYanTingYu/releases/download/v1.1.0/GuanYanTingYu-demo-v1.1.0.zip)** · [桌面版安装](docs/RESTORE.md) · [答辩速查](答辩材料/答辩速查.md) · [升级前版本](https://github.com/dianxingaoshou/GuanYanTingYu/tree/v1.0.0-demo)
+
+解压答辩包后，双击「观颜听语-离线互动演示.html」即可体验六条音视频、C2 决策过程和调节复测。在聊天框下点「沉浸陪伴」还能回放一句答辩发言，核对转写并试听三种回应。打开「观颜听语-算法评估.html」可以单独做规则实验。两页均可断网使用，无需安装模型。桌面程序另支持现场推理和麦克风连续对话。
+
+![桌面首页，可选择音视频、进入演示中心或主动填写感受](docs/images/home.png)
 
 ## 运行
 
-在「结课大作业」目录双击 [启动观颜听语.cmd](../启动观颜听语.cmd) 打开首页，或双击 [答辩演示.cmd](../答辩演示.cmd) 直接进入演示中心。原「人工智能」目录中的旧版启动入口保留原状。
+在仓库根目录运行 `start.cmd` 打开首页，或运行 `start.cmd --demo` 直达演示中心。原开发机也可双击上一级目录的「启动观颜听语.cmd」或「答辩演示.cmd」。
 
 | 场景 | 操作 |
 |---|---|
 | 演示实测结果 | 首页 → 演示中心 → 选择样例 → 点击画面或按空格 → 实测对照 → 一键调节与复测 |
+| 查看决策依据 | 演示中心 → 换一组 → 一次选择 / 微笑的眼睛 → 决策过程 → 逐步演示 |
+| 对比算法 | 研究工具 → 算法评估 → 选样本和输入条件 → 分类与误判 / 输入消融 / 规则实验 → 导出报告 |
+| 体验语音陪伴 | 直接聊聊 → 沉浸陪伴 → 先看转写 → 用样例试一句，无需开麦。现场语音另选麦克风并授权 |
 | 现场运行模型 | 演示中心 → 本机重算。也可在首页选择或拖入一段不超过 60 秒的本地音视频。需要加入文字时，勾选本机转写后再选择文件 |
 | 主动调节 | 首页 → 直接聊聊，或点「自己填写」。可以直接输入「我明天要答辩，有点紧张」，也能选择表情 |
 | 修正模型结果 | 带入调节 → 点「修改」，或直接说「识别错了，我其实很紧张」。点「推荐依据」能查看并恢复原结果 |
 | 设置陪伴偏好 | 首页或聊天页 → 我的档案。选填称呼、常见场景、兴趣、回应方式、练习、时长和声音 |
 | 启用 DeepSeek | 个人聊天点小观名字下方的「连接 DeepSeek」。桌面样例点聊天框下的「用 DeepSeek 演示」，单条授权 |
 | 观察设备输入 | 实时观察 → 选择设备和本次授权 → 开始会话。真实麦克风、转写授权及逐句复核开启时，选定发言后可查看其 C2 结果并带入调节 |
-| 使用另一台电脑 | 将 [离线互动演示](答辩材料/观颜听语-离线互动演示.html) 复制到本机后用新版 Edge 或 Chrome 打开。支持样例回放、对照、活动和复测。现场推理需桌面版及本地模型 |
+| 使用另一台电脑 | 将 [离线互动演示](答辩材料/观颜听语-离线互动演示.html) 复制到本机后用新版 Edge 或 Chrome 打开。支持样例回放、对照、沉浸陪伴回放、活动和复测。现场推理需桌面版及本地模型 |
 
-[答辩速查](答辩材料/答辩速查.md) 提供一分钟操作顺序、六条结果、讲解口径及常见问题，也有 [单页打印版](答辩材料/答辩速查.pdf)。播放 [小观讲解版](答辩材料/观颜听语-小观讲解版.mp4) 可在约 56 秒内演示全流程。它用本机 Serena 合成旁白，原片对白和钢琴练习期间不插话。现场想自己讲时，可用 [无旁白录屏](答辩材料/观颜听语-答辩演示.mp4)，保留原声、音乐和操作字幕。重复点击启动文件会唤起原窗口，正在运行的个人会话和调节活动不会被切走。
+| 材料 | 适合展示的内容 |
+|---|---|
+| [双页速查 PDF](答辩材料/答辩速查.pdf) | 第一页讲操作与样例，第二页讲实验取舍、决策和陪伴 |
+| [小观讲解版](答辩材料/观颜听语-小观讲解版.mp4) · [无旁白录屏](答辩材料/观颜听语-答辩演示.mp4) | 约 56 秒。播放原片、查看识别、用户纠正、选练习、前后自评。两个版本均保留对白与音乐 |
+| [研究与陪伴](答辩材料/观颜听语-研究与陪伴.mp4) | 约 1 分 45 秒。先对比模型和两条决策，再用合成发言现场跑 C2，听 Serena 朗读本地引导 |
+| [DeepSeek 语音实测](答辩材料/观颜听语-DeepSeek语音实测.mp4) | 27 秒。合成发言、真实推理、已授权的在线回复与本机朗读。回放不调用 API |
+
+## 算法实验与评估中心
+
+下载仓库后，在根目录运行 `py -3.12 -S -m scripts.check_release`。只用 Python 标准库即可逐条复算已发布的分支分数，并核验样例、规则、矩阵及随附模型参数。详见 [实验复现说明](docs/EVALUATION.md)。
+
+[下载单文件评估页](答辩材料/观颜听语-算法评估.html) 或在桌面版选择「算法评估」。比较 Light-MER、教师、分类头与教师均值、原 C、C2 五种方案，切换完整输入、缺文字、缺画面、缺音频四种条件。点混淆矩阵看误判分母，切换「规则实验」复算两项保护规则的四种组合。实验开关不改变日常识别。
+
+| 归档范围 | C2 准确率 | Macro-F1 | 负向召回 | 相对原 C 的净命中 | 结果 |
+|---|---:|---:|---:|---:|---|
+| 历史五套 · 7,247 条 | 69.44% | 59.86% | 75.11% | 150 纠正，278 改错，净 −128 | [报告](答辩材料/观颜听语-五套历史评估.pdf) · [数据](答辩材料/观颜听语-五套历史评估.csv) |
+| EmotionTalk · 500 条 | 72.30% | 43.58% | 81.31% | 38 纠正，7 改错，净 +31 | [报告](答辩材料/观颜听语-EmotionTalk评估.pdf) · [数据](答辩材料/观颜听语-EmotionTalk评估.csv) |
+
+同一片段重复评估四种输入，共 30,988 次判断。百分比对数据集与条件等权，次数按原始计数累加。历史五套上，C2 相对原 C 的负向召回增加 0.93 个百分点，准确率下降 0.32 个百分点。EmotionTalk 上准确率增加 1.55 个百分点，Macro-F1 增加 0.39 个百分点，后者的配对 95% 区间包含 0。历史样本参与过开发，EmotionTalk 样本来自已评估的母集，结果用于回归检查与探索。
+
+![EmotionTalk 规则实验，完整 C2 比原 C 多命中 31 次](docs/images/experiment.png)
+
+## C2 决策过程
+
+选「整段 → 完整输入」，逐步查看教师初判、共识候选、规则复核和融合结果。「一次选择」与「微笑的眼睛」均出现从负向改为正向的候选。前者两项预期增量均小于零，保留负向。后者均大于零，通过复核。切回时间点可看分段结果，切换缺失输入可看整段对照。
+
+决策页从本条 L、H、T 分数和实际输入条件重新执行冻结规则，核对标签、分数与复核路径。演示中心、文件检测、逐句复核、语音核对均可从有完整证据的 C2 结果打开。更详细的规则和验证方式见 [实验复现说明](docs/EVALUATION.md)。
+
+![微笑的眼睛，从教师负向初判到正向复核通过](docs/images/decision.png)
 
 ## 对话与偏好
 
@@ -40,6 +75,10 @@ Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自
 ## 和小观语音对话
 
 从首页点「直接聊聊」，或从识别结果进入「调节与复测」。可以继续打字，也可以点输入框旁的「语音对话」。
+
+**沉浸陪伴**会在同一轮对话中切到全屏，展示小观、音量、转写、表情与本句判断。点「先看转写」可以在整句结束后打开「决策过程」，或取消「本句采用 C2 情绪线索」。中途点「回到聊天」可收起全屏，想停止收音请点「结束语音」或在沉浸界面按 Esc。回复下方标明本地或在线来源。
+
+![沉浸陪伴，使用答辩样例核对转写和本句情绪线索](docs/images/companion.png)
 
 1. 想让 DeepSeek 回答时，先在小观头像旁连接并授权。未连接时使用本地引导。
 2. 选麦克风，按需要选「自然聊聊」「先听我说」或「给点建议」，勾选本次许可，点「开始说话」。首次加载 C2 需要几十秒，看到「我在听」再说。点「用样例试一句」可用合成发言代替麦克风，独立测试转写、识别、问答和朗读。
@@ -92,7 +131,8 @@ Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自
 - 新版使用本目录 `data/` 存放当前应用数据，调节记录的本地文件为 `data/studio.json`。样例原片及推理数据单独存放在 `data/demo/`。项目仅在进入实时观察或实验页时枚举设备，采集需用户选择并开始会话。
 - 首页与现场推理分别由 `emotion_assistant/recognition_panel.py`、`local_media_widgets.py`、`desktop_teacher.py` 及 `scripts/` 下的工作进程实现。 `emotion_assistant/c2/` 保存冻结规则和适配器。演示中心的样例核验、播放器与展示逻辑分别在 `demo_catalog.py`、`demo_player.py`、`demo_center.py`。
 - 调节端基于 [emotion-regulation-studio 的交接说明](https://github.com/li-111111/emotion-regulation-studio/blob/deac0fdc3a5dc4855098f31f7cea58b50f676b93/HANDOFF.md) 所在版本 `deac0fdc`。保留其本地计划、活动、声音、评估、偏好和可选网关。`studio_host.py`、`studio_store.py`、`studio_gateway.py` 和 `regulation/src/qt-bridge.js` 负责 Qt 宿主与原有界面的通信。演示页 `regulation/src/walkthrough.js` 与完整调节页复用活动、音频和自评逻辑。
-- `presentation/` 是单文件离线版的播放器模板。打包时内嵌经转码的六条视频、时间轴、调节代码、30 秒音乐片段、引导与对话配音，不包含模型权重。演示片段出自 CH-SIMS v2 和 MER 2023，供课堂说明具体实验，相关素材权利归原权利人。
+- `research/` 含实验汇总、去除片段标识的原分支分数、C2 自训练参数和本地页面。`python -m scripts.prepare_c2` 只检查文件。恢复现场识别环境请看[安装说明](docs/RESTORE.md)。
+- `presentation/` 是单文件离线版的播放器模板。打包时内嵌经转码的六条视频、时间轴、调节代码、30 秒音乐片段、引导与对话配音。`voice-example.json` 记录内置合成发言的 C2 实测时间线，播放时跟随音轨进度，不访问设备或在线模型。演示片段出自 CH-SIMS v2 和 MER 2023，供课堂说明具体实验，相关素材权利归原权利人。
 
 ## 实测与回放
 
@@ -137,27 +177,33 @@ Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自
 下列 PowerShell 命令在「观颜听语」目录运行。只演示不需要执行这些命令。
 
 ```powershell
-$py = "..\人工智能\.venv\Scripts\python.exe"
+$py = if (Test-Path .\.venv\Scripts\python.exe) { ".\.venv\Scripts\python.exe" } else { "..\人工智能\.venv\Scripts\python.exe" }
+& $py -S -m scripts.check_release
 & $py -m emotion_assistant --demo --smoke
 & $py -m pytest -q
 node --test regulation/tests/*.test.js
-& $py -m scripts.prepare_demo --verify-only
 & $py -m scripts.check_presentation --screens .runtime/checks
 & $py -m scripts.check_chat --screens .runtime/chatqa
 & $py -m scripts.check_offline_demo
+& $py -m scripts.check_research --out .runtime/research
+& $py -m scripts.check_companion --out .runtime/space
 ```
 
 需要复核从实际推理到对话和复测的传递时，运行 `& $py -m scripts.check_chat --inference --screens .runtime/chatqa`。它会用原有模型在本机重新转写和识别「入伏之前」，逐项核对三路标签、融合结果、表情与建议，再校验模拟的 DeepSeek 请求、改口和自评。该项需要本机识别环境。
 
 可在上面的命令加 `--stress 100` 连续模拟对话、取消和重试。需要单独核对真实 DeepSeek 连接时，在本机私有终端运行 `& $py -m scripts.check_deepseek --live`。后者会提示隐藏输入密钥，发送一轮虚构答辩消息，**会使用 API 额度**。不读取真实识别数据或用户档案。普通回归测试不会运行这项付费检查。
 
-核验源数据默认读取同级 `AutoDL_MER_Study` 和 `D:/情感数据2/MER-UniBench`，也可分别指定 `--study` 和 `--media`。运行演示中心本身只使用准备好的本地样例。需要重新生成时按需运行以下命令，第一项会调用完整模型并更新本地演示数据。
+以下为原开发机的素材生成命令。`scripts.prepare_demo --verify-only` 默认读取同级 `AutoDL_MER_Study` 和 `D:/情感数据2/MER-UniBench`，也可分别指定 `--study` 和 `--media`。运行演示中心只用已经准备好的样例。去掉 `--verify-only` 会运行完整模型并更新样例。重录语音样例需要本机 C2、Serena 和 Node.js。
 
 ```powershell
-& $py -m scripts.prepare_demo
+& $py -m scripts.prepare_demo --verify-only
+& $py -m scripts.prepare_evaluation --check
+& $py -m scripts.build_evaluation
+& $py -m scripts.prepare_voice_replay
 & $py -m scripts.build_offline_demo
 & $py -m scripts.record_defense
 & $py -m scripts.narrate_defense
+& $py -m scripts.record_features
 ```
 
 自动化界面检查使用内存数据库，实际解码音视频，验证各个时间点、三种活动和现场自评，不访问真实摄像头或麦克风。聊天验收使用临时档案和测试密钥，执行真实的 Qt 桥接、本机网关、请求构造和返回校验，在最后一步替换供应商网络传输，不产生 API 用量，无法据此判断真实密钥或余额是否有效。音乐和中文引导素材的署名见调节项目及离线演示页。
@@ -168,4 +214,4 @@ node --test regulation/tests/*.test.js
 - `& $py -m scripts.check_reply_voice` 检查 Windows 原生朗读。 `& $py -m scripts.check_mic` 使用真实 C2、模拟麦克风和本机测试网关检查逐句收发、纠正、取消和自动重开麦。两种测试都不请求真实 DeepSeek。
 - 制作实测视频时，运行 `& $py -m scripts.check_mic --live --out .runtime/voice-live-ideas`，按终端提示临时输入密钥。本次会使用 API 额度，提交内置的虚构发言和本句提示。再用 `& $py -m scripts.build_spoken_example` 添加中文字幕、画面和音轨，需要微软雅黑。
 
-单页讲稿可用带有 ReportLab 的 Python 环境和 Windows 微软雅黑字体运行 `python -m scripts.build_defense_notes` 生成。讲稿中的本机重算列记录了本次独立验证，换机后请按新的现场结果解释。讲解版脚本使用 `data/presentation_voice` 中的五段合成旁白，为字幕录屏添加讲解，不会调用 API。七份材料准备好后，运行 `python -m scripts.package_defense` 将它们打包到上一级目录。
+双页讲稿可用含 ReportLab 的 Python 环境和 Windows 微软雅黑字体运行 `python -m scripts.build_defense_notes` 生成。本机重算列记录了原开发机验证，换机后请按新的现场结果解释。`scripts.record_features` 使用合成发言、真实本地 C2、Serena 和本地引导。`scripts.check_mic --immersive` 检查真实本机推理、测试网关和全屏交互。两者均不使用真实麦克风或在线额度。13 份材料备齐后，运行 `python -m scripts.package_defense` 打包并逐文件校验。

@@ -1,8 +1,8 @@
 """Rebuild the local defense set. Run from the app root with python -m scripts.prepare_demo.
 
 The sealed C2 replay is the authority for whole clips. We only add diagnostics
-and time points computed locally. Originals, transcripts and outputs stay in
-the Git-ignored local demo directory. No downloads, credentials or network.
+and time points computed locally. The six classroom examples are in data/demo.
+For a clone without the source studies use python -m scripts.check_release.
 """
 from __future__ import annotations
 
@@ -125,7 +125,7 @@ def compute(path, record):
                 raise RuntimeError(f'{record["id"]} / {ms}: {result.get("reasons")}')
             observation = {k: result.get(k) for k in (
                 "status", "condition", "label", "scores", "score_source", "used_modalities",
-                "route", "per_modality_scores", "transcript",
+                "route", "per_modality_scores", "transcript", "decision_inputs",
             )}
             observation["fusion"] = {k: v for k, v in result.get("fusion", {}).items() if k != "teacher_timing"}
             observation["at_ms"] = ms

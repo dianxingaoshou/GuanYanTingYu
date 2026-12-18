@@ -70,7 +70,7 @@ def test_basic_observations_are_not_marked_c2():
     assert interval_packet(dict(row,decision="abstain"),source="session") is None
 
 
-requires_samples = pytest.mark.skipif(not (DATA/"demo").is_dir(),reason="Local, private examples are not distributed")
+requires_samples = pytest.mark.skipif(not (DATA/"demo").is_dir(), reason="Example media not installed")
 
 
 @requires_samples
@@ -107,7 +107,8 @@ def test_modified_records_never_pass_as_archive(tmp_path):
     original = json.loads(source.read_bytes())
     for path, key, value in (([], "media", "../"+media.name), ([], "reference", "swapped"),
                              (["sealed","complete"],"C2","positive"), (["steps",0],"at_ms",0),
-                             (["steps",-1],"label","neutral"),(["steps",2,"scores"],"neutral",5)):
+                             (["steps",-1],"label","neutral"),(["steps",2,"scores"],"neutral",5),
+                             (["steps", 0], "decision_inputs", {})):
         row = deepcopy(original)
         section = row
         for node in path:

@@ -396,6 +396,50 @@
         }
       },
       "transcript": "真的。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.02018427476286888,
+            "neutral": 0.4603375196456909,
+            "positive": 0.5194782018661499
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9833426173535761,
+            "neutral": 0.01237940978217168,
+            "positive": 0.004277972864252203
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.462026303072939,
+            "neutral": 0.061025149829330404,
+            "positive": 0.4769485470977306
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -440,6 +484,50 @@
         }
       },
       "transcript": "真的大家看得出来啊。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.002085259882733226,
+            "neutral": 0.047485966235399246,
+            "positive": 0.9504287838935852
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.577850186119203,
+            "neutral": 0.025471535934750215,
+            "positive": 0.39667827794604665
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.22723602062474035,
+            "neutral": 0.038930211744442514,
+            "positive": 0.7338337676308172
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -484,6 +572,50 @@
         }
       },
       "transcript": "真的大家看得出来啊，眼睛非常的小。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.05168352276086807,
+            "neutral": 0.14063622057437897,
+            "positive": 0.8076802492141724
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.7681341314273866,
+            "neutral": 0.03450512846235702,
+            "positive": 0.19736074011025645
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.24760141020703638,
+            "neutral": 0.055663832051963104,
+            "positive": 0.6967347577410005
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -528,6 +660,50 @@
         }
       },
       "transcript": "真的大家看得出来啊，眼睛非常的小，其实眼睛小也。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.023609478026628494,
+            "neutral": 0.14468392729759216,
+            "positive": 0.8317065238952637
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6972763553668513,
+            "neutral": 0.06908788728143944,
+            "positive": 0.23363575735170936
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.4022332161888062,
+            "neutral": 0.09647838035629014,
+            "positive": 0.5012884034549037
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -572,6 +748,50 @@
         }
       },
       "transcript": "真的啊大家看得出来啊，眼睛非常的小，其实眼睛小也就算了。关键。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.020101698115468025,
+            "neutral": 0.3144683837890625,
+            "positive": 0.665429949760437
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.5843383555198531,
+            "neutral": 0.12364283373223355,
+            "positive": 0.2920188107479132
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6335263068646273,
+            "neutral": 0.04814889687345154,
+            "positive": 0.3183247962619212
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -616,6 +836,50 @@
         }
       },
       "transcript": "真的啊大家看得出来啊，眼睛非常的小，其实眼睛小也就算了，关键是他非常调皮的。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.07344824820756912,
+            "neutral": 0.13733483850955963,
+            "positive": 0.789216935634613
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6046255201684321,
+            "neutral": 0.055710349377713374,
+            "positive": 0.33966413045385463
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.43697015717221976,
+            "neutral": 0.06926361402396154,
+            "positive": 0.4937662288038187
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -660,6 +924,50 @@
         }
       },
       "transcript": "大家看的出来，眼睛非常的小，关键眼睛小也就算了，关键是它非常调皮的微微上扬。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.0033814769703894854,
+            "neutral": 0.05995006486773491,
+            "positive": 0.9366684556007385
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.16466929112004,
+            "neutral": 0.06938757509133923,
+            "positive": 0.7659431337886207
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.48545930953355254,
+            "neutral": 0.05668831453473138,
+            "positive": 0.4578523759317161
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "accept_polarity",

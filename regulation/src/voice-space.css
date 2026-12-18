@@ -1,0 +1,202 @@
+/* Keep real input, the current sentence and one primary action in view.
+   Type scales with the distance to a presentation screen. */
+#walkthrough #talk-immerse {
+  background:transparent;color:#1b614f;border:1px solid #bed9ce;padding:6px 11px;
+  border-radius:18px;font-size:13px
+}
+#walkthrough #talk-immerse:hover {background:#ecf7ef}
+#walkthrough .mic-modes {
+  display:grid;grid-template-columns:1fr 1fr;background:#edf4ef;border-radius:13px;
+  gap:4px;padding:4px;margin:0 0 12px
+}
+#walkthrough .mic-modes button {
+  height:38px;color:#42655b;font-weight:500;font-size:14px;background:transparent;
+  border:0;box-shadow:none;border-radius:10px
+}
+#walkthrough .mic-modes [aria-pressed=true] {background:white;color:#115744;font-weight:600;box-shadow:0 2px 5px #123f3520}
+#walkthrough .mic-modes [aria-pressed=false]:hover {background:#ffffff8c}
+#walkthrough #mic-use {
+  display:flex;align-items:center;gap:8px;font-size:13px;color:#235547;
+  margin:0 0 6px;cursor:pointer;min-height:28px
+}
+#mic-use input {accent-color:#1a715d;width:16px;height:16px}
+#walkthrough #mic-room #mic-end {margin-left:0}
+#walkthrough #mic-room #mic-expand {margin-left:auto;color:#175c4b;background:#ffffff99;border-color:#c8e0d3}
+#walkthrough #mic-room #mic-expand:hover {background:white}
+#walkthrough #mic-room .space-caption {display:none}
+#walkthrough .talk-tools {container:voice-tools / inline-size}
+@media (max-width:1370px) {
+  #walkthrough .talk-tools small {display:none}
+  #walkthrough #talk-mic {margin-right:0}
+  #walkthrough #talk-immerse {margin-right:auto}
+}
+@container voice-tools (max-width:565px) {
+  #walkthrough .talk-tools small {display:none}
+  #walkthrough #talk-immerse {margin-right:auto}
+}
+@container voice-tools (max-width:440px) {
+  #walkthrough #talk-mood,#walkthrough #talk-mic,#walkthrough #talk-immerse {padding-inline:6px}
+  #walkthrough .talk-tools :is(#talk-mood,#talk-immerse) [data-symbol] {display:none}
+  #walkthrough .talk-tools #talk-send {padding-inline:12px;min-width:0}
+}
+@container voice-tools (max-width:345px) {
+  #walkthrough .talk-tools [data-symbol] {display:none}
+  #walkthrough .talk-tools :is(#talk-mic,#talk-mood,#talk-immerse,#talk-send,#talk-cancel) {padding-inline:5px;font-size:12px}
+}
+@media (max-height:730px) {
+  #walkthrough #mic-panel .mic-intro {padding:0;background:transparent}
+  #walkthrough #mic-panel .mic-intro :is(strong,.mic-icon) {display:none}
+  #walkthrough .mic-modes {margin-bottom:0}
+  #walkthrough .mic-field {margin-top:6px}
+}
+@media(max-width:920px) {
+  #mic-expand span:last-child {display:none}
+  #walkthrough #mic-room #mic-expand {padding:7px}
+}
+#walkthrough #voice-space {
+  --forest:#154c41;--accent:#146e58;
+  margin:0;padding:0;border:0;border-radius:0;position:fixed;inset:0;box-shadow:none;
+  color:var(--forest);width:100vw;height:100dvh;max-width:none;max-height:none;
+  background:radial-gradient(ellipse at 79% 36%,#fff0bf91,transparent 31%),
+    radial-gradient(ellipse at 8% 19%,#b9e2d698,transparent 39%),
+    linear-gradient(164deg,#dfefe7 0%,#fcf8e8 54%,#d6eade 98%);
+  overflow:auto;overscroll-behavior:contain;isolation:isolate;font-weight:400;
+}
+#voice-space::backdrop {background:#e1f1ea}
+#voice-space[open] {display:flex;flex-direction:column}
+.space-pond {position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+#voice-space::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 42% 44% at 50% 65%,#f5f9eecf 25%,#f8f9ee9e 66%,transparent)
+}
+.space-head,.space-foot {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:clamp(16px,3.6vh,48px) clamp(20px,4.25vw,88px);flex:none
+}
+.space-head>div {display:flex;align-items:center;gap:12px}
+.space-head strong {font-size:clamp(22px,2vw,30px);line-height:1.2;letter-spacing:.06em}
+.space-head>div>span {border-left:1px solid #8db5a7;line-height:1.2;padding-left:12px;font-size:15px;color:#365f53}
+#walkthrough .space-settings button,#walkthrough #voice-space #mic-room button {
+  background:#ffffff9e;color:var(--forest);border:1px solid #90b5a885;
+  padding:0 20px;min-height:46px;font-size:15px;font-weight:500;gap:8px;border-radius:32px;
+  transition:background-color .16s,box-shadow .16s
+}
+#walkthrough .space-settings button {min-height:40px;font-size:14px;padding-inline:15px}
+#walkthrough #space-audio[aria-pressed=false] {color:#5d5d4f;background:#fff6e5}
+#walkthrough #space-audio[aria-pressed=false] svg {opacity:.54}
+#walkthrough .space-settings button:hover,#walkthrough #voice-space #mic-room button:hover {
+  background:white;box-shadow:0 4px 14px #204d3a12
+}
+#walkthrough #voice-space :is(button,textarea,input):focus-visible {
+  outline:3px solid #186852;outline-offset:4px
+}
+.space-foot {font-size:14px;color:#365d50;align-items:baseline}
+#space-device {display:inline-flex;align-items:center;gap:9px;font-weight:500;flex-shrink:0}
+#space-device::before {content:"";background:#718c7d;width:8px;height:8px;border-radius:50%}
+#voice-space[data-phase=listen] #space-device::before {background:#14765c;box-shadow:0 0 0 5px #76c5a340}
+#space-route {text-align:right;overflow-wrap:anywhere}
+.space-center {
+  display:flex;flex:1 0 auto;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 20px;gap:clamp(8px,2vh,28px)
+}
+.space-scene {
+  width:min(42vh,73vw,490px);height:min(36vh,62vw,420px);
+  display:grid;place-items:center;position:relative;isolation:isolate
+}
+.space-rings,.space-face,.space-shadow {position:absolute}
+.space-rings {width:74%;aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#98dcc9b3,#62ad9555);box-shadow:inset 0 2px 20px #fff5}
+.space-rings i {position:absolute;border:1.5px solid #ffffffc2;inset:-9%;border-radius:50%;background:#ffffff24}
+.space-rings i:nth-child(2) {inset:-19%;opacity:.76}
+.space-rings i:nth-child(3) {inset:-30%;opacity:.42}
+.space-face {width:86%;overflow:visible;animation:space-float 5s ease-in-out infinite}
+.space-shadow {width:37%;height:3.4%;bottom:9%;background:#1971542d;filter:blur(5px);border-radius:50%;z-index:-1}
+.space-sparks {animation:space-sparks 4.8s ease-in-out infinite alternate}
+.sprout {transform-origin:50% 26%;animation:space-nod 5s ease-in-out infinite}
+.space-eyes,.space-speaking {transform-origin:center;transform-box:fill-box}
+.space-eyes {animation:space-blink 6.5s ease-in-out infinite}
+.space-rest,.space-speaking {display:none}
+#voice-space[data-phase=paused] .space-eyes,#voice-space[data-speaking=true] .space-smile {display:none}
+#voice-space[data-phase=paused] .space-rest,#voice-space[data-speaking=true] .space-speaking {display:block}
+#voice-space[data-phase=paused] .space-face {animation-play-state:paused}
+#voice-space[data-speaking=true] .space-speaking {animation:space-talk .44s ease-in-out infinite alternate}
+#voice-space:is([data-phase=listen],[data-speaking=true]) .space-rings i {animation:space-rise 3.6s ease-in-out infinite}
+#voice-space .space-rings i:nth-child(2) {animation-delay:-2.4s}
+#voice-space .space-rings i:nth-child(3) {animation-delay:-1.2s}
+#space-dock {width:min(100%,930px);position:relative}
+#walkthrough #voice-space #mic-room {
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  background:none;padding:0;border:none;border-radius:0;margin:0;
+  gap:clamp(10px,1.8vh,22px);text-align:center
+}
+#voice-space #mic-room .mic-top {justify-content:center;gap:12px;min-height:40px}
+#voice-space #mic-room .mic-icon,#walkthrough #voice-space #mic-room #mic-expand {display:none}
+#voice-space #mic-status {font-weight:600;font-size:clamp(18px,2.25vh,26px);color:#145544;line-height:1.45}
+#voice-space #mic-elapsed {font-size:15px;font-weight:500}
+#voice-space #mic-elapsed:empty,#voice-space:not([data-phase=listen]) #mic-wave {display:none}
+#voice-space #mic-wave {display:flex;max-width:none;height:36px;min-width:0}
+#voice-space #mic-wave i {transition:height .1s linear;background:#398f71}
+#voice-space #mic-wave i:not([data-height]) {opacity:.4}
+#walkthrough #voice-space #mic-room .space-caption {display:flex;flex-direction:column;align-items:center;gap:10px}
+#walkthrough #voice-space :is(#mic-words,#space-reply,#mic-edit,#space-user) {
+  font-size:clamp(19px,min(2.9vh,2.2vw),30px);line-height:1.65;letter-spacing:.025em;
+  margin:0;max-width:min(31em,100%);max-height:5em;overflow:auto;overflow-wrap:anywhere;
+  white-space:pre-wrap;text-wrap:pretty;color:#173d33;scrollbar-width:thin
+}
+#walkthrough #voice-space #mic-edit {padding:12px 18px;border:1px solid #98bfafa6;border-radius:15px;background:#ffffffe0;resize:vertical}
+#walkthrough #voice-space #space-user {font-size:16px;max-width:100%;max-height:3.2em;color:#365c4d}
+#walkthrough #voice-space #mic-words.quiet-detail {font-size:14px;max-width:100%;color:#426556}
+#walkthrough #voice-space #space-reply:empty {display:none}
+#walkthrough #voice-space #mic-use {margin:-5px 0 0;min-height:28px;font-size:14px;font-weight:500}
+#voice-space .mic-controls {justify-content:center;width:100%;gap:clamp(12px,2.4vh,32px) 12px}
+#voice-space #mic-cue {
+  flex:1 0 100%;margin:0;line-height:1.65;font-size:clamp(14px,1.72vh,18px);
+  font-weight:500;color:#28594b;letter-spacing:.01em;overflow-wrap:anywhere
+}
+#voice-space #mic-cue b {color:#175243;font-weight:600;white-space:nowrap;font-size:1.13em}
+#voice-space #mic-cue b span {font:1.38em/1 "Segoe UI Emoji",system-ui;vertical-align:-.07em}
+#walkthrough #voice-space #mic-room #mic-next {background:#176e59;color:white;border-color:transparent;padding-inline:30px;font-weight:600;box-shadow:0 5px 16px #14694f22}
+#walkthrough #voice-space #mic-room #mic-next:hover {background:#115443}
+#walkthrough #voice-space #mic-room #mic-end {color:#913e32;border-color:#deaea590;background:#fff7ef}
+#walkthrough #voice-space #mic-room #mic-end:hover {background:#fee6db}
+@keyframes space-float {0%,100% {transform:translateY(1.5%)}50% {transform:translateY(-2.5%)}}
+@keyframes space-nod {0%,100% {transform:rotate(-3deg)}50% {transform:rotate(4deg)}}
+@keyframes space-sparks {0% {opacity:.58}100% {opacity:1}}
+@keyframes space-blink {0%,39%,42%,84%,87%,100% {transform:scaleY(1)}41%,86% {transform:scaleY(.09)}}
+@keyframes space-talk {0% {transform:scaleY(.27)}45% {transform:scaleY(.85)}100% {transform:scaleY(.52)}}
+@keyframes space-rise {0%,100% {transform:scale(.96)}50% {transform:scale(1.08)}}
+@media (max-height:770px) {
+  .space-head,.space-foot {padding-block:16px}
+  .space-scene {width:min(37vh,56vw);height:min(32vh,48vw)}
+  #walkthrough #voice-space #mic-room {gap:9px}
+  #walkthrough #voice-space #mic-room button {min-height:42px}
+}
+@media(max-width:670px) {
+  .space-head,.space-foot {padding:16px;gap:10px}
+  .space-head>div {gap:6px}
+  .space-head>div>span {display:none}
+  #walkthrough .space-settings button {font-size:13px;padding-inline:10px;gap:5px}
+  .space-center {padding:0 12px}
+  .space-scene {width:min(28vh,62vw);height:min(24vh,54vw)}
+  #walkthrough #voice-space #mic-room {gap:10px}
+  #walkthrough #voice-space #mic-room #mic-edit {font-size:17px;line-height:1.55;max-width:100%;padding:12px;height:106px;max-height:7em}
+  #voice-space #mic-room .mic-top {gap:8px;flex-wrap:wrap}
+  #voice-space #mic-wave {max-width:90px}
+  #voice-space .mic-controls {gap:10px 8px}
+  #walkthrough #voice-space #mic-room button,#walkthrough #voice-space #mic-room #mic-next {font-size:14px;padding-inline:14px}
+  #walkthrough #voice-space #mic-room[data-phase=review] .mic-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:390px}
+  #walkthrough #voice-space #mic-room[data-phase=review] #mic-cue {grid-column:1/-1}
+  #walkthrough #voice-space #mic-room[data-phase=review]:has(#mic-trace[hidden]) #mic-retry {grid-column:1/-1}
+  #walkthrough #voice-space #space-user {font-size:14px}
+  .space-foot {flex-direction:column;align-items:center;gap:5px;font-size:12px}
+  #space-route {text-align:center}
+}
+@media(max-height:590px) {
+  .space-scene {width:24vh;height:21vh}
+  .space-center {gap:0}
+  .space-head,.space-foot {padding-block:8px}
+  #walkthrough #voice-space #mic-room {gap:5px}
+  #walkthrough #voice-space #mic-words.quiet-detail {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  #voice-space *,#voice-space *::before {animation:none!important;transition:none!important}
+}

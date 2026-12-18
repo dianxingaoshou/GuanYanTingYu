@@ -7,6 +7,11 @@ export const DEMO_CONTEXT = Object.freeze({
   need: '可能需要缩小任务'
 });
 export const DIALOGUE_ACTIVITIES = ['break', 'task_split', 'grounding'];
+export const sampleLines = Object.freeze({
+  listen:'你已经准备了很久，还是担心开口的那一刻。嗯，我在听，慢慢说。',
+  ideas:'要不我们只练开头这一句？先说说，你最想让老师记住什么。',
+  open:'准备了这么久，开口那一下还是会担心。要不要跟我试一遍开场白？'
+});
 export const dialogueLines = {
   opening: '你可以先说说发生了什么。想聊聊，或者需要我帮忙，都可以。',
   demo: '刚才的模拟摘要提到，实验报告还没写完。你现在想聊些什么？',

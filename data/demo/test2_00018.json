@@ -396,6 +396,50 @@
         }
       },
       "transcript": "回国之后，发现自己。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6247048377990723,
+            "neutral": 0.3353806734085083,
+            "positive": 0.03991445526480675
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.7721258451174604,
+            "neutral": 0.16884021867321328,
+            "positive": 0.05903393620932638
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.612239220677333,
+            "neutral": 0.0478502204135696,
+            "positive": 0.33991055890909727
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -440,6 +484,50 @@
         }
       },
       "transcript": "回国之后发现自己挣钱怎么这么难？",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9248552322387695,
+            "neutral": 0.06715556979179382,
+            "positive": 0.007989280857145786
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9248790336017695,
+            "neutral": 0.06377039291336326,
+            "positive": 0.011350573484867336
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.7414719846460941,
+            "neutral": 0.11949474499746204,
+            "positive": 0.1390332703564439
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -484,6 +572,50 @@
         }
       },
       "transcript": "回国之后发现自己挣钱怎么这么难，我觉得我爸妈花了。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9576221108436584,
+            "neutral": 0.03735936060547829,
+            "positive": 0.005018525756895542
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9170085549658533,
+            "neutral": 0.0637285381541257,
+            "positive": 0.01926290688002098
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.787009186103757,
+            "neutral": 0.03664268878954026,
+            "positive": 0.1763481251067028
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -528,6 +660,50 @@
         }
       },
       "transcript": "回国之后发现自己挣钱怎么这么难，我觉得我爸妈花了很多的钱。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9419965147972107,
+            "neutral": 0.053366769105196,
+            "positive": 0.004636737518012524
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.91833048897913,
+            "neutral": 0.06591827705605831,
+            "positive": 0.015751233964811696
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6606300900095969,
+            "neutral": 0.051270097298367005,
+            "positive": 0.2880998126920361
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -572,6 +748,50 @@
         }
       },
       "transcript": "回国之后发现自己挣钱怎么这么难。我觉得我爸妈花了很多的钱哪，花了很多的。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9427890777587891,
+            "neutral": 0.05336248129606247,
+            "positive": 0.003848483320325613
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.8886155781214933,
+            "neutral": 0.08904276154706764,
+            "positive": 0.022341660331439125
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.8622082641210665,
+            "neutral": 0.057484293630971045,
+            "positive": 0.08030744224796228
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -616,6 +836,50 @@
         }
       },
       "transcript": "回国之后发现自己挣钱怎么这么难，我觉得我爸妈花了很多的钱花了很多的精力在我身上。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.9577118754386902,
+            "neutral": 0.03726649284362793,
+            "positive": 0.005021620076149702
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.8948768810654328,
+            "neutral": 0.08627818235993388,
+            "positive": 0.01884493657463332
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.3506840686202536,
+            "neutral": 0.06547805723742917,
+            "positive": 0.5838378741423172
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "accept_consensus",

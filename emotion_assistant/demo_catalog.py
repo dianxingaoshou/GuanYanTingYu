@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 
 from .c2 import classify, LABELS, NAME, POLICY_SHA, ROUTE, RULE_TEXT
+from .c2.explanation import replay
 from .observation import CHANNELS, c2_packet
 from .paths import DATA
 
@@ -96,6 +97,8 @@ def load_clip(dataset, key, title, directory=DATA / "demo"):
         _require(set(s["used_modalities"]) <= set(CHANNELS) and set(s["per_modality_scores"]) <= set(s["used_modalities"]))
         _require(all(_probabilities(v) for v in s["per_modality_scores"].values()))
         _require(isinstance(s["transcript"], str) and len(s["transcript"]) < 1024)
+        if "decision_inputs" in s:
+            _require(replay(s) is not None)
     # The sealed scores, labels and rule win. Only diagnostics from a matching
     # re-run with the same media and fixed reference can accompany this record.
     original, rerun = comparisons["complete"], steps[-1]

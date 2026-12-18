@@ -1,0 +1,81 @@
+/* Use the same hierarchy and tokens as the desktop and chat surfaces. */
+:root {
+  --brand: #1c7664; --deep: #155e50; --forest:#163b36; --ink:#182c28;
+  --muted:#496259; --line:#dce8e0; --paper:#fff; --wash:#f3f7f5;
+  --tint:#e9f5ef; --sand:#fff4e3; --amber:#905225; --sky:#ecf3f9; --blue:#376382;
+  color:var(--ink); background:var(--wash);
+  font: 14px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1460px; padding:20px 24px 32px }
+body.desktop { padding:0 8px 12px 0; max-width:none; background:#f4f7f5 }
+.mast,.wordmark,.tools,.row,.cardhead {display:flex;align-items:center;gap:12px}
+.mast,.cardhead { justify-content:space-between }
+.mast {margin-bottom:20px}
+.wordmark svg { width:40px;height:40px;flex:none }
+.wordmark strong { font-size:20px }
+.wordmark span { border-left:1px solid #bbcec5;padding-left:12px;font-size:18px;font-weight:600 }
+.desktop .mast {display:none}
+h1,h2,h3,p,ul {margin:0}
+h1 {font-size:24px} h2 {font-size:17px;line-height:1.4} h3 {font-size:15px}
+button,select {font:inherit; color:inherit; background:white; border:1px solid #ceded6; border-radius:8px; cursor:pointer; padding:7px 12px; min-height:36px}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible {outline:3px solid var(--brand);outline-offset:2px}
+button:hover,select:hover {background:var(--tint);border-color:#8fb6a8}
+button:disabled {cursor:default;opacity:.55}
+.primary {background:var(--brand);color:white;border-color:transparent}
+.primary:hover {background:var(--deep)}
+select {padding:6px 8px;max-width:100%;min-width:0}
+small,.small,.sub {font-size:12px;color:var(--muted)}
+.sub {font-size:13px;line-height:1.7}
+.tag {display:inline-flex;align-items:center;font-size:12px;line-height:1.5;padding:3px 8px;border-radius:6px;color:var(--deep);background:var(--tint);font-weight:600}
+.card {background:var(--paper);border-radius:12px;padding:20px;min-width:0}
+.cardhead {gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cardhead select {font-size:13px;padding:4px 8px;min-height:32px}
+.positive,.up {color:var(--deep)}
+.negative,.down {color:var(--amber)}
+.neutral {color:var(--blue)}
+.note {color:var(--muted);font-size:13px;line-height:1.7}
+.number {font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.segment {position:relative;display:flex;gap:4px;border-radius:10px;background:#e6eee9;padding:4px}
+.segment button {white-space:nowrap;flex:auto;font-weight:500;font-size:13px;border:none;min-height:32px;border-radius:7px;padding:4px 12px;background:none;color:var(--muted)}
+.segment button[aria-pressed=true] {background:white;color:var(--deep);font-weight:700;box-shadow:0 1px 5px #173c3214}
+.segment button:hover {color:var(--deep);background:#ffffffa8}
+table {width:100%;border-collapse:collapse;line-height:1.5;text-align:right}
+th,td {padding:9px 12px;white-space:nowrap}
+th {background:var(--wash);color:var(--muted);font-weight:600;font-size:12px}
+th:first-child,td:first-child {text-align:left}
+tbody tr:nth-child(even) {background:#f8faf9}
+.scroll {overflow:auto;max-width:100%}
+[hidden] {display:none!important}
+::-webkit-scrollbar {width:8px;height:8px}
+::-webkit-scrollbar-track {background:transparent}
+::-webkit-scrollbar-thumb {border-radius:8px;background:#c3d6cb}
+@media(max-width:960px) {
+  .card {padding:16px} .sub {font-size:12px}
+  .segment button {padding:4px 8px} th,td {padding:8px}
+}
+@media(max-width:680px) {
+  body,body.desktop {padding:12px}
+  .mast {align-items:start;flex-wrap:wrap;margin-bottom:12px}
+  .wordmark {gap:8px} .wordmark strong,.wordmark span {font-size:16px}
+  .wordmark span {padding-left:8px}
+  .tools {width:100%;gap:8px} .tools button {flex:1}
+  .card {padding:16px} .cardhead {margin-bottom:12px}
+  .segment {gap:0} .segment button {padding:4px 6px;font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  button {transition:background .15s ease-out, color .15s ease-out}
+}
+@media print {
+  @page {size:A4 landscape; margin:10mm}
+  :root {background:#fff;font-size:11px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body,body.desktop {margin:0;padding:0;background:white}
+  .mast,.desktop .mast {display:flex;margin-bottom:12px}
+  .tools,button,select {display:none!important}
+  .scroll {overflow:visible}
+  .card {break-inside:avoid;padding:12px;border:1px solid var(--line)}
+  .wordmark svg {width:28px;height:28px}
+  .wordmark strong,.wordmark span {font-size:16px}
+  h2 {font-size:15px}
+}

@@ -15,6 +15,7 @@ from .ui_theme import COLORS, TYPE
 
 _ASSETS = Path(__file__).parent / "assets"
 _ICONS = {
+    "route": '<path d="M5 7v10m0-5h5q2 0 2-2V7q0-2 2-2h2m-6 7q2 0 2 2v3q0 2 2 2h2"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="18.5" cy="5" r="2.5"/><circle cx="18.5" cy="19" r="2.5"/>',
     "waves": '<path d="M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2"/>',
     "camera": '<rect x="2.5" y="5.5" width="13.5" height="13" rx="3"/><path d="m16 10 5.5-3v10L16 14"/>',
     "leaf": '<path d="M5 18C-1 5 13 6 20 3c0 11-1 18-13 16M3 21l12-11"/>',

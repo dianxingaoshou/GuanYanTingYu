@@ -177,6 +177,35 @@ def test_light_mer_live_result_requires_opt_in_and_shows_elapsed_time():
         app.processEvents()
 
 
+def test_live_decision_uses_selected_turn_and_is_revoked_with_consent():
+    from emotion_assistant.c2 import classify, LABELS
+    from emotion_assistant.desktop_teacher import LIGHT_MER_MODEL
+
+    app = QApplication.instance() or QApplication([])
+    panel = live_semantic_review.LiveSemanticReview(teacher_capture=lambda enabled: True)
+    panel.set_teacher_available(True)
+    panel.teacher_capture.setChecked(True)
+    metadata = {"session_id":"test", "segment_id":"voice-1", "t_start":0., "t_end":2.}
+    branch = {"status":"ok", "scores":dict(zip(LABELS, (.8,.1,.1))), "label":"negative",
+              "used_modalities":["audio","text"]}
+    output = classify("no_visual", branch, branch, branch)
+    output.update(model=LIGHT_MER_MODEL, transcript="private", reasons=[])
+    try:
+        panel.observe_teacher(dict(metadata, state="queued"))
+        assert panel.trace_button.isHidden()
+        panel.observe_teacher(dict(metadata, state="finished", result=output))
+        assert not panel.trace_button.isHidden()
+        assert panel.trace_data["timepoints"][0]["label"] == "negative"
+        assert "private" not in repr(panel.trace_data)
+        panel.teacher_capture.setChecked(False)
+        assert panel.trace_button.isHidden() and panel.trace_data is None
+        assert not panel.selected_observation("test")
+    finally:
+        panel.clear()
+        panel.close()
+        app.processEvents()
+
+
 def test_camera_refresh_requires_explicit_virtual_selection(tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication([])
     monkeypatch.setattr(controller_module, "DATA", tmp_path)

@@ -4,6 +4,7 @@ import {voicePacket,voiceSummary,spokenContext} from '../src/microphone.js';
 import {dialogueRequest} from '../src/dialogue.js';
 import {chatPayload,contextFor,feeling} from '../src/checkin.js';
 import {speechParts,voiceMode} from '../src/reply-voice.js';
+import {deviceLabel} from '../src/voice-space.js';
 
 const packet=Object.freeze({kind:'regulation-observation',schemaVersion:1,source:'session',start:0,end:5,
   audio:'positive',visual:'missing',combined:'positive',conflict:true,
@@ -18,6 +19,14 @@ test('温柔音色按句接续，短句和数字保留，演示朗读仍在本�
   assert.equal(speechParts(first+rest)[0],first);
   assert.deepEqual(speechParts('上午 9.30。要不就先练一句？'),['上午 9.30。要不就先练一句？']);
   assert.equal(voiceMode({demo:true,voiceName:'serena'}),'serena');
+});
+
+test('沉浸陪伴的收音标记只在真实设备监听时开启，样例与回复均不开麦',()=>{
+  for(const phase of ['opening','prepare','listen','review','processing','wait','speaker','repeat','tail','paused','done']){
+    assert.match(deviceLabel(phase,true),/样例.*不开麦/);
+    assert.equal(deviceLabel(phase,false).includes('正在收音'),phase==='listen');
+  }
+  assert.match(deviceLabel('paused',false),/已关.*暂停/);
 });
 
 test('整句语音只附上本句融合方向与分歧标记',()=>{

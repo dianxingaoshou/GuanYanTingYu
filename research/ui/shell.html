@@ -1,0 +1,24 @@
+<!-- Priority: the current finding, supporting comparisons, then protocol notes.
+     Primary action: export a reproducible report. Use the studio's forest/ink/paper,
+     4/8/12/16/24/32 spacing, 8px controls and 12px panels. -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>观颜听语 · {{title}}</title>
+<style>{{css}}</style>
+</head>
+<body class="{{mode}}">
+<header class="mast">
+  <div class="wordmark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#194d44"/><path d="M9 17v6m5-11v16m6-20v24m6-17v10m5-8v6" stroke="#e9f8ef" stroke-width="2.6" stroke-linecap="round"/><circle cx="26" cy="11" r="1.8" fill="#ffd698"/></svg>
+    <strong>观颜听语</strong> <span>{{title}}</span></div>
+  <div class="tools"><button type="button" id="csv">导出 CSV</button><button type="button" id="print" class="primary">打印报告</button></div>
+</header>
+<main id="app"></main>
+<noscript>请在开启 JavaScript 的浏览器中查看。</noscript>
+<script id="records" type="application/json">{{payload}}</script>
+<script>{{js}}</script>
+</body>
+</html>

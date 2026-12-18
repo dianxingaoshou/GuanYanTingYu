@@ -7,9 +7,14 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from emotion_assistant.paths import ROOT
 
 
-FILES = ("观颜听语-离线互动演示.html", "观颜听语-小观讲解版.mp4", "观颜听语-答辩演示.mp4",
-         "观颜听语-DeepSeek语音实测.mp4",
-         "观颜听语-DeepSeek语音实测.wav", "答辩速查.pdf", "答辩速查.md")
+FILES = (
+    "答辩速查.pdf", "答辩速查.md",
+    "观颜听语-离线互动演示.html", "观颜听语-算法评估.html",
+    "观颜听语-研究与陪伴.mp4", "观颜听语-小观讲解版.mp4", "观颜听语-答辩演示.mp4",
+    "观颜听语-DeepSeek语音实测.mp4", "观颜听语-DeepSeek语音实测.wav",
+    "观颜听语-五套历史评估.pdf", "观颜听语-EmotionTalk评估.pdf",
+    "观颜听语-五套历史评估.csv", "观颜听语-EmotionTalk评估.csv",
+)
 
 
 def package():

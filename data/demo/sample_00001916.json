@@ -396,6 +396,50 @@
         }
       },
       "transcript": "如果说我在不认。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.5486093759536743,
+            "neutral": 0.42729490995407104,
+            "positive": 0.02409571036696434
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6611312191943189,
+            "neutral": 0.27392260938488394,
+            "positive": 0.06494617142079705
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6683477424018278,
+            "neutral": 0.22776294909019557,
+            "positive": 0.10388930850797669
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -440,6 +484,50 @@
         }
       },
       "transcript": "如果说我在不认识你之前。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.09357477724552155,
+            "neutral": 0.8880041837692261,
+            "positive": 0.018421046435832977
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.6156894813050457,
+            "neutral": 0.3471215768606376,
+            "positive": 0.03718894183431667
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.5627450374389905,
+            "neutral": 0.25546109862341854,
+            "positive": 0.18179386393759098
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -484,6 +572,50 @@
         }
       },
       "transcript": "如果说我在不认识你之前，我能够获得。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.050288859754800797,
+            "neutral": 0.694350004196167,
+            "positive": 0.2553611099720001
+          },
+          "label": "neutral",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.418786972720478,
+            "neutral": 0.2870016030216999,
+            "positive": 0.29421142425782204
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.590516913584842,
+            "neutral": 0.15608389836394918,
+            "positive": 0.25339918805120887
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -528,6 +660,50 @@
         }
       },
       "transcript": "如果说我在不认识你之前，我能够获得这样的一份工作。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.0029832301661372185,
+            "neutral": 0.05994155630469322,
+            "positive": 0.9370751976966858
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.24390651766521892,
+            "neutral": 0.1921001734736702,
+            "positive": 0.5639933088611109
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.4526090205568851,
+            "neutral": 0.2143128451283729,
+            "positive": 0.33307813431474187
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "keep_polarity",
@@ -572,6 +748,50 @@
         }
       },
       "transcript": "如果说我在不认识你之前，我能够获得这样的一份工作，我就好。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.002102301688864827,
+            "neutral": 0.0373070053756237,
+            "positive": 0.9605907201766968
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.1451970181875453,
+            "neutral": 0.134711379242696,
+            "positive": 0.7200916025697587
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.2449533208283679,
+            "neutral": 0.19004467946513495,
+            "positive": 0.5650019997064972
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "unchanged",
@@ -616,6 +836,50 @@
         }
       },
       "transcript": "如果说我在不认识你之前，我能够获得这样的一份工作，我就毫不犹豫，义无反顾地就去了。",
+      "decision_inputs": {
+        "L": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.0008389487629756331,
+            "neutral": 0.02033819817006588,
+            "positive": 0.9788228869438171
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "H": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.17519175617693886,
+            "neutral": 0.14671496065235742,
+            "positive": 0.6780932831707037
+          },
+          "label": "positive",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        },
+        "T": {
+          "status": "ok",
+          "scores": {
+            "negative": 0.4019368563123515,
+            "neutral": 0.32829862875493987,
+            "positive": 0.26976451493270864
+          },
+          "label": "negative",
+          "used_modalities": [
+            "audio",
+            "text",
+            "visual"
+          ]
+        }
+      },
       "fusion": {
         "profile": "C2-audio-robust-negative-positive-v1",
         "rule": "keep_polarity",

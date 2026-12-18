@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel
                                QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from .c2 import RULE_TEXT
+from .decision_view import DecisionDialog, demo_decisions
 from .demo_catalog import CONDITIONS, load_catalog
 from .demo_player import ClipPlayer, RecordedClip, VideoSurface, poster
 from .observation import CHANNEL_NAMES, EMOJI, TONE, direction
@@ -134,7 +135,7 @@ class DemoCenter(QWidget):
         self.clips = []
         self.errors = []
         self.clip = self.current_step = self.dialog = None
-        self.voice_dialog = None
+        self.voice_dialog = self.decision_dialog = None
         self._posters = {}
         self._index = -1
         self._loaded = False
@@ -166,6 +167,10 @@ class DemoCenter(QWidget):
         self.recheck.setToolTip("用本机语音转写重新运行 C2，和参考文字下的封存结论分开显示。初次加载模型约需一分钟。")
         self.recheck.clicked.connect(self._recheck)
         foot.addWidget(self.recheck)
+        self.trace_button = button(" 决策过程", "route", "secondary")
+        self.trace_button.setToolTip("暂停并查看 C2 的判断依据，可切换时间点和输入条件。未播放时查看整段。")
+        self.trace_button.clicked.connect(self.show_decision)
+        foot.addWidget(self.trace_button)
         self.compare = button(" 实测对照", "compare", "plain")
         self.compare.clicked.connect(self.show_comparisons)
         foot.addWidget(self.compare)
@@ -244,6 +249,7 @@ class DemoCenter(QWidget):
                 self.scene.hide()
                 self.recheck.hide()
                 self.compare.hide()
+                self.trace_button.hide()
                 self.origin.setText("缺少已核验的演示数据。请恢复项目内的 data/demo 原片及对应的结果文件。")
                 self._warn("没有可播放的实测样例。你仍可以在首页选择自己的音视频进行识别。")
 
@@ -431,6 +437,24 @@ class DemoCenter(QWidget):
         self.dialog = comparison_dialog(self.clip, self)
         self.dialog.open()
 
+    def show_decision(self):
+        if not self.clip or self.decision_dialog is not None:
+            return
+        self.pause()
+        try:
+            payload = demo_decisions(self.clip, self.current_step)
+            self.decision_dialog = DecisionDialog(payload, self)
+        except (OSError, ValueError, KeyError, TypeError):
+            self._warn("无法核验这一步的决策数据，请恢复样例与研究界面文件。")
+            return
+        self.decision_dialog.finished.connect(self._decision_closed)
+        self.decision_dialog.open()
+
+    def _decision_closed(self):
+        self.decision_dialog = None
+        if self.isVisible():
+            self.setFocus(Qt.FocusReason.OtherFocusReason)
+
     def show_voice_replay(self):
         if self.voice_dialog:
             self.voice_dialog.activateWindow()
@@ -453,6 +477,8 @@ class DemoCenter(QWidget):
 
     def pause(self):
         self.transport.pause()
+        if self.decision_dialog:
+            self.decision_dialog.reject()
         if self.voice_dialog:
             self.voice_dialog.reject()
 

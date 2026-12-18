@@ -3,7 +3,7 @@
      沿用桌面 8/12/16/24/32 间距、12px 卡片、#1F7665 主色和 #182C28 正文。 -->
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' data: blob:; connect-src 'none'; img-src 'self' data:">
-<title>观颜听语-基于音视频多模态的情绪量化与自适应调节系统</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="walkthrough.css"></head>
+<title>观颜听语-基于音视频多模态的情绪量化与自适应调节系统</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="walkthrough.css"><link rel="stylesheet" href="voice-space.css"></head>
 <body>
 <aside><div class="brand"><span class="mark">∿</span><div>缓一步<small>留一点空间给自己</small></div></div>
 <nav><button class="nav active" data-view="home">◉ &nbsp; 本次调节</button><button class="nav" data-view="history">◷ &nbsp; 记录与复测 <span id="due-count"></span></button><button class="nav" data-view="memory">♧ &nbsp; 我的偏好</button><button class="nav" data-view="settings">⚙ &nbsp; 连接与隐私</button></nav>
@@ -47,14 +47,20 @@
             <strong id="mic-status" role="status"></strong>
             <span id="mic-elapsed"></span>
             <span id="mic-wave" aria-hidden="true"></span>
-            <button type="button" id="mic-end">结束语音</button>
+            <button type="button" id="mic-expand" title="开启沉浸陪伴" aria-label="开启沉浸陪伴"><span data-symbol="expand"></span><span>沉浸陪伴</span></button>
           </div>
+          <div class="space-caption" aria-live="polite" hidden><p id="space-user"></p><p id="space-reply"></p></div>
           <p id="mic-words"></p>
           <textarea hidden id="mic-edit" aria-label="确认或修改这句转写" rows="2" maxlength="1000"></textarea>
+          <label id="mic-use" hidden><input id="mic-adopt" type="checkbox" checked>本句采用 C2 情绪线索</label>
           <div class="mic-controls">
             <span id="mic-cue" aria-live="polite"></span>
+            <button type="button" id="mic-trace" hidden>决策过程</button>
+            <button type="button" id="mic-pause" hidden><span data-symbol="pause"></span>暂停</button>
+            <button type="button" id="mic-repeat" hidden><span data-symbol="replay"></span>重听</button>
             <button type="button" id="mic-retry" hidden>重新说</button>
             <button type="button" id="mic-next" class="primary" hidden>说完了</button>
+            <button type="button" id="mic-end">结束语音</button>
           </div>
         </section>
         <div id="talk-chips" role="group" aria-label="快捷回复"></div>
@@ -63,6 +69,7 @@
           <div class="talk-tools">
             <button id="talk-mood" type="button"><span data-symbol="mood"></span>我的心情</button>
             <button id="talk-mic" type="button" hidden title="和小观语音对话"><span data-symbol="mic"></span>语音对话</button>
+            <button id="talk-immerse" type="button" hidden title="全屏和小观说说话"><span data-symbol="break"></span>沉浸陪伴</button>
             <small class="talk-long">Enter 发送，Shift + Enter 换行</small>
             <button id="talk-send" type="submit" class="primary"><span>发送</span><span data-symbol="send"></span></button>
             <button id="talk-cancel" type="button" hidden>停止回复</button>
@@ -142,6 +149,72 @@
       </article>
     </div>
   </div>
+  <!-- 全屏只聚焦一轮话和一个主要动作。辅助信息分居两侧。
+       延续深松绿与暖白，主句 20–30px，控件间距 8/12/16/24。 -->
+  <dialog id="voice-space" aria-labelledby="space-name">
+    <svg class="space-pond" viewBox="0 0 1440 780" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="space-water" x2="0" y2="1"><stop stop-color="#86c8b0"/><stop offset="1" stop-color="#e4f4e9"/></linearGradient>
+        <linearGradient id="space-far"><stop stop-color="#a3cfbb"/><stop offset=".55" stop-color="#e8edd7"/><stop offset="1" stop-color="#e0c88e"/></linearGradient>
+      </defs>
+      <path fill="url(#space-far)" opacity=".48" d="M0 364Q72 320 143 379T270 428Q357 391 442 445T658 487L790 489Q914 467 1002 425T1194 381Q1235 394 1304 331T1440 287V525H0Z"/>
+      <path fill="#87c0a9" opacity=".27" d="M0 372Q151 458 237 459T457 482Q610 510 795 495T1204 422Q1282 381 1440 393V520H0Z"/>
+      <path fill="url(#space-water)" opacity=".36" d="M0 502Q252 495 529 501T966 497Q1112 492 1440 502V780H0Z"/>
+      <path fill="#609e89" opacity=".29" d="M0 431Q84 431 132 467T345 510H0ZM1440 431Q1374 430 1311 473T1087 506H1440Z"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.1" opacity=".84">
+        <path d="M67 536h216m25 0h23m-165 12h74m-128 34h45m100 15h103M998 541h95m28-6h59m-49 43h205m-323 39h69m94-74h62m-99 142h70M325 660h30"/>
+        <path d="M1215 515h125m-138 7h155m-121 7h72m-84 7h24m22 0h40m-60 10h41m-36 10h50m-59 12h20" stroke-width="4"/>
+      </g>
+      <path fill="#328166" opacity=".12" d="M0 604Q154 611 380 780H0ZM1440 630Q1251 600 1045 780H1440Z"/>
+    </svg>
+    <div class="space-head">
+      <div><strong id="space-name">小观</strong><span>沉浸陪伴</span></div>
+      <div class="space-settings">
+        <button type="button" id="space-audio" aria-pressed="true"><span data-symbol="speak"></span><span id="space-audio-label">自动朗读</span></button>
+        <button type="button" id="space-shrink" aria-label="返回聊天小窗"><span data-symbol="collapse"></span><span>回到聊天</span></button>
+      </div>
+    </div>
+    <div class="space-center">
+      <div class="space-scene" aria-hidden="true">
+        <div class="space-rings"><i></i><i></i><i></i></div>
+        <svg class="space-face" viewBox="0 0 300 260">
+          <defs>
+            <radialGradient id="sprout-face" cx=".41" cy=".31" r=".73">
+              <stop stop-color="#fffff9"/><stop offset=".66" stop-color="#fff9e7"/><stop offset="1" stop-color="#f7dfae"/>
+            </radialGradient>
+            <linearGradient id="sprout-crown" x2="1" y2="1">
+              <stop stop-color="#83c991"/><stop offset="1" stop-color="#228061"/>
+            </linearGradient>
+            <linearGradient id="sprout-sun" x2="0" y2="1">
+              <stop stop-color="#ffdf82"/><stop offset="1" stop-color="#edac51"/>
+            </linearGradient>
+          </defs>
+          <g class="space-sparks" fill="#fff">
+            <path d="M46 69q0 14-14 15 14 0 14 14 1-14 14-14-13-1-14-15M246 35q0 10-10 11 10 0 10 10 1-10 10-10-9-1-10-11M264 178q0 14-13 14 13 0 13 14 0-14 13-14-13 0-13-14"/>
+            <circle cx="242" cy="89" r="4"/><circle cx="33" cy="166" r="3"/>
+          </g>
+          <g class="sprout" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M150 72Q151 54 133 45" stroke="#40906b" stroke-width="6" fill="none"/>
+            <path d="M147 59Q94 63 87 21Q140 14 147 59" fill="url(#sprout-crown)"/>
+            <path d="M150 61Q146 6 213 9Q207 57 150 61" fill="url(#sprout-sun)"/>
+            <path d="M105 33q17 3 34 18m19 0q13-21 36-30" fill="none" stroke="#fff" opacity=".6" stroke-width="3"/>
+          </g>
+          <path d="M151 62C96 62 64 98 58 145 51 200 97 222 151 222S251 200 242 145C235 97 205 62 151 62Z" fill="url(#sprout-face)"/>
+          <path d="M83 115q13-26 44-36" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>
+          <g fill="#f6a780" opacity=".72"><ellipse cx="92" cy="161" rx="14" ry="7"/><ellipse cx="208" cy="161" rx="14" ry="7"/></g>
+          <g fill="#194c40" class="space-eyes"><rect x="108" y="131" width="12" height="22" rx="6"/><rect x="180" y="131" width="12" height="22" rx="6"/></g>
+          <g stroke="#194c40" stroke-width="5" stroke-linecap="round" fill="none">
+            <path class="space-rest" d="M102 143q12 12 24 0m48 0q12 12 24 0"/>
+            <path class="space-smile" d="M135 161q15 19 30 0"/>
+          </g>
+          <ellipse class="space-speaking" cx="150" cy="167" rx="12" ry="9" fill="#315447"/>
+        </svg>
+        <div class="space-shadow"></div>
+      </div>
+      <div id="space-dock"></div>
+    </div>
+    <div class="space-foot"><span id="space-device"></span><span id="space-route"></span></div>
+  </dialog>
   <dialog class="talk-dlg" id="talk-dialog" aria-labelledby="talk-dlg-title">
     <div class="talk-dlg-top"><h2 id="talk-dlg-title"></h2><button id="talk-dlg-close" type="button" aria-label="关闭窗口"><span data-symbol="close"></span></button></div>
     <div class="talk-dlg-body">
@@ -168,6 +241,10 @@
         <div class="dlg-actions"><button class="danger" id="profile-remove" type="button">删除档案</button><button class="primary" id="profile-apply" type="submit">应用偏好</button></div>
       </form>
       <div id="mic-panel" hidden>
+        <div class="mic-modes" role="group" aria-label="语音对话界面">
+          <button id="mic-compact" type="button" aria-pressed="true"><span data-symbol="mic"></span>聊天小窗</button>
+          <button id="mic-immerse" type="button" aria-pressed="false"><span data-symbol="break"></span>沉浸陪伴</button>
+        </div>
         <div class="mic-intro"><span class="mic-icon" data-symbol="mic"></span>
           <div><strong>说一句，小观听一句</strong><small id="mic-route"></small></div>
         </div>
@@ -184,6 +261,7 @@
         </fieldset>
         <label class="talk-checkbox"><input id="mic-loop" type="checkbox" checked><span>连续对话，回复结束后自动开麦</span></label>
         <label class="talk-checkbox"><input id="mic-review" type="checkbox"><span>先看转写，确认后再发送</span></label>
+        <label class="talk-checkbox" hidden><input id="mic-play-reply" type="checkbox" checked><span>用 Serena 朗读这次样例回复</span></label>
         <label class="talk-checkbox" id="mic-sharing"><input id="mic-share" type="checkbox"><span>随本句发送 C2 的情绪方向和分歧提示</span></label>
         <small id="mic-info"></small>
         <label class="talk-checkbox"><input id="mic-permit" type="checkbox"><span>允许本次对话使用所选麦克风</span></label>

@@ -73,7 +73,7 @@ class ModelHub:
     def _verify(self, relative_paths):
         manifest_path = self.model_dir / "manifest.json"
         if not manifest_path.is_file():
-            raise FileNotFoundError("model_manifest_missing: run scripts/download_models.py")
+            raise FileNotFoundError("model_manifest_missing: see docs/RESTORE.md and python -m scripts.prepare_c2 --help")
         manifest = json.loads(manifest_path.read_text("utf-8"))
         records = {record["path"]: record for record in manifest.get("assets", [])}
         for relative in relative_paths:

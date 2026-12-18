@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLabel, QPlainT
 from .chinese_affect import HAN
 from .clip_recognition import LIGHT_MER_MODEL, TEACHER_POLICY, format_clip_result, recognize_cues
 from .desktop_teacher import LIGHT_MER_GUARDED_ROUTE
+from .decision_view import DecisionDialog, utterance_decisions
+from .studio_design import button
 from .observation import EMOJI, c2_packet
 from .research_text_review import format_research_review
 from .semantic_review_worker import SemanticReviewQueue
@@ -126,6 +128,12 @@ class LiveSemanticReview(QWidget):
                                         "暂停、关闭或撤回转写时清除待处理片段。")
         teacher_layout.addWidget(self.teacher_capture)
         teacher_layout.addStretch()
+        self.trace_button = button(" 决策过程", "route", "secondary")
+        self.trace_button.setToolTip("查看已选发言的 C2 复核依据")
+        self.trace_button.clicked.connect(self.show_decision)
+        self.trace_button.hide()
+        self.decision_dialog = self.trace_data = None
+        teacher_layout.addWidget(self.trace_button)
         self.teacher_controls.hide()
         self.teacher_readout = QLabel()
         self.teacher_readout.setTextFormat(Qt.TextFormat.PlainText)
@@ -271,12 +279,23 @@ class LiveSemanticReview(QWidget):
     def _sync_teacher(self):
         row = self.choices.currentData()
         payload = self._teacher_results.get(row[0]) if row else None
+        self.trace_data = None
+        self.trace_button.hide()
+        if self.decision_dialog and (not payload or not self.teacher_capture.isChecked() or not self._teacher_available):
+            self.decision_dialog.reject()
         if not payload:
             self.teacher_readout.clear()
             self.teacher_readout.hide()
             return
         result = payload.get("result") or {}
         if payload["state"] == "finished" and result.get("model") in _LIVE_MODELS:
+            if self._teacher_available and self.teacher_capture.isChecked() and result.get("decision_inputs"):
+                try:
+                    self.trace_data = utterance_decisions(result)
+                except (KeyError, ValueError, TypeError):
+                    pass
+                else:
+                    self.trace_button.show()
             message = format_clip_result(result)
             elapsed = (result.get("timing") or {}).get("total_s")
             if result["model"] == LIGHT_MER_MODEL and isinstance(elapsed, (int, float)) and elapsed >= 0:
@@ -288,6 +307,19 @@ class LiveSemanticReview(QWidget):
                 message += f"\n{reason}"
         self.teacher_readout.setText(message)
         self.teacher_readout.show()
+
+    def show_decision(self):
+        if self.trace_data is not None and self.decision_dialog is None:
+            try:
+                self.decision_dialog = DecisionDialog(self.trace_data, self)
+            except OSError:
+                self.teacher_readout.setText("未找到决策界面，请恢复 research/ui 文件。")
+                return
+            self.decision_dialog.finished.connect(self._decision_closed)
+            self.decision_dialog.open()
+
+    def _decision_closed(self):
+        self.decision_dialog = None
 
     def _entry_label(self, row):
         key, text, finish = row
