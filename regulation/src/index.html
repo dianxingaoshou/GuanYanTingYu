@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<!-- 主层为本人核对后的活动选择与准备，次层为线索和目标，可选信息收起。
+     沿用桌面 8/12/16/24/32 间距、12px 卡片、#1F7665 主色和 #182C28 正文。 -->
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' data: blob:; connect-src 'none'; img-src 'self' data:">
+<title>观颜听语-基于音视频多模态的情绪量化与自适应调节系统</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="walkthrough.css"></head>
+<body>
+<aside><div class="brand"><span class="mark">∿</span><div>缓一步<small>留一点空间给自己</small></div></div>
+<nav><button class="nav active" data-view="home">◉ &nbsp; 本次调节</button><button class="nav" data-view="history">◷ &nbsp; 记录与复测 <span id="due-count"></span></button><button class="nav" data-view="memory">♧ &nbsp; 我的偏好</button><button class="nav" data-view="settings">⚙ &nbsp; 连接与隐私</button></nav>
+<div class="aside-note"><span class="dot"></span> 独立调节空间<p>按你的节奏开始，<br>也随时可以停下来。</p><small>日常支持练习 · 非诊疗服务</small></div></aside>
+<main><header><span id="breadcrumb">你的调节空间 / 本次调节</span><span class="badge" id="mode-badge">本地固定流程</span></header>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<section id="walkthrough" hidden aria-label="对话调节与复测">
+  <div class="walk-columns">
+    <article class="talk" aria-label="与小观聊天">
+      <div class="talk-header">
+        <div class="talk-avatar" id="talk-avatar" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="24" fill="#1b6556"/>
+            <path d="M24 12c-2-6-8-6-9-5 1 4 4 6 9 5" fill="#C1E3BA"/>
+            <path d="M24 13c1-7 8-8 10-7-1 5-5 8-10 7" fill="#F1C274"/>
+            <path d="M9 25c1-8 7-12 15-12s14 4 15 12c1 9-6 13-15 13S8 34 9 25" fill="#FFF9E5"/>
+            <g stroke="#16483E" stroke-width="2.1" stroke-linecap="round"><path d="M18 23v2m12-2v2m-9 4q3 4 6 0"/></g>
+            <path d="M14 27h3m14 0h3" stroke="#F2B28B" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="talk-identity"><h2>小观</h2>
+          <button id="talk-connect" type="button"><span></span><span id="talk-status">本地引导</span></button>
+        </div>
+        <div class="talk-actions">
+          <div class="reply-sound" role="group" aria-label="回复朗读">
+            <button id="talk-auto" type="button" aria-label="自动朗读回复" aria-pressed="true"><span data-symbol="speak"></span><span id="talk-auto-label">自动朗读</span></button>
+            <button id="talk-voice-settings" type="button" title="朗读设置与试听" aria-label="朗读设置与试听" aria-haspopup="dialog"><span data-symbol="chevron"></span></button>
+          </div>
+          <button id="talk-profile" type="button" title="编辑陪伴偏好"><span data-symbol="person"></span><span id="talk-profile-title">我的档案</span></button>
+          <button id="talk-reset" type="button" title="开始新对话" aria-label="新对话"><span data-symbol="new"></span><span class="talk-long">新对话</span></button>
+          <button id="talk-more" type="button" title="活动、记录和设置" aria-label="更多选项"><span data-symbol="more"></span></button>
+        </div>
+      </div>
+      <div class="talk-middle" id="talk-scroll">
+        <div class="talk-date" id="talk-time"></div>
+        <ol id="talk-log" role="log" aria-label="本次对话" aria-live="polite"></ol>
+        <div id="talk-typing" hidden role="status"><span></span><span></span><span></span>正在等待 DeepSeek 回复</div>
+      </div>
+      <div class="talk-bottom">
+        <section id="mic-room" hidden aria-label="与小观语音对话">
+          <div class="mic-top">
+            <span class="mic-icon" data-symbol="mic"></span>
+            <strong id="mic-status" role="status"></strong>
+            <span id="mic-elapsed"></span>
+            <span id="mic-wave" aria-hidden="true"></span>
+            <button type="button" id="mic-end">结束语音</button>
+          </div>
+          <p id="mic-words"></p>
+          <textarea hidden id="mic-edit" aria-label="确认或修改这句转写" rows="2" maxlength="1000"></textarea>
+          <div class="mic-controls">
+            <span id="mic-cue" aria-live="polite"></span>
+            <button type="button" id="mic-retry" hidden>重新说</button>
+            <button type="button" id="mic-next" class="primary" hidden>说完了</button>
+          </div>
+        </section>
+        <div id="talk-chips" role="group" aria-label="快捷回复"></div>
+        <form id="talk-form">
+          <textarea id="talk-input" rows="2" aria-label="输入消息" autocomplete="off" maxlength="1000" placeholder="说说你的感受，或者告诉我你想做什么…"></textarea>
+          <div class="talk-tools">
+            <button id="talk-mood" type="button"><span data-symbol="mood"></span>我的心情</button>
+            <button id="talk-mic" type="button" hidden title="和小观语音对话"><span data-symbol="mic"></span>语音对话</button>
+            <small class="talk-long">Enter 发送，Shift + Enter 换行</small>
+            <button id="talk-send" type="submit" class="primary"><span>发送</span><span data-symbol="send"></span></button>
+            <button id="talk-cancel" type="button" hidden>停止回复</button>
+          </div>
+        </form>
+        <small class="talk-tip" id="talk-privacy"></small>
+      </div>
+    </article>
+    <div class="walk-rail">
+      <article class="walk-origin">
+        <div class="walk-source"><span id="walk-source"></span><span id="walk-length"></span>
+          <button id="walk-modify" type="button"><span data-symbol="edit"></span><span id="walk-modify-label">修改</span></button>
+        </div>
+        <div class="walk-mood"><span id="walk-face" aria-hidden="true"></span><h2 id="walk-label"></h2><span id="walk-state"></span></div>
+        <dl id="walk-channels"></dl>
+        <p id="walk-hint"></p>
+        <div id="walk-check" hidden><button id="walk-accept">符合我的感受</button><button id="walk-dismiss">不采用</button></div>
+      </article>
+      <article id="walk-stage">
+      <div id="walk-ready">
+        <div class="walk-heading"><h2 id="walk-recommend">推荐练习</h2><button type="button" id="walk-why">推荐依据</button></div>
+        <div class="walk-options" id="walk-options" role="group" aria-label="调节方式"></div>
+        <div id="walk-brief">
+          <div><strong id="walk-method"></strong><p id="walk-instruction"></p></div>
+          <svg class="walk-landscape" viewBox="0 0 168 120" aria-hidden="true">
+            <circle class="walk-sun" cx="109" cy="39" r="26" fill="#f3c472"/>
+            <path d="M118 32h37c-1-6-8-7-12-6-1-8-17-10-19 1-4 0-6 2-6 5" fill="#fffaf0"/>
+            <path d="M27 79C64 65 64 48 94 52s46 9 74-11v79H27" fill="#d1e5cf"/>
+            <path d="M0 94c34-11 49-43 77-32s46 23 91-5v63H0" fill="#a2c8b6"/>
+            <path d="M12 90c29 4 64-19 87-16s41-10 69-9v55H12" fill="#6ba590"/>
+            <path d="M0 85q84 20 168-2v37H0" fill="#d8eadb"/>
+            <path d="M83 96h40m-18 6h32m-52 6h22" stroke="#fffcdf" stroke-linecap="round" stroke-width="2"/>
+            <path d="M168 88q-37 8-55 32h55M0 87q56-2 92 33H0" fill="#497f6e"/>
+            <path d="m142 97 8-19h-4l6-15 6 15h-4l8 16zm-5 7 6-14h-3l4-11 4 11h-2l4 10" fill="#225a4b"/>
+            <path d="M61 29q4-2 7 3 0-5 6-6m0-10q3-2 5 2 1-4 5-5" stroke="#2e695e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>开始前的困扰程度 <small>选填</small></h3>
+        <div id="walk-pre" class="walk-rating" role="group" aria-label="活动前困扰程度"></div>
+        <div class="walk-range"><span>完全不困扰</span><span>非常困扰</span></div>
+        <div class="walk-bottom"><button id="walk-start" class="primary">开始调节</button></div>
+      </div>
+      <div id="walk-active" hidden>
+        <div class="walk-heading"><h2 id="walk-activity"></h2><time id="walk-timer">00:30</time></div>
+        <progress id="walk-clock" value="0" max="30"></progress>
+        <div id="walk-step"><h3 id="walk-step-name"></h3><p id="walk-step-text"></p></div>
+        <div id="walk-music"><label for="walk-track">背景声音</label><select id="walk-track"></select></div>
+        <div id="walk-sound">
+          <button id="walk-silence">关闭声音</button>
+          <label for="walk-volume">音量</label><input id="walk-volume" type="range" min="0" max="50" value="15">
+          <small id="walk-audio" role="status"></small>
+        </div>
+        <small id="walk-credit">音乐由 Kevin MacLeod 创作（incompetech.com），按 CC BY 4.0 使用。</small>
+        <div class="walk-bottom"><button id="walk-stop" class="danger">停止活动</button><button id="walk-next">下一步</button><button id="walk-finish" class="primary">结束并复测</button></div>
+      </div>
+      <div id="walk-assess" hidden>
+        <h2>现在感觉怎么样？</h2>
+        <p class="walk-caption" id="walk-before"></p>
+        <h3>此刻的困扰程度</h3>
+        <div id="walk-post" class="walk-rating" role="group" aria-label="活动后困扰程度"></div>
+        <div class="walk-range"><span>完全不困扰</span><span>非常困扰</span></div>
+        <h3>这次调节有帮助吗？</h3>
+        <div id="walk-help" role="group" aria-label="帮助程度"></div>
+        <div class="walk-bottom"><button id="walk-skip" class="text-btn">跳过复测</button><button id="walk-submit" class="primary" disabled>查看前后对比</button></div>
+      </div>
+      <div id="walk-result" hidden>
+        <h2 id="walk-complete"></h2>
+        <p class="walk-caption" id="walk-summary"></p>
+        <div class="walk-comparison">
+          <div><div>调节前自评</div><strong id="walk-before-score"></strong></div>
+          <span>→</span><div><div>调节后自评</div><strong id="walk-after-score"></strong></div>
+        </div>
+        <h3 id="walk-delta"></h3><p id="walk-response"></p>
+        <p class="walk-caption" id="walk-storage">前后对比来自现场自评。</p>
+        <div class="walk-bottom"><button id="walk-again">再试一次</button><button id="walk-return" class="primary">返回演示中心</button></div>
+      </div>
+      </article>
+    </div>
+  </div>
+  <dialog class="talk-dlg" id="talk-dialog" aria-labelledby="talk-dlg-title">
+    <div class="talk-dlg-top"><h2 id="talk-dlg-title"></h2><button id="talk-dlg-close" type="button" aria-label="关闭窗口"><span data-symbol="close"></span></button></div>
+    <div class="talk-dlg-body">
+      <form id="mood-form" hidden>
+        <p id="mood-subtitle">你可以选一种，也可以用自己的话描述。</p>
+        <div id="mood-grid" role="group" aria-label="选择当前情绪"></div>
+        <label for="mood-custom">用自己的话说 <small>选填</small></label>
+        <input id="mood-custom" maxlength="80" autocomplete="off" placeholder="例如，明天要答辩，我既期待又有点紧张">
+        <div class="dlg-actions"><button id="mood-clear" type="button">清除本次感受</button><button class="primary" id="mood-apply" type="submit">按我的感受调整</button></div>
+      </form>
+      <form id="profile-form" hidden>
+        <p id="profile-intro"></p>
+        <div class="profile-grid">
+          <div><label for="profile-name">怎么称呼你</label><input id="profile-name" maxlength="16" autocomplete="off" placeholder="昵称即可"></div>
+          <div><label for="profile-scene">常见场景</label><select id="profile-scene"></select></div>
+          <div class="profile-wide"><label for="profile-interests">平时喜欢什么</label><input id="profile-interests" maxlength="80" autocomplete="off" placeholder="例如，画画、散步、弹吉他"></div>
+          <div class="profile-wide"><label>你希望我怎么回应</label><div id="profile-style" role="group" aria-label="选择回应方式"></div></div>
+          <div><label for="profile-activity">喜欢的练习</label><select id="profile-activity"></select></div>
+          <div><label for="profile-duration">每次留多久</label><select id="profile-duration"></select></div>
+          <div class="profile-wide"><label for="profile-music">喜欢的声音</label><select id="profile-music"></select></div>
+        </div>
+        <label class="talk-checkbox" id="profile-remember"><input type="checkbox" id="profile-save"><span>在这台电脑记住这份档案，和活动记录分开保存</span></label>
+        <small id="profile-retention"></small>
+        <div class="dlg-actions"><button class="danger" id="profile-remove" type="button">删除档案</button><button class="primary" id="profile-apply" type="submit">应用偏好</button></div>
+      </form>
+      <div id="mic-panel" hidden>
+        <div class="mic-intro"><span class="mic-icon" data-symbol="mic"></span>
+          <div><strong>说一句，小观听一句</strong><small id="mic-route"></small></div>
+        </div>
+        <div class="mic-field"><label for="mic-device">输入设备</label><button type="button" id="mic-refresh">刷新设备</button></div>
+        <select id="mic-device"></select>
+        <small id="mic-device-note" role="status"></small>
+        <fieldset id="mic-support">
+          <legend>这次希望小观怎么回应？</legend>
+          <div>
+            <label><input type="radio" name="mic-style" id="mic-open" value="open" checked><span>自然聊聊</span></label>
+            <label><input type="radio" name="mic-style" id="mic-listen" value="listen"><span>先听我说</span></label>
+            <label><input type="radio" name="mic-style" id="mic-ideas" value="ideas"><span>给点建议</span></label>
+          </div>
+        </fieldset>
+        <label class="talk-checkbox"><input id="mic-loop" type="checkbox" checked><span>连续对话，回复结束后自动开麦</span></label>
+        <label class="talk-checkbox"><input id="mic-review" type="checkbox"><span>先看转写，确认后再发送</span></label>
+        <label class="talk-checkbox" id="mic-sharing"><input id="mic-share" type="checkbox"><span>随本句发送 C2 的情绪方向和分歧提示</span></label>
+        <small id="mic-info"></small>
+        <label class="talk-checkbox"><input id="mic-permit" type="checkbox"><span>允许本次对话使用所选麦克风</span></label>
+        <div class="dlg-actions">
+          <button type="button" id="mic-example">用样例试一句</button>
+          <button type="button" id="mic-start" class="primary" disabled>开始说话</button>
+        </div>
+        <small>样例用合成的答辩发言试聊，不开麦，不附带档案和历史消息。</small>
+      </div>
+      <div id="talk-voice-panel" hidden>
+        <p>小观的回复可以自动读出来。随时关闭，也能点气泡下的喇叭单独听一句。</p>
+        <label class="talk-checkbox"><input type="checkbox" id="reply-enabled"><span>自动朗读小观的新回复</span></label>
+        <label for="reply-speaker">朗读音色</label>
+        <select id="reply-speaker"></select>
+        <small id="reply-provider"></small>
+        <label for="reply-rate">朗读速度</label>
+        <select id="reply-rate"><option value="0.82">慢一点</option><option value="0.98" selected>自然</option><option value="1.16">稍快</option></select>
+        <label for="reply-volume">回复音量 <output for="reply-volume" id="reply-level">65%</output></label>
+        <input type="range" min="5" max="100" step="5" value="65" id="reply-volume">
+        <small>设置本次运行有效。练习的音乐和引导另有音量控制。</small>
+        <p id="reply-test-status" role="status" aria-live="polite"></p>
+        <div class="dlg-actions"><button type="button" id="reply-preview"><span data-symbol="speak"></span><span>试听一句</span></button>
+          <button class="primary" type="button" id="reply-apply">完成</button></div>
+      </div>
+      <div id="talk-connect-panel" hidden>
+        <p id="chat-connection-state"></p>
+        <p id="chat-about"></p>
+        <label class="talk-checkbox"><input type="checkbox" id="chat-consent"><span>同意将新发出的文字、最近最多六条对话与当前练习步骤交给 DeepSeek 处理，可能产生 API 用量。</span></label>
+        <label class="talk-checkbox"><input type="checkbox" id="chat-use-feeling" checked><span id="chat-share-caption"></span></label>
+        <small>语音对话会将这次的发言转成文字消息，情绪提示可单独关闭。不会附带录音、原片、既有识别转写、分数、昵称或兴趣。</small>
+        <div class="dlg-actions"><button id="chat-env" type="button">已有配置</button><button id="chat-file" type="button">选择 .env</button><button id="chat-key" class="primary" type="button">本次输入密钥</button></div>
+        <div class="dlg-actions"><button id="chat-gateway" type="button">已有共享网关</button><button id="chat-off" type="button">只用本地引导</button></div>
+      </div>
+      <div id="talk-extra" hidden></div>
+      <p id="talk-error" hidden role="alert"></p>
+    </div>
+  </dialog>
+</section>
+<section id="home" class="view">
+<div class="intro"><span class="eyebrow">A LITTLE SPACE, JUST FOR YOU</span><h1>先缓一步，再往前走。</h1><p>不必马上解决全部。说说现在的情况，我们从一件小事开始。</p></div>
+<div id="check-in-card" hidden>
+  <span id="check-in-face" aria-hidden="true"></span>
+  <div class="check-in-copy">
+    <div id="check-in-caption"></div>
+    <h2 id="check-in-title"></h2>
+    <p id="check-in-detail"></p>
+    <p id="check-in-hint"></p>
+  </div>
+  <div class="check-in-actions">
+    <button id="check-in-accept">采用这条线索</button>
+    <button id="check-in-ignore" class="text-btn">忽略线索</button>
+  </div>
+</div>
+<div id="dialogue-launcher" class="row">
+  <button id="dialogue-open" class="primary">开始对话</button>
+  <button id="dialogue-demo">用模拟检测摘要体验</button>
+</div>
+<section id="dialogue" class="panel" aria-labelledby="dialogue-title" hidden>
+  <div class="panel-title"><h2 id="dialogue-title">一起聊一聊</h2><button id="dialogue-close" type="button">关闭对话</button></div>
+  <p id="dialogue-demo-label" class="muted" hidden></p>
+  <p id="dialogue-topic" class="muted" role="status" hidden></p>
+  <ol id="dialogue-log" aria-label="对话记录" role="log"></ol>
+  <label id="soulchat-option" class="check" hidden><input id="soulchat" type="checkbox">试用 SoulChat 2.0 陪聊（科研对照）。同意将本次情境、近期对话和最新发言也发送到团队配置的 SoulChat 服务。</label>
+  <form id="dialogue-form">
+    <label for="dialogue-reply">你的回复 <span>在这里输入文字，桌面聊天页可使用语音对话</span></label>
+    <div class="row"><input id="dialogue-reply" maxlength="1000" autocomplete="off" placeholder="例如，我想听点欢快的"><button class="primary" type="submit">发送</button></div>
+  </form>
+  <div class="row dialogue-voice-options">
+    <label class="check"><input id="dialogue-read" type="checkbox" checked>朗读助手回复</label>
+    <button id="dialogue-replay" type="button">重听回复</button>
+  </div>
+  <p id="dialogue-status" class="muted" role="status"></p>
+  <p id="dialogue-voice-status" class="muted" aria-live="polite"></p>
+</section>
+<div class="row"><button id="resume-paused" type="button" hidden>继续刚才的任务</button></div>
+<section id="recovery" class="panel recovery" aria-labelledby="recovery-title" hidden>
+<h2 id="recovery-title">云端计划暂不可用</h2><p id="recovery-detail" role="status"></p>
+<div class="row"><button id="retry-cloud" class="primary">重试云端</button><button id="keep-step">继续当前步骤</button><button id="use-local">本次改用本地流程</button></div>
+</section>
+<div id="setup">
+<details id="observation-import" class="panel"><summary>导入检测摘要 <span class="muted">可选</span></summary>
+<p>可以选择原检测系统导出的 JSON。请按自己的感受填写情境与目标。</p>
+<label for="observation-file">检测结果文件</label><input type="file" id="observation-file" accept=".json,application/json">
+<div id="observation-review" hidden><p id="observation-text"></p><p id="observation-status" class="muted" role="status"></p>
+<div class="row"><button id="adopt-observation">带入本次记录</button><button id="dismiss-observation">忽略观察</button></div></div>
+</details>
+<div class="activity-label"><h2>此刻，你想做点什么？</h2><span>随时可以调整或停止</span></div>
+<div id="activity-options" class="activity-grid"></div>
+<section id="need-panel" class="panel" aria-labelledby="need-question" hidden>
+<h2 id="need-question">现在怎样会对你更有帮助？</h2>
+<div id="need-options" class="chips" role="group" aria-labelledby="need-question"></div>
+<div id="need-suggestion" class="need-suggestion" hidden>
+<p id="suggestion-text" role="status"></p>
+<div class="row"><button id="use-suggestion" class="primary">采用这项建议</button><button id="decline-suggestion">先不选</button></div>
+</div></section>
+<div class="panel"><div class="panel-title"><h2>现在，你希望怎样被帮助？</h2><span>只说你愿意说的</span></div>
+<label for="situation">发生了什么，或现在想做什么</label><textarea id="situation" maxlength="2000" rows="3" placeholder="例如：报告写不下去了，有点烦。还有十分钟，想先找到一个能开始的小步骤。"></textarea>
+<div class="two-col"><div><label for="tried">已经尝试过什么 <span>选填</span></label><input id="tried" maxlength="2000" placeholder="比如：查过资料，但还不知道从哪写"></div><div><label for="preference">希望怎样陪你 <span>选填</span></label><input id="preference" maxlength="2000" placeholder="比如：少说一点、想听欢快的音乐"></div></div>
+<div class="two-col"><div><label for="duration">这次留多少时间</label><select id="duration"><option value="180">3 分钟 · 短暂调整</option><option value="300">5 分钟 · 慢慢开始</option><option value="600">10 分钟 · 做一点事情</option></select></div><div><label for="pre">活动前自评（选填）</label><select id="pre"><option value="">暂不填写</option></select></div></div>
+<div id="goal-picker"><label for="goal">本次调节目标</label><select id="goal"></select></div>
+<div id="guidance-choice" hidden><label for="guidance-source">引导内容</label><select id="guidance-source"><option value="recorded">温柔女声 · 三段感官练习</option><option value="personalized">按本次情境生成引导</option></select></div>
+<label for="scene">本次情境 <span>用于匹配已确认的偏好</span></label><select id="scene"></select><p id="scene-match" class="muted" aria-live="polite"></p>
+<div class="form-bottom"><small id="privacy-caption">当前输入仅在本次使用中保留。</small><button id="plan" class="primary">准备本次计划 <span>→</span></button><button id="cancel-plan" hidden>取消请求</button></div>
+</div></div>
+<div id="session" hidden><div class="session-top"><span class="badge" id="session-source"></span><span id="timer">00:00</span><button id="stop" class="danger">立即停止</button></div>
+<div class="panel plan-panel"><span class="eyebrow" id="step-label">本次计划</span><h2 id="step-title"></h2><p id="plan-goal" class="muted"></p><p id="reason" class="muted"></p><p id="step-text" class="step-text"></p><ol id="plan-list"></ol>
+<div id="organizer" hidden>
+<div id="organizer-facts" hidden>
+<details><summary>查看我的原始描述</summary><p id="organizer-original"></p></details>
+<label for="organizer-event">我能确认的事实</label><textarea id="organizer-event" rows="3" maxlength="1200" placeholder="例如：汇报时老师让我补充数据来源。"></textarea>
+<label for="organizer-thought">我当时的理解或担心 <span>选填</span></label><textarea id="organizer-thought" rows="2" maxlength="600" placeholder="例如：我担心老师觉得我没有准备好。"></textarea>
+</div>
+<div id="organizer-perspective" hidden>
+<label for="organizer-expression">我认可的表达</label><textarea id="organizer-expression" rows="3" maxlength="500"></textarea>
+</div>
+<div id="organizer-next-action" hidden>
+<label for="organizer-action">我愿意尝试的一小步</label><textarea id="organizer-action" rows="2" maxlength="240"></textarea>
+</div>
+<div class="row"><button id="organizer-suggest">请 AI 提供候选</button></div>
+<p id="organizer-message" class="muted" role="status"></p><div id="organizer-suggestions"></div>
+<div class="row actions"><button id="organizer-back">返回上一步</button><button id="organizer-keep">保留原想法</button><button id="organizer-skip">跳过</button><button id="organizer-handoff">复测后去任务拆解</button><button id="organizer-continue" class="primary">确认并继续</button></div>
+</div>
+<section id="task-progress" aria-labelledby="progress-heading" hidden><h3 id="progress-heading">任务进度</h3><ol id="progress-list"></ol></section>
+<div id="media-controls" hidden><label for="media">声音选择</label><select id="media"></select>
+<small>纯音乐由 Kevin MacLeod 创作（incompetech.com），按 CC BY 4.0 使用。</small>
+<div class="row"><button id="preview-media">试听 5 秒</button><button id="stop-preview">停止试听</button><button id="play-media">播放 / 切换声音</button><button id="stop-media">关闭声音</button></div>
+</div>
+<div id="voice-controls" hidden>
+<div class="row"><button id="speak">朗读这一段</button><button id="stop-voice" aria-pressed="false">只看文字</button></div>
+<div id="voice-options"><label for="voice-rate">下次朗读语速</label><select id="voice-rate"><option value="0.8">舒缓</option><option value="1" selected>自然</option><option value="1.2">稍快</option></select>
+</div>
+</div>
+<div id="sound-controls"><label for="volume">音量</label><input type="range" id="volume" min="0" max="50" value="15"><p class="muted" id="audio-status" aria-live="polite">声音尚未开始</p></div>
+<div id="plan-actions" class="row actions"><button id="start" class="primary">确认，开始活动</button><button id="next" class="primary" hidden>完成这一步</button><button id="skip" hidden>跳过这一步</button><button id="finish" hidden>结束并复测</button></div></div>
+<div id="feedback-box" class="panel" hidden><h2>现在这样合适吗？</h2><div class="chips"><button data-feedback="这一步太大，请缩小">这一步太大</button><button data-feedback="这一步我已经做过了">已经做过</button><button data-feedback="请少说一点">少说一点</button><button id="uncomfortable" class="danger">不舒服，停止</button></div><label for="feedback">告诉我需要怎样调整</label><div class="row"><input id="feedback" maxlength="1000" placeholder="比如：还没有结果图，先帮我想想怎么整理"><button id="adjust">调整下一步</button></div><label for="edit-step">也可以直接改成你想做的一步</label><div class="row"><input id="edit-step" maxlength="500" placeholder="用自己的话改写当前步骤"><button id="save-step">采用我的说法</button></div><button id="switch" class="text-btn">换一种活动 →</button></div></div>
+<div id="assessment" class="panel" hidden><span class="eyebrow">CHECK IN WITH YOURSELF</span><h2>现在的体验怎么样？</h2><p>没有变化或不太舒服，也都值得记录。</p><div class="two-col"><div><label for="post">现在的困扰程度</label><select id="post"><option value="">请选择 0–10</option></select></div><div><label for="helpfulness">这次是否有帮助</label><select id="helpfulness"><option value="">请选择</option><option value="helpful">有帮助</option><option value="same">没什么变化</option><option value="worse">更不舒服</option><option value="unsure">还不确定</option></select></div></div>
+<div id="feeling-review" role="group" aria-label="这次是否有帮助">
+  <button data-help="helpful" type="button"><span>😊</span>有帮助</button>
+  <button data-help="same" type="button"><span>😐</span>没什么变化</button>
+  <button data-help="worse" type="button"><span>😔</span>更不舒服</button>
+  <button data-help="unsure" type="button"><span>🤔</span>还不确定</button>
+</div>
+<div id="goal-check" hidden><label for="goal-result" id="goal-question"></label><select id="goal-result"></select></div>
+<label class="check"><input id="followup" type="checkbox">30 分钟后再看看（应用内待办，需要允许本地保存）</label><label for="note">下次希望记住什么 <span>选填，保存前可在“我的偏好”确认</span></label><input id="note" maxlength="400" placeholder="比如：写报告时，希望执行过程中减少语音提示"><div class="row"><button id="save-assessment" class="primary">记录本次反馈</button><button id="skip-assessment">暂不填写</button></div></div>
+</section>
+<section id="history" class="view" hidden><div class="intro"><span class="eyebrow">YOUR OWN PACE</span><h1>每一次尝试，都有记录。</h1><p>自评属于你的体验；缺少复测时，不推断改善。</p></div><div class="row"><button id="export">导出记录</button><button id="retry-save" hidden>重试保存</button></div><div id="history-list"></div></section>
+<section id="memory" class="view" hidden><div class="intro"><span class="eyebrow">WHAT WORKS FOR YOU</span><h1>让陪伴更合你的习惯。</h1><p>每条偏好适用于你确认的情境和活动。你可以修改适用范围、取消确认或删除。</p></div><label for="memory-filter">按情境查看偏好</label><select id="memory-filter"></select><div id="memory-list"></div></section>
+<section id="settings" class="view" hidden><div class="intro"><span class="eyebrow">YOU ARE IN CONTROL</span><h1>连接与隐私</h1><p>分别决定是否使用云端、是否在本机保存记录。</p></div><div class="panel"><label for="gateway">规划网关地址</label><input id="gateway" placeholder="http://127.0.0.1:8787"><label for="token">网关访问令牌 <span>不是模型供应商 API Key；留空保留已有令牌</span></label><input type="password" id="token" autocomplete="off"><label class="check"><input id="clear-token" type="checkbox">清除已保存的网关令牌</label><label class="check"><input id="cloud" type="checkbox">允许将本次情境、自评、反馈、近期对话及最多三条相关已确认偏好发送到此网关及模型服务商</label><label class="check"><input id="persist" type="checkbox">在本机保存开启后新建的活动、反馈和偏好。关闭会清除已保存的记录，本次仍可查看；再次开启只保存之后的新活动。</label><p class="muted">共享网关在服务端配置密钥。未联网时使用本地引导。桌面聊天页可单独授权麦克风，语音对话无需摄像头。</p><label for="voice-mode">动态语音来源</label><select id="voice-mode"><option value="local">本机 Serena · 温柔女声</option><option value="gateway">共享网关音色</option><option value="system">Windows 中文语音</option></select><p class="muted">此处的本机 Serena 使用单独启动的语音服务。桌面聊天页在“自动朗读”旁另有一键启用的温柔音色。共享网关音色需要允许云端处理。</p><div class="row"><button id="save-settings" class="primary">保存设置</button><button id="voice-sample" type="button">试听动态语音</button></div><p id="voice-sample-status" class="muted" role="status"></p></div></section>
+<footer>日常情绪练习 · 感受由你确认<span>缓一步 / 0.10.3</span></footer></main>
+<script src="app.js" type="module"></script></body></html>

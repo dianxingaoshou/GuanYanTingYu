@@ -1,0 +1,26 @@
+{
+  "name": "emotion-regulation-studio",
+  "version": "0.10.3",
+  "private": true,
+  "description": "独立桌面情绪调节助手：云端规划、本地执行",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "test:acceptance": "node --env-file-if-exists=.env tests/acceptance-0101.mjs",
+    "test:desktop": "node tests/desktop.e2e.js && node tests/desktop-media-recovery.e2e.js && node tests/desktop-organizer.e2e.js && node tests/desktop-dialogue.e2e.js",
+    "test:live": "node --env-file=.env tests/live.e2e.js",
+    "gateway": "node --env-file-if-exists=.env gateway/server.js",
+    "check": "node --check src/core.js && node --check src/goals.js && node --check src/memory.js && node --check src/guidance.js && node --check src/audio.js && node --check src/observation.js && node --check src/organizer.js && node --check src/organizer-ui.js && node --check src/dialogue.js && node --check src/dialogue-ui.js && node --check src/app.js && node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check gateway/server.js",
+    "package:win": "electron-builder --win portable"
+  },
+  "devDependencies": {"electron": "^40.0.0", "electron-builder": "^26.0.12", "@playwright/test": "^1.58.0"},
+  "build": {
+    "appId": "cn.regulation.studio",
+    "productName": "缓一步",
+    "files": ["desktop/**", "src/**", "package.json"],
+    "win": {"target": "portable"},
+    "directories": {"output": "dist"}
+  }
+}

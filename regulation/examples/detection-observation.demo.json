@@ -1,0 +1,11 @@
+{
+  "kind": "regulation-observation",
+  "schemaVersion": 1,
+  "source": "demo",
+  "start": 15,
+  "end": 45,
+  "audio": "negative",
+  "visual": "uncertain",
+  "combined": "uncertain",
+  "conflict": false
+}

@@ -1,0 +1,382 @@
+/* Unified conversation for the Qt host and the self-contained demo. */
+.walking body>aside,.walking main>:not(#walkthrough),#walkthrough [hidden],#walkthrough[hidden],.walking .notes {display:none!important}
+.walking main {padding:0;margin:0 auto;max-width:1550px}
+.walking:not(.offline) body {overflow:hidden}
+#walkthrough {--pad:clamp(16px,1.65vw,28px);--gap:16px;--chat-height:calc(100dvh - 4px);
+  font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  color:var(--ink);font-size:15px;line-height:1.5}
+#walkthrough * {box-sizing:border-box}
+#walkthrough button {display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;line-height:1.4;transition:background-color .15s}
+#walkthrough h2,#walkthrough h3,#walkthrough p {margin:0}
+#walkthrough p {font-size:14px}
+#walkthrough small {color:var(--muted);line-height:1.55;font-size:12px}
+#walkthrough [data-symbol] {display:inline-flex;vertical-align:middle}
+#walkthrough [data-symbol] svg {fill:none;stroke:currentColor;width:18px;height:18px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#walkthrough :is(label,select,input,textarea) {margin:0;font-size:14px}
+#walkthrough button:disabled {opacity:.55}
+#walkthrough button:focus-visible {outline-offset:-2px}
+#walkthrough button.primary {border-color:var(--green);color:white;border-radius:10px;font-weight:600}
+#walkthrough button.primary:hover {background:#175c4d}
+#walkthrough :where(.talk,.walk-origin,#walk-stage) {border:1px solid #d9e5de;border-radius:16px;background:white}
+.walk-columns {display:grid;grid-template-columns:minmax(0,1fr) clamp(341px,34%,445px);gap:var(--gap);height:var(--chat-height)}
+.talk {display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0}
+.talk-header,.talk-tools,.talk-actions,.talk-bottom>div,.dlg-actions,.talk-dlg-top,.walk-heading,.walk-bottom,.walk-source,.walk-mood,#walk-check {display:flex;align-items:center;gap:8px}
+.talk-header {border-bottom:1px solid var(--line);padding:16px var(--pad);gap:12px}
+.talk-avatar {width:46px;flex-shrink:0}
+#walkthrough .talk-avatar svg {display:block;width:100%;height:auto;stroke:none}
+#walkthrough .talk-identity h2 {line-height:1.3;font-size:18px;letter-spacing:1px}
+#walkthrough .talk-identity {line-height:1.25;min-width:0}
+#walkthrough #talk-connect {font-size:12px;color:#537166;padding:4px 0 0;background:transparent;border:none}
+#talk-connect>span:first-child {background:#C9914C;width:7px;height:7px;border-radius:50%}
+#talk-connect[data-active=true]>span:first-child {background:#3c977b}
+#talk-connect:not(:disabled):hover #talk-status {text-decoration:underline}
+.talk-actions {margin-left:auto;gap:6px}
+#walkthrough .talk-actions button,#walkthrough #talk-dlg-close {padding:8px;background:transparent;color:#385d51;border-color:transparent}
+#walkthrough .talk-actions #talk-profile {border-color:#dae8df;background:#f5faf6;padding:8px 12px}
+#walkthrough :is(.talk-actions button,#talk-dlg-close,#talk-mood):hover {background:#e4f1ea}
+.talk-middle {min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad) 12px;
+  background:linear-gradient(155deg,#f5f9f6 0%,#f8faf9 60%,#f6f9f5 100%);scrollbar-width:thin;scrollbar-color:#c7dbcf transparent}
+.talk-date {display:flex;align-items:center;justify-content:center;margin:18px 0;color:#667c72;font-size:12px}
+#talk-log {padding:0;margin:0;display:flex;flex-direction:column;list-style:none;gap:16px}
+#talk-log li {display:flex;align-items:flex-start;gap:10px;min-width:0}
+#talk-log li.mine {flex-direction:row-reverse}
+#talk-log li .talk-avatar {width:34px;margin-top:2px}
+#talk-log .talk-user {background:#d8e9e2;color:#215e51;display:grid;place-items:center;border-radius:50%;height:34px;font-size:14px;font-weight:600}
+.talk-entry {max-width:min(81%,580px);min-width:0}
+#talk-log .talk-entry p {color:#213c34;background:white;border:1px solid #deebe3;border-radius:4px 16px 16px;
+  padding:12px 16px;line-height:1.78;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 5px #173c3004}
+#talk-log .mine .talk-entry p {background:#207563;color:white;border-color:#207563;border-radius:16px 4px 16px 16px}
+#talk-log .talk-entry small {display:block;margin:5px 0 0 3px;font-size:11px;color:#62796f}
+#talk-typing {display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;margin:16px 0 0 42px}
+#talk-typing span {border-radius:50%;width:6px;height:6px;background:#579782;animation:talk-pulse 1s ease-in-out infinite}
+#talk-typing span:nth-child(2) {animation-delay:.12s}
+#talk-typing span:nth-child(3) {animation-delay:.24s;margin-right:4px}
+@keyframes talk-pulse {50%{transform:translateY(-3px);opacity:.5}}
+@media(prefers-reduced-motion:reduce) {#talk-typing span {animation:none}}
+.talk-bottom {padding:8px var(--pad) 12px;border-top:1px solid #e5eee8;background:white}
+#talk-chips {overflow-x:auto;scrollbar-width:thin;gap:8px;padding:4px 0 10px}
+#walkthrough #talk-chips button {background:#f4f9f6;border:1px solid #dceae1;color:#236354;font-size:13px;font-weight:500;padding:7px 12px;border-radius:18px}
+#walkthrough #talk-chips button:hover {background:#e2f2e9;border-color:#b4d3c0}
+#talk-form {margin:0;background:#fbfcfb;border:1px solid #c8dbd0;border-radius:14px;padding:10px 12px}
+#talk-form:focus-within {border-color:#418875;box-shadow:0 0 0 3px #e7f3ec;background:#fff}
+#walkthrough #talk-input {border:0;resize:none;width:100%;display:block;max-width:100%;min-height:0;background:transparent;line-height:1.6;font-size:15px;padding:0 3px;outline:0;box-shadow:none}
+#walkthrough #talk-input::placeholder {color:#758b82}
+.talk-tools {justify-content:space-between;margin-top:4px}
+#walkthrough #talk-mood {padding:5px;border:none;background:none;color:#356657;font-size:13px;gap:6px}
+#talk-mood [data-symbol] svg {width:20px;height:20px}
+#walkthrough #talk-mic {font-size:13px;color:#115f4c;background:#e5f4eb;border:1px solid #cde8d9;padding:6px 12px;border-radius:18px}
+#walkthrough #talk-mic:hover {background:#d2ecdf}
+#walkthrough #talk-mic [data-symbol] svg {width:17px;height:17px}
+.mic-top,.mic-controls,.mic-intro,.mic-field {display:flex;gap:10px;align-items:center}
+.mic-icon {background:#d3ebdd;color:#156952;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+.mic-icon[data-symbol] svg {width:19px;height:19px}
+.mic-intro {padding:13px 15px;border-radius:14px;background:linear-gradient(115deg,#e5f5ec,#f4f7ed);color:#18493e}
+.mic-intro .mic-icon {background:white;width:42px;height:42px}
+#walkthrough #mic-panel small {display:block;line-height:1.65;margin-top:5px;color:#536e63;font-size:12px}
+.mic-field {justify-content:space-between;margin:12px 0 3px}
+#walkthrough #mic-panel .mic-field label {margin:0}
+#walkthrough #mic-refresh {font-size:13px;background:none;border:none;padding:4px;color:#166551}
+#walkthrough #mic-device {text-overflow:ellipsis}
+#mic-support {padding:0;border:none;margin:14px 0 0;min-width:0}
+#mic-support legend {color:#2a4b40;font-size:14px;font-weight:600;margin-bottom:7px;padding:0}
+#mic-support div {display:flex;border-radius:11px;background:#eff5f1;padding:4px;gap:4px}
+#walkthrough #mic-support label {flex:1;cursor:pointer;position:relative;margin:0}
+#walkthrough #mic-support input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+#mic-support label span {display:block;border-radius:8px;color:#476359;font-size:13px;font-weight:500;text-align:center;padding:7px 0}
+#mic-support input:checked+span {color:#11614d;background:white;box-shadow:0 1px 4px #22554520;font-weight:600}
+#mic-support input:focus-visible+span {outline:2px solid #227660}
+@media(max-height:720px) {
+  #walkthrough #mic-panel .talk-checkbox {margin:8px 0 4px}
+  #walkthrough #mic-panel .dlg-actions {margin-top:9px}
+  #mic-support {margin-top:9px}
+  .mic-intro {padding:8px 12px}
+}
+#walkthrough #mic-room {padding:12px 16px;background:linear-gradient(118deg,#eaf6ef 0%,#f7faf5 100%);border:1px solid #c9e1d4;border-radius:16px;margin:4px 0}
+#mic-room[data-phase=listen] .mic-icon {background:#1e7960;color:white;box-shadow:0 0 0 4px #d7ecdf}
+#mic-status {font-size:15px;color:#165442}
+#mic-elapsed {font-size:12px;color:#386955;font-variant-numeric:tabular-nums}
+#mic-wave {display:flex;align-items:center;gap:3px;margin:auto;min-width:0;overflow:hidden;height:30px}
+#mic-wave i {flex:none;width:3px;height:3px;border-radius:8px;background:#afcfc1}
+#mic-wave i[data-height] {background:#419e81}
+#mic-wave i[data-height="1"] {height:6px}
+#mic-wave i[data-height="2"] {height:9px}
+#mic-wave i[data-height="3"] {height:13px}
+#mic-wave i[data-height="4"] {height:18px}
+#mic-wave i[data-height="5"] {height:23px}
+#mic-wave i[data-height="6"] {height:28px}
+#walkthrough #mic-room button {padding:6px 12px;font-size:13px;border-radius:18px;white-space:nowrap}
+#walkthrough #mic-end {margin-left:auto;border:1px solid #efd6cf;background:#fffbf8;color:#9e4938}
+#walkthrough #mic-end:hover {background:#fcede6}
+#walkthrough #mic-words {font-size:15px;color:#204639;margin:10px 0;line-height:1.65;max-height:5em;overflow:auto;overflow-wrap:anywhere}
+#walkthrough #mic-edit {padding:7px 10px;background:white;resize:none;font-size:15px;margin:10px 0;width:100%;border-radius:9px;line-height:1.55}
+.mic-controls {gap:6px;min-height:31px;flex-wrap:wrap;justify-content:flex-end}
+#mic-cue {font-size:12px;line-height:1.7;color:#366b5a;margin-right:auto}
+@media(max-width:1080px) {
+  #walkthrough .talk-tools .talk-long {display:none}
+  #walkthrough #talk-mic {margin-right:auto}
+  #mic-wave {max-width:84px}
+}
+@media(max-width:460px) {
+  #walkthrough #mic-room {padding:9px}
+  #walkthrough #talk-mic,#walkthrough #talk-mood {padding:4px 6px}
+  #mic-wave {display:none}
+  .mic-top {gap:6px}
+  #mic-status {font-size:13px}
+  #walkthrough .talk-tools {gap:4px}
+}
+#walkthrough .talk-tools small {margin-left:auto;margin-right:6px;font-size:11px}
+#walkthrough #talk-send,#walkthrough #talk-cancel {padding:8px 20px}
+#walkthrough .talk-tip {display:block;text-align:center;margin-top:8px;font-size:11px}
+.walk-rail {display:flex;flex-direction:column;min-height:0;min-width:0;gap:var(--gap)}
+#walkthrough .walk-origin {background:linear-gradient(112deg,#e1f2e7,#f5f8ed);border-color:#d1e6d7;padding:18px var(--pad);color:#19473e}
+#walkthrough .walk-source {font-size:13px;font-weight:600;color:#325f51}
+#walk-length {color:#557568;font-weight:400;font-size:12px}
+#walkthrough #walk-modify,#walkthrough #walk-why {background:transparent;border:0;font-size:13px;color:#1f715c;padding:3px 0;margin-left:auto}
+#walk-modify:hover,#walk-why:hover {text-decoration:underline}
+#walkthrough #walk-modify svg {width:15px;height:15px}
+#walkthrough .walk-mood {margin:12px 0;gap:12px}
+#walkthrough .walk-mood h2 {font-size:25px;line-height:1.3;color:#143d34;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#walk-face {font:44px/1.1 "Segoe UI Emoji",system-ui}
+#walk-state {font-size:12px;flex-shrink:0;color:#365f53;border-radius:6px;background:#ffffffb8;padding:3px 8px}
+#walk-channels {display:flex;align-items:center;gap:4px;border-top:1px solid #c6ddcf;margin:0;padding:12px 0 0}
+#walk-channels div {display:flex;flex-direction:column;gap:4px;align-items:center;flex:1;border-right:1px solid #c6ddcf}
+#walk-channels div:last-child {border:0}
+#walk-channels dt {color:#4c6c60;font-size:12px}
+#walk-channels dd {color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;white-space:nowrap;margin:0}
+#walk-channels span {font:19px/1.2 "Segoe UI Emoji",system-ui}
+#walkthrough #walk-hint {color:#345d50;font-size:13px;line-height:1.65;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#walkthrough #walk-hint:empty {display:none}
+#walk-check {margin-top:12px}
+#walkthrough #walk-check button {background:#ffffffad;border:1px solid #b2d3bf;font-size:13px;padding:6px 12px}
+#walkthrough #walk-check button:hover {background:white}
+#walkthrough #walk-check #walk-dismiss {border-color:transparent;background:transparent}
+#walk-stage {padding:var(--pad);flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+#walk-stage>div {display:flex;flex-direction:column;gap:12px;min-height:100%}
+#walk-stage h2 {font-weight:650;font-size:18px}
+#walk-stage h3 {font-size:15px;font-weight:600;color:var(--ink)}
+#walk-stage h3 small {font-size:12px;margin-left:6px;font-weight:400}
+#walk-stage p {color:#416456;line-height:1.7;overflow-wrap:anywhere}
+#walk-stage .walk-heading {justify-content:space-between}
+#walk-options,.walk-rating,#walk-help,#profile-style,#mood-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#walkthrough :is(#walk-options,#profile-style) button {font-size:14px;white-space:normal;line-height:1.4;padding:12px 2px;gap:5px}
+#walkthrough #walk-options button {flex-direction:column}
+#walkthrough #walk-options svg {width:21px;height:21px}
+#walkthrough button[aria-pressed=true] {background:#eaf5ed;box-shadow:inset 0 0 0 1px #277966;border-color:#277966;color:#1a6454;font-weight:600}
+#walk-ready #walk-instruction {font-size:14px}
+#walk-method,.walk-landscape {display:none}
+#walk-brief {margin-bottom:auto}
+#walk-stage {container-type:size}
+@container (min-height:410px) {
+  #walk-brief {display:flex;align-items:center;position:relative;overflow:hidden;
+    border-radius:12px;padding:14px;background:linear-gradient(122deg,#f2f7f1,#eaf4ee 55%,#fff4d6);
+    min-height:94px;max-height:144px;flex:1;margin:5px 0 9px}
+  #walk-brief>div {position:relative;z-index:1;width:58%}
+  #walk-method {display:block;font-size:15px;color:#204d42;line-height:1.5;margin-bottom:4px}
+  #walk-stage #walk-instruction {font-size:13px;line-height:1.7}
+  #walkthrough #walk-brief .walk-landscape {display:block;position:absolute;bottom:0;right:0;
+    width:51%;height:auto;mask-image:linear-gradient(to left,black 48%,transparent);stroke:none;stroke-width:0}
+  #walk-brief[data-mode=grounding] .walk-sun {fill:#f9dca0}
+  #walk-brief[data-mode=task_split] .walk-sun {fill:#ecaf82}
+}
+@media(max-width:740px) {#walk-stage {container-type:normal}}
+#walk-stage .walk-rating {grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+#walk-stage .walk-rating button {font-size:14px;padding:8px 0;border-radius:6px;color:#285448}
+#walk-stage .walk-rating button[aria-pressed=true] {background:var(--green);border-color:var(--green);color:white}
+.walk-range {display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-6px}
+.walk-bottom {margin-top:auto;justify-content:space-between}
+#walk-stage .walk-bottom button {padding:11px 10px;font-size:14px}
+#walk-stage .walk-bottom .primary {flex:1}
+#walk-stage #walk-start {font-size:16px;gap:12px}
+#walk-stage #walk-timer {font-size:18px;color:#1c654d;font-weight:700;font-variant-numeric:tabular-nums}
+#walk-clock {width:100%;height:6px;border-radius:8px;overflow:hidden;appearance:none}
+#walk-clock::-webkit-progress-bar {background:#e6eee9}
+#walk-clock::-webkit-progress-value {background:var(--green)}
+#walk-step {padding:14px;border-radius:12px;background:#f0f6f1}
+#walk-step p {margin-top:4px}
+#walk-music,#walk-sound {display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+#walkthrough #walk-track {flex:1;width:0;min-width:100px;padding:7px 4px;font-size:13px}
+#walk-stage #walk-silence {font-size:13px;padding:7px 10px}
+#walk-sound small {width:100%}
+#walk-volume {flex:1;min-width:48px;width:0}
+#walk-credit {font-size:11px}
+#walk-help {grid-template-columns:repeat(2,minmax(0,1fr))}
+#walk-help button span {font:21px/1.1 "Segoe UI Emoji",system-ui}
+.walk-comparison {display:grid;grid-template-columns:1fr 20px 1fr;text-align:center;align-items:center;color:var(--deep);background:var(--tint);border-radius:12px;font-size:14px;padding:18px 0}
+.walk-comparison strong {display:block;font-size:26px}
+.walk-comparison span {font-size:20px}
+#walk-stage #walk-delta {font-size:18px}
+#walk-stage #walk-response {font-size:16px;color:var(--ink)}
+/* Preferences and corrections stay inside the same conversation. */
+#walkthrough .talk-dlg {border:none;border-radius:20px;width:min(520px,96vw);max-height:calc(100dvh - 30px);
+  overflow:hidden;padding:0;color:var(--ink);background:#fff;box-shadow:0 20px 70px #143a3038;outline:none}
+#walkthrough .talk-dlg[open] {display:flex;flex-direction:column}
+.talk-dlg::backdrop {background:rgba(15,47,40,.32);backdrop-filter:blur(2px)}
+.talk-dlg-top {padding:16px 24px 12px;justify-content:space-between;border-bottom:1px solid var(--line)}
+#walkthrough .talk-dlg-top h2 {font-size:20px}
+.talk-dlg-body {padding:16px 24px 20px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#walkthrough .talk-dlg-body p {color:#405f54;margin:0 0 14px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-line}
+#walkthrough .talk-dlg form {margin:0}
+#walkthrough .talk-dlg label {display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+#walkthrough .talk-dlg :is(select,input:not([type=checkbox])) {display:block;border:1px solid #c9ded2;border-radius:9px;background:#fcfdfc;
+  padding:10px 12px;min-width:0;width:100%;line-height:1.5;color:var(--ink);font-family:inherit}
+#walkthrough .talk-dlg .talk-checkbox {display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.65;font-weight:400;margin:14px 0 8px}
+#walkthrough .talk-checkbox input {width:17px;height:17px;flex:none;accent-color:var(--green);margin-top:4px}
+#walkthrough .talk-dlg .dlg-actions {justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+#walkthrough .talk-dlg .dlg-actions .primary {margin-left:auto}
+#walkthrough .talk-dlg .dlg-actions button {padding:10px 14px}
+#walkthrough #talk-error {color:#92382a;background:#fff1eb;border-radius:8px;margin:12px 0 0;padding:8px 10px}
+#walkthrough #mood-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#walkthrough #mood-grid button {flex-direction:column;gap:4px;font-size:14px;padding:12px 0}
+#mood-grid span {font:32px/1.2 "Segoe UI Emoji",system-ui}
+.profile-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-wide {grid-column:1/-1}
+#walkthrough #profile-style button {padding:9px 3px}
+#walkthrough #profile-retention {display:block;margin-top:8px}
+#walkthrough #talk-extra .menu-link {display:flex;width:100%;padding:14px;margin-top:8px;justify-content:space-between;font-size:15px}
+#walkthrough .danger {color:#993e31}
+#walkthrough .danger:hover {border-color:#dfbbac;background:#fff4f0}
+#walkthrough .text-btn {background:transparent;border-color:transparent}
+#walkthrough #talk-connect:disabled {opacity:1}
+#walkthrough .talk-dlg .confirm {background:#ffefe7;color:#853c2e;border:1px solid #e4b3a7}
+#walkthrough button:disabled {pointer-events:none}
+#walkthrough #talk-log li[data-kind=note] {display:block;text-align:center}
+#walkthrough #talk-log li[data-kind=note] small {display:inline-block;max-width:90%;font-size:12px;color:#64796e;overflow-wrap:anywhere}
+#walkthrough #talk-log .talk-entry button {display:flex;margin-top:8px;color:var(--deep);font-size:13px;padding:8px 12px}
+/* Spoken replies stay next to their own source and timestamp. */
+.reply-sound {display:flex;align-items:center;border:1px solid #dbe7e0;border-radius:10px;color:#526c62}
+.reply-sound:has([aria-pressed=true]) {background:#e9f5ed;border-color:#cfe7d8}
+#walkthrough .reply-sound #talk-auto {font-size:13px;padding:8px 6px 8px 10px;border:0;border-radius:9px 0 0 9px}
+#walkthrough #talk-auto[aria-pressed=true] {color:#146653;font-weight:600}
+#walkthrough #talk-voice-settings {border:0;border-radius:0 9px 9px 0;padding:8px 6px 8px 4px}
+#walkthrough #talk-voice-settings svg {width:15px}
+.talk-meta {display:flex;align-items:center;gap:4px 9px;flex-wrap:wrap;margin:4px 0 -3px}
+#walkthrough #talk-log .talk-meta small {margin:0 0 0 3px}
+#walkthrough #talk-log .talk-meta .talk-read {display:inline-flex;color:#407368;font-size:12px;padding:3px 6px;margin:0;gap:4px;
+  background:transparent;border:none;border-radius:7px}
+#walkthrough #talk-log .talk-meta .talk-read:hover {background:#e7f1eb}
+#walkthrough .talk-read [data-symbol] svg {height:15px;width:15px}
+#walkthrough #talk-log .talk-meta .talk-read[data-playing=true] {color:#116854;background:#dcf1e5;font-weight:600}
+#walkthrough [data-symbol=stop] svg {fill:currentColor}
+.talk-speech-note {color:#587167;font-size:11px}
+.talk-speech-note:empty {display:none}
+#walkthrough #talk-voice-panel label {margin-top:14px}
+#walkthrough #talk-voice-panel small {display:block;line-height:1.55;margin-top:5px}
+#walkthrough #reply-volume {border:0;background:transparent;padding:4px 0;accent-color:var(--green)}
+#reply-level {float:right;color:var(--green);font-weight:500;font-variant-numeric:tabular-nums}
+#walkthrough #reply-test-status:not(:empty) {margin:10px 0 0;color:#366658;font-size:13px}
+#walkthrough #reply-preview {background:#edf7f1;color:#245c4a}
+@media(max-width:1120px) {
+  #talk-auto-label {display:none}
+  #walkthrough .reply-sound #talk-auto {padding:7px}
+  #walkthrough #talk-voice-settings {padding:7px 4px 7px 1px}
+}
+@media(max-width:850px) {
+  #walkthrough .talk-actions #talk-profile {font-size:0;gap:0}
+}
+@media(max-width:430px) {
+  #walkthrough .talk-header {gap:6px}
+  #walkthrough .talk-header>.talk-avatar {display:none}
+  #walkthrough .talk-identity {min-width:0}
+  #walkthrough #talk-status {font-size:11px;overflow:hidden;text-overflow:ellipsis}
+  #walkthrough .talk-actions button {padding:7px 5px}
+}
+#walkthrough #talk-privacy button {background:transparent;border:0;padding:0 3px;font-size:inherit;color:var(--green)}
+#walkthrough #talk-privacy button:hover {text-decoration:underline}
+@media(max-width:1030px) {
+  #walkthrough {--gap:12px;--pad:14px}
+  #walkthrough .talk-long {display:none}
+  #walkthrough .talk-actions {gap:2px}
+  .talk-header {gap:8px}
+  #walkthrough .talk-actions button {font-size:13px}
+  #walkthrough .talk-actions #talk-profile {padding:7px}
+  #walkthrough .talk-tools {justify-content:space-between}
+  #walkthrough .walk-columns {grid-template-columns:minmax(0,1fr) min(342px,44%)}
+  #walkthrough #walk-help button {padding:9px 2px}
+  #walkthrough .walk-bottom button {padding:10px 8px}
+  #walkthrough #talk-chips button {padding:7px 10px}
+}
+@media(max-height:745px),(max-width:875px) {
+  #walkthrough {--pad:14px;--gap:12px}
+  #walkthrough .walk-origin {padding:14px var(--pad)}
+  #walkthrough .walk-mood {margin:7px 0}
+  #walkthrough .walk-mood h2 {font-size:22px}
+  #walk-face {font-size:36px}
+  #walk-channels {padding-top:7px}
+  #walk-check {margin-top:7px}
+  #walk-stage>div {gap:9px}
+  #walkthrough #walk-options button {padding:10px 2px}
+  #walk-stage .walk-bottom button {padding:9px 8px}
+  #walkthrough #walk-help button {padding:8px 2px}
+  #walk-step {padding:10px}
+  .talk-header {padding:11px var(--pad)}
+  .talk-date {margin:12px 0}
+  #talk-log {gap:12px}
+  #talk-form {padding:7px 10px}
+  #talk-log .talk-entry p {padding:10px 12px}
+  #walkthrough .talk-tip {margin-top:6px}
+  .talk-bottom {padding:6px var(--pad) 8px}
+  .talk-dlg-top {padding:8px 20px}
+  .talk-dlg-body {padding:12px 20px 16px}
+  .profile-grid {gap:8px}
+}
+@media(max-height:628px) {
+  #walkthrough {--pad:12px;--gap:10px}
+  #walkthrough .walk-origin {padding:10px var(--pad)}
+  #walkthrough .walk-mood {margin:4px 0 6px;gap:8px}
+  #walk-face {font-size:30px}
+  #walkthrough .walk-mood h2 {font-size:20px;-webkit-line-clamp:1}
+  #walkthrough #walk-options button {padding:8px 0;flex-direction:row;font-size:13px;gap:3px}
+  #walkthrough #walk-options svg {width:16px;height:16px}
+  #walk-stage h2 {font-size:17px}
+  #walk-stage>div {gap:7px}
+  #walk-stage h3 {font-size:14px}
+  #walk-stage p,#walk-stage #walk-instruction {line-height:1.55;font-size:13px}
+  #walkthrough #walk-modify {padding:0}
+  #walk-stage .walk-rating button {padding:6px 0}
+  #walkthrough .walk-range {margin-top:-4px}
+  #walk-check {margin-top:5px}
+  #walkthrough #walk-check button {padding:4px 10px}
+  #walk-step {padding:8px 10px}
+  .talk-header {padding:8px var(--pad)}
+  #walkthrough .talk-identity h2 {font-size:16px}
+  .talk-avatar {width:38px}
+  #walkthrough #talk-log .talk-entry p {font-size:14px;line-height:1.65}
+  #walkthrough #talk-chips {padding:1px 0 7px}
+  #walkthrough #talk-chips button {padding:6px 10px}
+  #walkthrough #talk-input {height:36px;font-size:14px}
+  #walkthrough #talk-send,#walkthrough #talk-cancel {padding:6px 14px}
+  #walkthrough #walk-hint {font-size:12px}
+  #walkthrough #walk-audio,#walkthrough #walk-credit {line-height:1.35;font-size:11px}
+  #walkthrough #walk-track {padding:5px}
+  #walkthrough .walk-comparison {padding:12px 0}
+}
+@media(max-height:535px) {
+  #walkthrough #walk-channels {padding-top:6px}
+  #walkthrough #walk-channels div {flex-direction:row;justify-content:center;gap:4px}
+  #walkthrough #walk-channels dd {gap:2px;font-size:12px}
+  #walk-channels dd span {font-size:15px}
+  #walkthrough #walk-hint {-webkit-line-clamp:1}
+  #walkthrough #walk-stage {padding:10px 12px}
+  #walkthrough #walk-help button {padding:5px 2px}
+  #walkthrough .walk-bottom button {padding:7px 6px}
+  #walkthrough #walk-step p {margin-top:0}
+  #walkthrough #walk-stage>div {gap:6px}
+  #walkthrough #walk-ready #walk-instruction {min-height:0}
+  #walkthrough #walk-help button span {font-size:18px}
+  #walkthrough .walk-rail:has(#walk-active:not([hidden])) #walk-check {display:none}
+  #walkthrough #walk-brief {margin:0}
+}
+@media(max-width:740px) {
+  .walking:not(.offline) body {overflow:auto}
+  #walkthrough .walk-columns {display:flex;flex-direction:column;height:auto}
+  .talk {height:clamp(410px,69dvh,620px)}
+  #walkthrough .walk-rail {min-height:auto}
+  #walk-stage>div {min-height:auto}
+  #walkthrough .talk-actions #talk-profile {font-size:0;gap:0}
+  #walkthrough .walk-bottom {margin-top:6px}
+  .talk-dlg-body {padding:12px}
+  #walkthrough .talk-dlg .dlg-actions button {padding:8px 10px;font-size:13px}
+  #walkthrough #mood-grid {gap:5px}
+  #walkthrough #profile-style button {font-size:13px}
+  #walkthrough .walk-rail {margin-bottom:14px}
+}

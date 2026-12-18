@@ -1,0 +1,292 @@
+"""Desktop integration test for C2 voice chat. Never opens a physical mic.
+
+By default the real gateway calls a local model stub and a looped synthetic
+stream tests conversational turns. --live sends one verified, fictional
+utterance to the official DeepSeek API. All screenshots and audio in --out
+are from this throwaway test window.
+"""
+from __future__ import annotations
+
+import argparse
+from base64 import b64decode
+from contextlib import ExitStack
+from getpass import getpass
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import wave
+from tempfile import TemporaryDirectory
+from time import monotonic
+from unittest.mock import patch
+
+from .check_chat import ChatProbe
+from .check_presentation import QApplication, Controller, MainWindow, StudioStore, configure_environment, wait, wait_for
+from emotion_assistant import deepseek_service
+from emotion_assistant.microphone import VoiceInput
+
+EXPECTED = "明天就要上台答辩了我准备了好久还是怕一开口就忘词"
+LAST = "#talk-log li:last-child"
+DUMMY = "c"*20
+
+
+def joined_audio(clips):
+    """Reconstruct the local player's 140 ms sentence pauses."""
+    result = BytesIO()
+    with wave.open(result, "wb") as dest:
+        for i, clip in enumerate(clips):
+            with wave.open(BytesIO(clip)) as segment:
+                assert segment.getsampwidth() == 2 and segment.getnchannels() == 1
+                if not i:
+                    dest.setparams(segment.getparams())
+                else:
+                    assert segment.getframerate() == dest.getframerate()
+                    dest.writeframes(b"\0\0"*round(dest.getframerate()*.14))
+                dest.writeframes(segment.readframes(segment.getnframes()))
+    return result.getvalue()
+
+
+def choose(c):
+    c.click("#talk-mic")
+    wait_for(lambda: not c.js("document.querySelector('#mic-refresh').disabled"))
+    assert c.js("document.querySelector('#mic-start').disabled")
+    assert not c.js("document.querySelector('#mic-permit').checked")
+
+
+def check_sample(c, live):
+    bridge = c.studio.bridge
+    frames = []
+    events, audio = [], []
+    listening = None
+
+    def record(raw):
+        nonlocal listening
+        event = json.loads(raw)
+        if event["type"] == "listening":
+            listening = monotonic()
+        if event["type"] != "meter":
+            events.append(event)
+            print(event["type"], event.get("message", ""), event.get("latency", ""), flush=True)
+
+    def speech(key, value, error):
+        if value:
+            audio.append(b64decode(value["audio"], validate=True))
+
+    bridge.voice.emitted.connect(record)
+    bridge.speaker.done.connect(speech)
+    assert bridge.speaker.available, "Install Serena with python -m scripts.prepare_serena"
+    assert c.text("#talk-auto-label") == "自动朗读"
+    c.shot("home")
+    choose(c)
+    c.click("#mic-review")
+    c.click("#mic-ideas")
+    assert c.js("document.querySelector('#mic-share').checked")
+    wait(300)
+    c.shot("panel")
+    c.click("#mic-example")
+    wait_for(lambda: listening or any(e["type"] == "error" for e in events), seconds=125)
+    assert listening and bridge.voice.turn.device == "example", "C2 not ready"
+    while monotonic()-listening < 30:
+        if not c.shown("#mic-room") or c.shown("#mic-edit"):
+            break
+        if c.pictures:
+            filename = "listening-%03d.png" % len(frames)
+            frames.append([round(monotonic()-listening, 3), filename])
+            assert c.w.grab().save(str(c.pictures/filename))
+        wait(165)
+    assert c.shown("#mic-edit"), "No final transcription"
+    assert sum(e["type"] == "preview" for e in events) >= 1
+    assert [e["type"] for e in events][-2:] == ["processing", "final"]
+    last = events[-1]
+    assert re.sub(r"[，、。,.！!?？\s]", "", last["text"]) == EXPECTED
+    assert last["packet"]["recognition"]["modalities"] == ["audio","text"]
+    assert last["packet"]["visual"] == "missing" and not bridge.voice.turn
+    assert c.js("document.querySelector('#mic-edit').value") == last["text"]
+    assert "整句结果" in c.text("#walk-state")
+    assert not c.requests and not bridge.gateway.pending
+    c.shot("confirmed")
+    print("C2", last["packet"]["combined"], "conflict", last["packet"]["conflict"], flush=True)
+    c.click("#mic-next")
+    start = monotonic()
+    wait_for(lambda: not c.shown("#talk-typing"), seconds=55)
+    response_time = monotonic()-start
+    source, reply = c.text(LAST+" small"), c.text(LAST+" p")
+    if "DeepSeek" not in source or "参考本句 C2" not in source or not reply:
+        raise RuntimeError("Did not receive a model reply. " + c.text('#talk-log li[data-kind=note]:last-of-type')[:110])
+    print("Reply", round(response_time,2), reply, flush=True)
+    if not live:
+        assert len(c.requests) == 1
+        req = c.last()
+        assert req["text"] == last["text"] and req["situation"] == "本轮为虚构练习。"
+        assert not req["recent"] and req["preference"] == "ideas" and req["spoken"]["source"] == "example"
+        assert not set(req) & {"profile","observation","recognition","pcm","transcript","scores"}
+    c.shot("reply")
+    wait_for(lambda: bool(audio) or not c.shown("#mic-room"), seconds=85)
+    assert audio and audio[0][:4] == b"RIFF", "No warm speaker audio"
+    render_time = monotonic()-start-response_time
+    wait_for(lambda: "正在朗读" in c.text(LAST+" .talk-speech-note"))
+    c.shot("speaking")
+    print("Serena", bridge.speaker.engines[bridge.speaker.index].parent.name,
+          round(render_time,2), "s · local WAV", len(audio[0]), flush=True)
+    wait_for(lambda: not c.shown("#mic-room"), seconds=78)
+    c.shot("finished")
+    assert "重听" in c.text(LAST+" .talk-read") and not bridge.voice.turn
+    count = len(audio)
+    if not live:
+        assert count == 2, "The long fixture should have two spoken sentences"
+    clip = joined_audio(audio)
+    if c.pictures:
+        (c.pictures/"serena.wav").write_bytes(clip)
+        (c.pictures/"reply.txt").write_text(reply, encoding="utf8")
+        (c.pictures/"example.json").write_text(json.dumps({
+            "live":live, "frames":frames, "model":bridge.gateway.direct.model, "text":last["text"],
+            "packet":last["packet"], "replySeconds":response_time, "voiceSeconds":render_time,
+        },ensure_ascii=False,indent=2), encoding="utf8")
+    c.click(LAST+" .talk-read")
+    assert c.shown(LAST+" .talk-read[data-playing=true]") and not bridge.speaker.key
+    c.click(LAST+" .talk-read")
+    assert len(audio)==count, "Replay should use the in-memory clips"
+    bridge.voice.emitted.disconnect(record)
+    bridge.speaker.done.disconnect(speech)
+    print("PASS · C2, provisional recognition, final turn, playback and replay", flush=True)
+
+
+def loop_checks(c):
+    # The UI's mic path receives a mock device. Redirect at the very last step
+    # to the same real-time synthetic stream without touching physical inputs.
+    bridge = c.studio.bridge
+    real_listen = VoiceInput._listen
+    heard, overlaps = [], []
+
+    def listen(turn):
+        assert turn.device == DUMMY, "Unexpected microphone"
+        # This callback runs in the QWebChannel slot. Wait outside that stack.
+        c.studio.page.runJavaScript("!!document.querySelector('#talk-log .talk-read[data-playing=true]')",
+                                    0, overlaps.append)
+        heard.append(turn.identity)
+        turn.device = "example"
+        real_listen(bridge.voice, turn)
+
+    def devices(key):
+        bridge.voice.listed.emit(key,{"devices":[{"id":DUMMY,"name":"测试输入","host":"模拟","default":True}],
+                                     "example":True},"")
+
+    def begin():
+        choose(c)
+        assert c.js("document.querySelector('#mic-device').value") == DUMMY
+        c.click("#mic-permit")
+        c.click("#mic-start")
+
+    with patch.object(bridge.voice, "devices", devices), patch.object(bridge.voice, "_listen", listen):
+        # No forwarded sample or prior messages from the isolated rehearsal.
+        choose(c)
+        c.click("#mic-review")
+        c.click("#mic-permit")
+        c.click("#mic-start")
+        wait_for(lambda: len(heard)>=2, seconds=55)
+        assert len(c.requests)==2
+        first = c.last()
+        assert not first["recent"] and not first["situation"]
+        assert first["spoken"]["source"]=="microphone" and first["spoken"].get("tone")
+        assert "本句语音" in c.text("#walk-source")
+        c.shot("continuous")
+        wait_for(lambda: c.js("document.querySelector('#mic-room').dataset.phase==='listen'"))
+        c.click("#mic-end")
+        wait_for(lambda: bridge.voice.turn is None)
+        assert len(c.requests)==2 and not c.shown("#mic-room")
+
+        choose(c)
+        c.click("#mic-review")
+        c.click("#mic-loop")
+        c.click("#mic-permit")
+        c.click("#mic-start")
+        wait_for(lambda: c.shown("#mic-edit"),seconds=35)
+        c.fill("#mic-edit","我现在有点紧张，想聊聊明天的答辩。")
+        assert "已修改" in c.text("#mic-cue")
+        c.click("#mic-next")
+        wait_for(lambda: len(c.requests)==3,seconds=10)
+        changed = c.last()
+        assert changed["spoken"]=={"source":"microphone"} and "紧张" in changed["situation"]
+        wait_for(lambda: not c.shown("#mic-room"),seconds=35)
+        assert c.text("#walk-label")=="紧张"
+        c.say("明天的安排有点满",expect_reply=True)
+        assert "spoken" not in c.last()
+        c.click("#talk-auto")
+
+        choose(c)
+        c.click("#mic-share")
+        c.click("#mic-permit")
+        c.click("#mic-start")
+        wait_for(lambda: c.shown("#mic-edit"),seconds=35)
+        c.click("#mic-next")
+        wait_for(lambda: not c.shown("#mic-room"),seconds=15)
+        assert c.last()["spoken"]=={"source":"microphone"} and c.text("#walk-label")=="紧张"
+        assert len(c.requests)==5
+        begin()
+        wait_for(lambda: c.js("document.querySelector('#mic-room').dataset.phase==='listen'"))
+        c.click("#talk-more")
+        wait_for(lambda: bridge.voice.turn is None)
+        c.click("#talk-dlg-close")
+        assert not c.shown("#mic-room") and len(c.requests)==5
+        assert len(heard)==len(set(heard))
+        wait_for(lambda: len(overlaps)==len(heard))
+        assert not any(overlaps)
+    print("PASS · loop, no echo, opt-out, corrections, typed turns, interruption", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--sample-only", action="store_true", help="Skip simulated mic tests")
+    args = parser.parse_args()
+    if args.live and not sys.stdin.isatty():
+        raise SystemExit("Use a private interactive terminal for the live test.")
+    if args.out:
+        args.out.mkdir(exist_ok=True,parents=True)
+    configure_environment()
+    app=QApplication([])
+    with TemporaryDirectory() as folder, ExitStack() as ctx:
+        log=Path(folder)/"requests.jsonl"
+        if not args.live:
+            ctx.enter_context(patch.object(deepseek_service, "SERVICE", Path(__file__).with_name("_mock_provider.mjs").resolve()))
+            ctx.enter_context(patch.dict(os.environ, {"STUDIO_TEST_FILE":str(log)}))
+        w=MainWindow(Controller(database=":memory:"))
+        w.studio.store=StudioStore()
+        w.resize(1440,900)
+        w.show()
+        wait(160)
+        try:
+            c=ChatProbe(w,log,args.out)
+            secret = getpass("DeepSeek API Key (one synthetic turn, memory only): ").strip() if args.live else "offline-test-value"
+            if not secret:
+                raise SystemExit("Missing key")
+            w.quick_chat.click()
+            w.studio.page.setAudioMuted(True)
+            w.studio.page.failed.connect(c.errors.append)
+            direct=w.studio.bridge.gateway.direct
+            try:
+                direct.start(key=secret)
+            finally:
+                del secret
+            wait_for(lambda:w.studio.online)
+            wait_for(lambda:c.shown("#talk-form"))
+            assert "DeepSeek · 已启用" in c.text("#talk-status")
+            check_sample(c, args.live)
+            if not args.live and not args.sample_only:
+                loop_checks(c)
+            c.click("#talk-connect")
+            c.click("#chat-off")
+            wait_for(lambda:not direct.active)
+            assert not direct.token and not w.studio.store.records and not c.errors
+            assert not w.studio.bridge.card.card and not w.studio.bridge.voice.turn
+        finally:
+            w.close()
+            wait(250)
+            app.processEvents()
+
+
+if __name__ == "__main__":
+    main()

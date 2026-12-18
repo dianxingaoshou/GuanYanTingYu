@@ -1,0 +1,161 @@
+/* Current check-in and activity, goal, then optional details.
+   Desktop palette and spacing follow ui_theme.py (4/8/12/16/24/32). */
+html:not(.embedded) :is(.activity-label,#feeling-review) {display:none}
+.embedded {
+  --green:#1f7665; --muted:#496259; --line:#dce8e0; --ink:#182c28; --tint:#edf5f0;
+  --soft:#f4f7f6; --deep:#195f52; --radius:12px;
+  background:var(--soft); color:var(--ink); font-size:14px;
+  scrollbar-color:#c6d9d0 transparent; scrollbar-width:thin;
+}
+.embedded body {display:flex; flex-direction:column; margin:0; min-width:0}
+.embedded :is(.brand,.aside-note,header #breadcrumb,#home>.intro,.eyebrow:not(#step-label),footer,
+ #observation-review) {display:none}
+.embedded aside {background:var(--soft);position:sticky;inset:0 0 auto;z-index:3;display:block;
+  padding:0;width:100%;border:none}
+.embedded nav {display:flex;gap:24px;margin:0;border-bottom:1px solid var(--line)}
+.embedded button {font-family:inherit;font-size:14px;color:var(--deep);border:1px solid var(--line);
+  border-radius:8px;padding:10px 16px;font-weight:500;line-height:1.4;cursor:pointer;background:white}
+.embedded button:hover {background:var(--tint);border-color:#a1c5b7}
+.embedded button:focus-visible,.embedded :is(input,textarea,select):focus-visible {outline:2px solid var(--green);outline-offset:2px}
+.embedded button:disabled {cursor:default;opacity:.6}
+.embedded button.nav {padding:12px 4px 14px;border:0;border-radius:0;background:transparent;
+  color:var(--muted);border-bottom:3px solid transparent}
+.embedded button.nav.active {color:var(--deep);border-color:var(--green);font-weight:700}
+.embedded main {margin:0 auto;max-width:none;width:100%;padding:16px 8px 24px 0;box-sizing:border-box}
+.embedded header {position:absolute;right:12px;top:12px;z-index:4;height:auto;border:0;pointer-events:none}
+.embedded .badge {font-size:12px;background:var(--tint);color:var(--deep);padding:6px 12px;border:none}
+.embedded .intro {margin:8px 0 16px}
+.embedded h1 {font-size:20px;font-weight:600;margin:0;line-height:1.5}
+.embedded h2 {font-size:17px;font-weight:600;color:var(--ink);margin:0 0 12px}
+.embedded :is(p,small,.muted,.meta,label span,.panel-title>span) {color:var(--muted);line-height:1.7}
+.embedded p {margin:4px 0 8px}
+.embedded label {color:var(--ink);font-size:14px;margin:16px 0 8px}
+.embedded :is(input,textarea,select) {font:inherit;background:#fff; border-radius:8px;
+  color:var(--ink);border:1px solid #cbdcd4;min-width:0;max-width:100%;padding:10px 12px}
+.embedded input[type=checkbox] {accent-color:var(--green);width:16px;height:16px}
+.embedded input[type=range] {accent-color:var(--green);padding:0}
+.embedded :is(.two-col,.panel-title,.form-bottom,.row) {gap:12px}
+.embedded .two-col {grid-template-columns:repeat(2,minmax(0,1fr))}
+.embedded .row {flex-wrap:wrap}
+.embedded .panel {border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;
+  margin:0 0 16px;background:white;box-shadow:none}
+.embedded .primary,.embedded #check-in-accept {color:#fff;background:var(--green);font-weight:600;border-color:var(--green)}
+.embedded .primary:hover,.embedded #check-in-accept:hover {background:var(--deep)}
+.embedded .text-btn {background:transparent;color:var(--deep);border-color:transparent}
+.embedded .danger {border-color:#e8d7d2;color:#89493f}
+.embedded #notice {background:#fbf2e3;color:#754d22;border-radius:8px;margin:0 0 12px;padding:12px 16px;line-height:1.5}
+.embedded #dialogue-launcher {gap:8px;margin:0 0 0 auto;justify-content:flex-end}
+.embedded #dialogue-launcher button {font-size:13px;padding:8px 12px}
+.embedded #dialogue-demo {background:transparent;border:0}
+.embedded #dialogue {background:#fff}
+.embedded #dialogue-log {max-height:265px}
+.embedded #dialogue-form .row {flex-wrap:nowrap}
+.embedded #dialogue-form input {flex:1}
+.embedded #check-in-card {display:flex;gap:20px;align-items:center;padding:20px 24px;
+  border-radius:var(--radius);background:#e5f1eb;margin-bottom:24px}
+.embedded #check-in-face {font:52px/1 "Segoe UI Emoji",sans-serif}
+.embedded #check-in-caption {font-size:12px;font-weight:600;color:var(--deep);margin:0 0 4px}
+.embedded #check-in-title {font-size:22px;margin:0}
+.embedded #check-in-card p {font-size:13px;margin:4px 0 0}
+.embedded .check-in-copy {flex:1}
+.embedded .check-in-actions {display:flex;flex-direction:column;gap:4px}
+.embedded .activity-label {display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.embedded .activity-label h2 {margin:0}
+.embedded .activity-label span {color:var(--muted);font-size:12px}
+.embedded .activity-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.embedded button.activity {padding:16px;position:relative;color:var(--ink);border-radius:var(--radius)}
+.embedded .activity b {margin:8px 0 4px;font-size:15px;line-height:1.5}
+.embedded .activity small {font-size:12px;color:var(--muted);line-height:1.6}
+.embedded .activity .icon {display:inline-flex;align-items:center;justify-content:center;color:var(--deep);
+  background:var(--tint);font-size:20px;line-height:1.2;width:32px;height:32px;border-radius:10px}
+.embedded .activity svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.embedded .activity.selected .icon {background:#cee8da}
+.embedded .activity.selected,.embedded [data-help][aria-pressed=true] {
+  background:var(--tint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.embedded .activity.selected::after {content:'✓';position:absolute;right:12px;top:12px;color:var(--green);font-weight:700}
+.embedded #setup .panel-title h2 {margin:0}
+.embedded :is(#observation-import,#check-in-card) summary {color:var(--deep)}
+.embedded #observation-import {margin:16px 0;background:none;border:0;padding:4px}
+.embedded #situation {min-height:68px;line-height:1.6}
+.embedded .planning-fields {grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.embedded .planning-panel summary {cursor:pointer;color:var(--deep);font-size:16px;font-weight:600}
+.embedded .studio-options {margin-top:12px}
+.embedded .studio-options summary {font-size:14px;font-weight:400}
+.embedded .planning-panel label {margin:12px 0 6px}
+.embedded .planning-panel .form-bottom {border-top:1px solid var(--line);padding-top:12px}
+.embedded #home>.row:has(#resume-paused[hidden]) {display:none}
+.embedded .planning-panel .form-bottom,.embedded #plan-actions {position:sticky;bottom:0;z-index:1;
+  background:white;padding:12px 0}
+.embedded #plan-actions {border-top:1px solid var(--line)}
+.embedded .form-bottom button {flex-shrink:0}
+.embedded .planning-panel #plan {margin-left:auto}
+.embedded #more-context:not([open]) summary {font-size:14px;font-weight:500}
+.embedded .form-bottom {margin-top:16px}
+.embedded #session .session-top {position:sticky;top:52px;z-index:2;background:var(--soft);padding:8px 0 12px;
+  display:flex;align-items:center;gap:16px}
+.embedded #timer {font:600 20px 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.embedded #stop {margin-left:auto}
+.embedded #plan-list {padding-left:24px;line-height:2}
+.embedded .session-tools:has(> :not([hidden])) {background:var(--soft);padding:16px;border-radius:12px}
+.embedded .session-tools label:first-child {margin-top:0}
+.embedded #session.listening .plan-panel {display:grid;grid-template-columns:1.05fr 1fr;gap:20px}
+.embedded #session.listening #plan-actions {grid-column:1/-1;margin:0}
+.embedded #session .session-top #stop {margin-left:0}
+.embedded .plan-copy {min-width:0}
+.embedded .plan-copy p {font-size:15px}
+.embedded .session-tools .row {gap:8px}
+.embedded .session-tools button {font-size:14px}
+.embedded #session .session-top {margin:0 0 12px}
+.embedded .session-tools #sound-controls {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px}
+.embedded #sound-controls label,.embedded #audio-status {margin:0}
+.embedded #volume {width:110px}
+.embedded #audio-status {font-size:13px}
+.embedded #session #finish {font-weight:600;color:var(--green);border-color:#87b6a4}
+.embedded [hidden] {display:none!important}
+.embedded #step-title {font-size:24px;margin-top:12px}
+.embedded #step-text {line-height:1.8;color:var(--ink)}
+.embedded #feeling-review {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.embedded #feeling-review button {color:var(--ink)}
+.embedded #feeling-review span {font:24px/1.5 "Segoe UI Emoji",sans-serif;display:block}
+.embedded #assessment .two-col>div:nth-child(2) {display:none}
+.embedded #feeling-review::before {content:'这次是否有帮助？';grid-column:1/-1;font-size:14px}
+.embedded .record .scores {color:var(--deep);background:var(--tint);border-radius:8px;padding:12px 16px;font-weight:600}
+.embedded .record h3 {font-size:18px;margin:8px 0}
+.embedded #history-list {margin-top:16px}
+.embedded .record .row select {flex:1}
+.embedded .empty {padding:32px;background:white;text-align:center;border-radius:var(--radius)}
+@media (max-width:940px) {
+  .embedded .activity-grid {gap:8px}
+  .embedded button.activity {padding:12px}
+  .embedded .activity small {line-height:1.4}
+  .embedded .activity b {font-size:14px}
+  .embedded nav {gap:16px}
+  .embedded .panel {padding:16px}
+  .embedded .planning-fields {gap:8px}
+  .embedded #check-in-card {padding:12px 16px;margin-bottom:12px}
+  .embedded #check-in-face {font-size:40px}
+  .embedded #check-in-card p {line-height:1.45}
+  .embedded .activity-grid {margin-bottom:12px}
+  .embedded .session-tools {min-width:0}
+  .embedded .session-tools button {padding:8px 10px}
+}
+@media (max-width:740px) {
+  .embedded .activity-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .embedded .two-col {grid-template-columns:1fr}
+  .embedded nav {display:grid;grid-template-columns:repeat(2,1fr);gap:0}
+  .embedded header {display:none}
+  .embedded .panel {padding:16px}
+  .embedded #check-in-card {align-items:flex-start;flex-wrap:wrap;padding:16px;gap:12px}
+  .embedded #check-in-face {font-size:36px}
+  .embedded .check-in-actions {flex-direction:row;width:100%}
+  .embedded #feeling-review {grid-template-columns:1fr 1fr}
+  .embedded #session .session-top {top:100px;gap:4px}
+  .embedded :is(.form-bottom,.panel-title) {flex-wrap:wrap}
+  .embedded .activity-label span {display:none}
+  .embedded .activity-label {flex-wrap:wrap;gap:8px}
+  .embedded #dialogue-launcher {margin:0}
+  .embedded #session.listening .plan-panel {display:block}
+  .embedded #session.listening #plan-actions {margin-top:12px}
+  .embedded #session .session-top {flex-wrap:wrap;position:static}
+  .embedded .planning-fields {grid-template-columns:1fr}
+}

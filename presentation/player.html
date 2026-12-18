@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN" class="embedded offline">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; media-src data: blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@TITLE@@</title>
+<style>@@STYLE@@</style>
+<script type="importmap">@@IMPORTS@@</script>
+</head>
+<body>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-14v16m5-13v10m4-7v4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
+  <symbol id="i-caption" viewBox="0 0 24 24"><path d="M3 5h18M3 10h18M3 15h12M3 20h7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 .4 7M4 3v6h6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 8h4l5-4v16l-5-4H3zM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 8h4l5-4v16l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 18C-1 5 13 6 20 3c0 11-1 18-13 16M3 21l12-11"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</svg>
+<div id="portable">
+  <div class="mast">
+    <div class="logotype"><svg><use href="#i-wave"/></svg><div><strong>观颜听语</strong><small>基于音视频多模态的情绪量化与自适应调节系统</small></div></div>
+    <div class="top-controls"><span>本地离线演示</span><button id="full"><svg><use href="#i-full"/></svg> <span>全屏演示</span></button></div>
+  </div>
+  <div class="title-line"><h1 id="page-title">演示中心</h1><p id="subtitle">回放 C2 实测音视频，查看声音、画面、文字与融合结果。</p>
+    <button id="home-link" hidden>←　返回演示中心</button>
+  </div>
+  <div id="boot" role="status">正在载入本地样例… 如长时间未显示播放器，请用新版 Edge 或 Chrome 打开此文件。</div>
+  <main>
+    <section id="player" hidden>
+      <div class="sources"><div id="clips"></div><button id="group">换一组<span>　›</span></button></div>
+      <div class="columns">
+        <article class="viewer">
+          <button id="screen" aria-label="点击画面播放或暂停"><video id="video" playsinline preload="auto"></video>
+            <span><svg><use href="#i-play"/></svg></span>
+          </button>
+          <div class="transport">
+            <button id="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+            <div id="wave-box"><canvas id="wave" width="1000" height="88"></canvas><input type="range" aria-label="播放位置" min="0" max="1000" value="0" id="position"></div>
+            <time id="time"></time>
+            <select aria-label="播放速度" id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+            <button id="volume" aria-label="静音"><svg><use href="#i-volume"/></svg></button>
+          </div>
+          <div class="words"><b id="words-title">语音转写</b><p id="words"></p></div>
+        </article>
+        <article class="analysis">
+          <div class="analysis-heading"><h2>情绪线索</h2><span id="phase"></span></div>
+          <div id="signals"></div>
+          <p class="scale-key">条形图为各通道单独推理的最高类别分数</p>
+          <div id="fusion" aria-live="polite">
+            <div id="face"></div>
+            <div class="readout"><div><b id="fusion-head"></b><span id="support"></span></div>
+              <h2 id="outcome"></h2><p id="explanation"></p>
+            </div>
+          </div>
+          <div id="stamps" aria-label="识别节点"></div>
+          <button id="continue" class="primary"></button>
+        </article>
+      </div>
+      <div class="provenance"><span id="source"></span><button id="open-compare">实测对照</button></div>
+      <dialog id="comparison">
+        <div class="analysis-heading"><h2 id="compare-heading">C2 实测对照</h2><button id="close-compare">返回演示</button></div>
+        <div class="table-wrap"><table><thead><tr><th>输入</th><th>L</th><th>H</th><th>T</th><th>C2 融合</th><th>复核规则</th></tr></thead><tbody id="views"></tbody></table></div>
+        <p>L 是 Light-MER，H 是冻结分类头，T 是教师模型。只有 L、H 以及 H 与 T 的均值都指向同一类别，C2 才考虑修改教师初判。</p>
+        <p>单通道只用一路输入，前两类得分相差不足 10 个百分点时显示暂缓判断。融合卡显示采用分支的类别得分。</p>
+        <p>分段使用截至该时刻的音视频和本机转写预先推理。整段采用原实验的参考文字、封存分数和 C2 决策。此页只播放转码副本。</p>
+        <small id="hash"></small>
+      </dialog>
+    </section>
+    @@STUDIO@@
+  </main>
+  <details class="notes"><summary>播放说明与素材信息</summary>
+    <p>用空格播放或暂停，用左右方向键切换推理节点。回放不连接设备，不发送数据。需要用当前模型重新识别原片时，请在桌面版点击“本机重算”。</p>
+    <p>点“一键调节与复测”，试着在对话框发“我其实很紧张”，或点“体验档案”更改回应和练习偏好。离线版使用本地引导，不会调用在线模型。访问 DeepSeek 需要使用桌面版并单独授权。</p>
+    <p>实测原片来自本机 CH-SIMS v2 和 MER 2023 数据集，仅用于本地答辩演示。未嵌入模型权重、个人档案或访问令牌。</p>
+    <p>演示使用 Kevin MacLeod（incompetech.com）的 Meditation Impromptu 02、Windswept、Carefree、Bossa Antigua、Dream Culture 前 30 秒，转为 Opus 并淡出。采用 CC BY 4.0 授权（https://creativecommons.org/licenses/by/4.0/）。三段中文配音来自调节项目内置的 Serena 语音素材。</p>
+  </details>
+</div>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script type="module">@@SCRIPT@@</script>
+</body>
+</html>

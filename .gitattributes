@@ -1,0 +1,7 @@
+* text=auto
+*.py text eol=lf
+*.cmd text eol=crlf
+*.ogg binary
+*.npz binary
+*.gz binary
+emotion_assistant/c2/frozen/c_policy.json -text

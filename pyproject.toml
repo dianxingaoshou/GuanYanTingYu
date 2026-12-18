@@ -1,0 +1,9 @@
+[project]
+name = "guanyan-tingyu"
+version = "1.0.0"
+description = "观颜听语-基于音视频多模态的情绪量化与自适应调节系统"
+requires-python = ">=3.12,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+cache_dir = ".runtime/cache/pytest"
