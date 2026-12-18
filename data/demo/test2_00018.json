@@ -1,0 +1,630 @@
+{
+  "schema": 1,
+  "id": "test2_00018",
+  "dataset": "simsv2",
+  "title": "回国之后",
+  "media": "test2_00018.mp4",
+  "sha256": "05a98fb2b74e234ecca81da0fc1426cbff8a27d9ae45215ec287b2b511e87d15",
+  "text_sha256": "9070387dc80907d2128242d698bc9e69adcfc0f1a26dff471cb0ecadb0760892",
+  "reference": "回国之后发现自己挣钱怎么这么难，我觉得我爸妈花了很多的钱花了很多的精力在我身上。",
+  "sealed": {
+    "complete": {
+      "C2": "negative",
+      "rule": "accept_consensus"
+    },
+    "no_audio": {
+      "C2": "negative",
+      "rule": "unchanged"
+    },
+    "no_text": {
+      "C2": "negative",
+      "rule": "unchanged"
+    },
+    "no_visual": {
+      "C2": "negative",
+      "rule": "accept_consensus"
+    }
+  },
+  "branches": {
+    "complete": {
+      "L": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.9577110409736633,
+          "neutral": 0.037266459316015244,
+          "positive": 0.005022520665079355
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.8993329305805746,
+          "neutral": 0.08199435452537708,
+          "positive": 0.018672714894048252
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.34094094171486494,
+          "neutral": 0.06414137760109054,
+          "positive": 0.5949176806840446
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      }
+    },
+    "no_text": {
+      "L": {
+        "label": "neutral",
+        "scores": {
+          "negative": 0.013227442279458046,
+          "neutral": 0.7214917540550232,
+          "positive": 0.2652808129787445
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "neutral",
+        "scores": {
+          "negative": 0.1493543116583251,
+          "neutral": 0.512841524084914,
+          "positive": 0.3378041642567609
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.5763483205575054,
+          "neutral": 0.17645922339962292,
+          "positive": 0.24719245604287166
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      }
+    },
+    "no_audio": {
+      "L": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.963187038898468,
+          "neutral": 0.03311787545681,
+          "positive": 0.003695096354931593
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.9347307411648547,
+          "neutral": 0.04365062522369419,
+          "positive": 0.02161863361145125
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.5025891386108862,
+          "neutral": 0.053481321811124596,
+          "positive": 0.44392953957798925
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      }
+    },
+    "no_visual": {
+      "L": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.9761025905609131,
+          "neutral": 0.020378733053803444,
+          "positive": 0.0035187946632504463
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.9367663479215749,
+          "neutral": 0.04873417474745791,
+          "positive": 0.01449947733096715
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      },
+      "T": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.31135294116123513,
+          "neutral": 0.16036626612567417,
+          "positive": 0.5282807927130907
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      }
+    }
+  },
+  "model": "C2-audio-robust-negative-positive-v1",
+  "policy_sha256": "658cb5f0b03c09b260a31ed0a2bd500e9572685e78d63d7afa244f535acc41de",
+  "replay_sha256": "5e2dc0e5492df4d5b22da6c2a2d375ced24a783487f574834f16f7e7c7e331b3",
+  "archive_sha256": "2776ffa45589321fde5b918cc6b577c1d0560804589a812b9af15619b6ea3ffe",
+  "duration_ms": 7639,
+  "waveform": [
+    68,
+    48,
+    90,
+    86,
+    87,
+    85,
+    93,
+    75,
+    82,
+    83,
+    88,
+    85,
+    62,
+    81,
+    93,
+    72,
+    96,
+    98,
+    95,
+    66,
+    82,
+    97,
+    87,
+    62,
+    70,
+    95,
+    100,
+    77,
+    55,
+    74,
+    90,
+    96,
+    63,
+    72,
+    89,
+    89,
+    76,
+    43,
+    80,
+    93,
+    97,
+    86,
+    82,
+    74,
+    76,
+    76,
+    70,
+    56,
+    40,
+    35,
+    35,
+    31,
+    32,
+    34,
+    41,
+    87,
+    86,
+    79,
+    48,
+    97,
+    83,
+    91,
+    88,
+    92,
+    83,
+    63,
+    79,
+    81,
+    83,
+    89,
+    87,
+    86,
+    66,
+    49,
+    63,
+    90,
+    87,
+    88,
+    83,
+    68,
+    56,
+    89,
+    79,
+    69,
+    68,
+    52,
+    59,
+    96,
+    95,
+    93,
+    83,
+    53,
+    88,
+    92,
+    88,
+    86,
+    88,
+    88,
+    87,
+    81,
+    49,
+    78,
+    78,
+    86,
+    85,
+    86,
+    81,
+    81,
+    83,
+    90,
+    89,
+    91,
+    64,
+    43,
+    64,
+    86,
+    84,
+    86,
+    80,
+    55,
+    85,
+    76,
+    67,
+    66,
+    96,
+    66,
+    91,
+    87,
+    55,
+    44,
+    59,
+    91,
+    93,
+    97,
+    97,
+    85,
+    95,
+    95,
+    91,
+    76,
+    48,
+    43,
+    92,
+    84,
+    87,
+    85,
+    87,
+    63,
+    49,
+    77,
+    89,
+    91,
+    75,
+    50,
+    85,
+    79,
+    73,
+    48,
+    41,
+    30
+  ],
+  "steps": [
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.6122392206773332,
+        "neutral": 0.04785022041356961,
+        "positive": 0.3399105589090973
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.43982276649604235,
+          "neutral": 0.03561821429395232,
+          "positive": 0.5245590192100053
+        },
+        "audio": {
+          "negative": 0.36775130323601535,
+          "neutral": 0.40488682941328336,
+          "positive": 0.2273618673507013
+        },
+        "visual": {
+          "negative": 0.5673672296193112,
+          "neutral": 0.1873395816693494,
+          "positive": 0.24529318871133945
+        }
+      },
+      "transcript": "回国之后，发现自己。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 1250
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.7414719846460941,
+        "neutral": 0.11949474499746204,
+        "positive": 0.1390332703564439
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.7648582789832284,
+          "neutral": 0.09050465771100265,
+          "positive": 0.1446370633057688
+        },
+        "audio": {
+          "negative": 0.42553146634628236,
+          "neutral": 0.3838085588122744,
+          "positive": 0.1906599748414433
+        },
+        "visual": {
+          "negative": 0.49861613665528864,
+          "neutral": 0.1874228924485376,
+          "positive": 0.3139609708961738
+        }
+      },
+      "transcript": "回国之后发现自己挣钱怎么这么难？",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 2500
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.787009186103757,
+        "neutral": 0.03664268878954026,
+        "positive": 0.1763481251067028
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.7711032757373013,
+          "neutral": 0.037062576788251804,
+          "positive": 0.19183414747444696
+        },
+        "audio": {
+          "negative": 0.4304671634461581,
+          "neutral": 0.3550432147301453,
+          "positive": 0.21448962182369666
+        },
+        "visual": {
+          "negative": 0.5297980328965971,
+          "neutral": 0.22642809459865365,
+          "positive": 0.24377387250474936
+        }
+      },
+      "transcript": "回国之后发现自己挣钱怎么这么难，我觉得我爸妈花了。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 3750
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.6606300900095969,
+        "neutral": 0.051270097298367005,
+        "positive": 0.2880998126920361
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.6655756048028365,
+          "neutral": 0.047748964580228447,
+          "positive": 0.286675430616935
+        },
+        "audio": {
+          "negative": 0.30690848257736253,
+          "neutral": 0.3981479766010391,
+          "positive": 0.29494354082159835
+        },
+        "visual": {
+          "negative": 0.5735370289574344,
+          "neutral": 0.22692302671022385,
+          "positive": 0.1995399443323417
+        }
+      },
+      "transcript": "回国之后发现自己挣钱怎么这么难，我觉得我爸妈花了很多的钱。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 5000
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.8622082641210667,
+        "neutral": 0.05748429363097105,
+        "positive": 0.0803074422479623
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.8038960580780768,
+          "neutral": 0.09420954786190243,
+          "positive": 0.1018943940600208
+        },
+        "audio": {
+          "negative": 0.41491052544857737,
+          "neutral": 0.36228664315847564,
+          "positive": 0.22280283139294696
+        },
+        "visual": {
+          "negative": 0.5528613527098885,
+          "neutral": 0.22722616294732084,
+          "positive": 0.21991248434279076
+        }
+      },
+      "transcript": "回国之后发现自己挣钱怎么这么难。我觉得我爸妈花了很多的钱哪，花了很多的。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 6250
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.6227804748428432,
+        "neutral": 0.07587811979868153,
+        "positive": 0.3013414053584753
+      },
+      "score_source": "HT",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.5273540157890544,
+          "neutral": 0.10951126510764143,
+          "positive": 0.3631347191033042
+        },
+        "audio": {
+          "negative": 0.2301856755490745,
+          "neutral": 0.3944887040285377,
+          "positive": 0.3753256204223878
+        },
+        "visual": {
+          "negative": 0.5126595503215976,
+          "neutral": 0.12211621378544052,
+          "positive": 0.36522423589296193
+        }
+      },
+      "transcript": "回国之后发现自己挣钱怎么这么难，我觉得我爸妈花了很多的钱花了很多的精力在我身上。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "accept_consensus",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "positive",
+        "teacher_used": true
+      },
+      "at_ms": 7639
+    }
+  ]
+}

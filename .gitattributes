@@ -2,6 +2,12 @@
 *.py text eol=lf
 *.cmd text eol=crlf
 *.ogg binary
+*.wav binary
+*.avi binary
+*.mp4 binary
+*.pdf binary
+data/demo/*.json -text
+答辩材料/*.html -text
 *.npz binary
 *.gz binary
 emotion_assistant/c2/frozen/c_policy.json -text

@@ -2,7 +2,7 @@
 
 Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自己的感受，再和小观对话或练习。支持本地引导和按次授权的 DeepSeek 对话。
 
-**从 GitHub 下载后**，先看 [安装和还原说明](docs/RESTORE.md)。项目根目录内的启动入口是 `start.cmd`。可下载 [27 秒语音实测短片](答辩材料/观颜听语-DeepSeek语音实测.mp4) 或 [试听回复](答辩材料/观颜听语-DeepSeek语音实测.wav)。课堂版的六条影视片段、含原片的离线包和大型推理模型需本机另备。
+**从 GitHub 下载后**，先看 [安装和还原说明](docs/RESTORE.md)。项目根目录内的启动入口是 `start.cmd`。也可以下载 [离线互动演示](答辩材料/观颜听语-离线互动演示.html)、[小观讲解版](答辩材料/观颜听语-小观讲解版.mp4) 或 [语音实测](答辩材料/观颜听语-DeepSeek语音实测.mp4)。项目含六条课堂展示样例和已计算的结果，现场重算需要另备推理环境。
 
 ## 运行
 
@@ -92,7 +92,7 @@ Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自
 - 新版使用本目录 `data/` 存放当前应用数据，调节记录的本地文件为 `data/studio.json`。样例原片及推理数据单独存放在 `data/demo/`。项目仅在进入实时观察或实验页时枚举设备，采集需用户选择并开始会话。
 - 首页与现场推理分别由 `emotion_assistant/recognition_panel.py`、`local_media_widgets.py`、`desktop_teacher.py` 及 `scripts/` 下的工作进程实现。 `emotion_assistant/c2/` 保存冻结规则和适配器。演示中心的样例核验、播放器与展示逻辑分别在 `demo_catalog.py`、`demo_player.py`、`demo_center.py`。
 - 调节端基于 [emotion-regulation-studio 的交接说明](https://github.com/li-111111/emotion-regulation-studio/blob/deac0fdc3a5dc4855098f31f7cea58b50f676b93/HANDOFF.md) 所在版本 `deac0fdc`。保留其本地计划、活动、声音、评估、偏好和可选网关。`studio_host.py`、`studio_store.py`、`studio_gateway.py` 和 `regulation/src/qt-bridge.js` 负责 Qt 宿主与原有界面的通信。演示页 `regulation/src/walkthrough.js` 与完整调节页复用活动、音频和自评逻辑。
-- `presentation/` 是单文件离线版的播放器模板。打包时内嵌经转码的六条视频、时间轴、调节代码、30 秒音乐片段、引导与对话配音，不包含模型权重。原片、转写和离线交付件仅供本地演示，未设为公开分发文件。
+- `presentation/` 是单文件离线版的播放器模板。打包时内嵌经转码的六条视频、时间轴、调节代码、30 秒音乐片段、引导与对话配音，不包含模型权重。演示片段出自 CH-SIMS v2 和 MER 2023，供课堂说明具体实验，相关素材权利归原权利人。
 
 ## 实测与回放
 

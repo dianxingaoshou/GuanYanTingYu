@@ -1,0 +1,630 @@
+{
+  "schema": 1,
+  "id": "video_0053_0049",
+  "dataset": "simsv2",
+  "title": "入伏之前",
+  "media": "video_0053_0049.mp4",
+  "sha256": "17826679652371a053c3286f4bad9e3cfab94a6109867ae63e71e11fc66bc631",
+  "text_sha256": "1498f6e6c9ef3fd28ca4bb42aedfb18f08cf6a703863681d90b6c899e3b3fa7a",
+  "reference": "还没入伏，这宫里热的就跟蒸笼一样，本宫的身子实在是燥得很",
+  "sealed": {
+    "complete": {
+      "C2": "negative",
+      "rule": "accept_consensus"
+    },
+    "no_audio": {
+      "C2": "negative",
+      "rule": "accept_consensus"
+    },
+    "no_text": {
+      "C2": "positive",
+      "rule": "unchanged"
+    },
+    "no_visual": {
+      "C2": "negative",
+      "rule": "unchanged"
+    }
+  },
+  "branches": {
+    "complete": {
+      "L": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.7442649006843567,
+          "neutral": 0.2137901335954666,
+          "positive": 0.04194500297307968
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.9768167156849548,
+          "neutral": 0.014124482931989726,
+          "positive": 0.009058801383055447
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.2759827238782625,
+          "neutral": 0.1082011098149557,
+          "positive": 0.6158161663067818
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      }
+    },
+    "no_text": {
+      "L": {
+        "label": "neutral",
+        "scores": {
+          "negative": 0.08956751972436905,
+          "neutral": 0.8489505648612976,
+          "positive": 0.06148194521665573
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.824567081476888,
+          "neutral": 0.06882230853770867,
+          "positive": 0.10661060998540335
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.34872534337100186,
+          "neutral": 0.1755364599244957,
+          "positive": 0.4757381967045025
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      }
+    },
+    "no_audio": {
+      "L": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.7444843649864197,
+          "neutral": 0.1666669100522995,
+          "positive": 0.08884867280721664
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.9832494644847487,
+          "neutral": 0.0071328869744939774,
+          "positive": 0.009617648540757367
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.30591333891891104,
+          "neutral": 0.09016475147384546,
+          "positive": 0.6039219096072435
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      }
+    },
+    "no_visual": {
+      "L": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.8977848291397095,
+          "neutral": 0.044856246560811996,
+          "positive": 0.057358887046575546
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.8291522209792904,
+          "neutral": 0.12045727299343495,
+          "positive": 0.05039050602727471
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      },
+      "T": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.4161495983852391,
+          "neutral": 0.17907410200694995,
+          "positive": 0.4047762996078109
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      }
+    }
+  },
+  "model": "C2-audio-robust-negative-positive-v1",
+  "policy_sha256": "658cb5f0b03c09b260a31ed0a2bd500e9572685e78d63d7afa244f535acc41de",
+  "replay_sha256": "5e2dc0e5492df4d5b22da6c2a2d375ced24a783487f574834f16f7e7c7e331b3",
+  "archive_sha256": "2776ffa45589321fde5b918cc6b577c1d0560804589a812b9af15619b6ea3ffe",
+  "duration_ms": 7765,
+  "waveform": [
+    19,
+    27,
+    27,
+    29,
+    26,
+    26,
+    30,
+    30,
+    55,
+    83,
+    88,
+    80,
+    76,
+    73,
+    95,
+    95,
+    58,
+    33,
+    29,
+    53,
+    66,
+    63,
+    58,
+    48,
+    47,
+    38,
+    37,
+    35,
+    32,
+    30,
+    31,
+    25,
+    27,
+    24,
+    27,
+    28,
+    27,
+    42,
+    100,
+    65,
+    68,
+    85,
+    76,
+    74,
+    69,
+    58,
+    58,
+    52,
+    50,
+    43,
+    35,
+    25,
+    23,
+    22,
+    22,
+    21,
+    24,
+    21,
+    19,
+    21,
+    24,
+    26,
+    25,
+    26,
+    28,
+    28,
+    25,
+    34,
+    81,
+    92,
+    82,
+    56,
+    56,
+    59,
+    46,
+    35,
+    59,
+    37,
+    53,
+    63,
+    50,
+    53,
+    61,
+    67,
+    65,
+    58,
+    52,
+    52,
+    53,
+    46,
+    49,
+    45,
+    40,
+    34,
+    25,
+    22,
+    22,
+    26,
+    26,
+    26,
+    26,
+    26,
+    28,
+    31,
+    31,
+    28,
+    29,
+    30,
+    30,
+    27,
+    28,
+    31,
+    31,
+    25,
+    26,
+    27,
+    26,
+    24,
+    71,
+    82,
+    70,
+    66,
+    70,
+    67,
+    62,
+    43,
+    38,
+    54,
+    60,
+    64,
+    52,
+    27,
+    56,
+    62,
+    54,
+    50,
+    45,
+    38,
+    31,
+    25,
+    29,
+    45,
+    49,
+    59,
+    71,
+    33,
+    67,
+    65,
+    45,
+    63,
+    48,
+    29,
+    73,
+    72,
+    59,
+    65,
+    56,
+    40,
+    35,
+    38
+  ],
+  "steps": [
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.4894196401811725,
+        "neutral": 0.06303059560876154,
+        "positive": 0.44754976421006604
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.6128965862730638,
+          "neutral": 0.029735573887084078,
+          "positive": 0.3573678398398522
+        },
+        "audio": {
+          "negative": 0.4347197861528001,
+          "neutral": 0.34851633141886335,
+          "positive": 0.2167638824283365
+        },
+        "visual": {
+          "negative": 0.3241257489500973,
+          "neutral": 0.1484828057022317,
+          "positive": 0.5273914453476709
+        }
+      },
+      "transcript": "还没入府。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "neutral",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 1250
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "positive",
+      "scores": {
+        "negative": 0.37797469511706633,
+        "neutral": 0.23895828536148328,
+        "positive": 0.3830670195214504
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.5059870315371345,
+          "neutral": 0.19774764208765683,
+          "positive": 0.29626532637520864
+        },
+        "audio": {
+          "negative": 0.2535977058576233,
+          "neutral": 0.2513335242885446,
+          "positive": 0.4950687698538321
+        },
+        "visual": {
+          "negative": 0.38956695250642637,
+          "neutral": 0.21069766946732393,
+          "positive": 0.3997353780262497
+        }
+      },
+      "transcript": "还没入府这宫里。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "neutral",
+        "head_label": "negative",
+        "teacher_label": "positive",
+        "teacher_used": true
+      },
+      "at_ms": 2500
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "positive",
+      "scores": {
+        "negative": 0.34819673157957826,
+        "neutral": 0.10888706319326448,
+        "positive": 0.5429162052271572
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.5757269462688247,
+          "neutral": 0.08090640959976816,
+          "positive": 0.3433666441314071
+        },
+        "audio": {
+          "negative": 0.24078163662355684,
+          "neutral": 0.3112736989850807,
+          "positive": 0.4479446643913625
+        },
+        "visual": {
+          "negative": 0.3675505846517041,
+          "neutral": 0.19238368075369908,
+          "positive": 0.4400657345945968
+        }
+      },
+      "transcript": "还没入伏，这宫里热的就。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "neutral",
+        "head_label": "negative",
+        "teacher_label": "positive",
+        "teacher_used": true
+      },
+      "at_ms": 3750
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "positive",
+      "scores": {
+        "negative": 0.3761011944000059,
+        "neutral": 0.21821570237576216,
+        "positive": 0.405683103224232
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.48046984602357734,
+          "neutral": 0.2971583560695953,
+          "positive": 0.22237179790682737
+        },
+        "audio": {
+          "negative": 0.2508151981804859,
+          "neutral": 0.2836620661202812,
+          "positive": 0.4655227356992329
+        },
+        "visual": {
+          "negative": 0.2921849861587923,
+          "neutral": 0.17507448028713876,
+          "positive": 0.5327405335540689
+        }
+      },
+      "transcript": "还没入伏，这宫里热的就跟蒸笼一样。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "neutral",
+        "head_label": "negative",
+        "teacher_label": "positive",
+        "teacher_used": true
+      },
+      "at_ms": 5000
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.4080924874700157,
+        "neutral": 0.1874475051738306,
+        "positive": 0.40446000735615373
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.522684942764733,
+          "neutral": 0.24434474400860837,
+          "positive": 0.23297031322665868
+        },
+        "audio": {
+          "negative": 0.25282507285371625,
+          "neutral": 0.3173725483534426,
+          "positive": 0.4298023787928411
+        },
+        "visual": {
+          "negative": 0.3497290321670267,
+          "neutral": 0.17976429956683576,
+          "positive": 0.4705066682661375
+        }
+      },
+      "transcript": "还没入府，这宫里热的就跟蒸笼一样。本宫的。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "neutral",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 6250
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.6189937384152477,
+        "neutral": 0.06239044209475763,
+        "positive": 0.3186158194899947
+      },
+      "score_source": "HT",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.4885825964529142,
+          "neutral": 0.18138476330076309,
+          "positive": 0.33003264024632284
+        },
+        "audio": {
+          "negative": 0.2881110492316221,
+          "neutral": 0.2972936292176931,
+          "positive": 0.4145953215506848
+        },
+        "visual": {
+          "negative": 0.2911540079649564,
+          "neutral": 0.12431488961312667,
+          "positive": 0.584531102421917
+        }
+      },
+      "transcript": "还没入伏，这宫里热的就跟蒸笼一样，本宫的身子实在是燥得很",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "accept_consensus",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "positive",
+        "teacher_used": true
+      },
+      "at_ms": 7765
+    }
+  ]
+}

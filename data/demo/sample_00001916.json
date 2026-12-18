@@ -1,0 +1,630 @@
+{
+  "schema": 1,
+  "id": "sample_00001916",
+  "dataset": "mer2023",
+  "title": "一次选择",
+  "media": "sample_00001916.avi",
+  "sha256": "69cf525e6f034f7a6bc090359ccfc562d865e45e915a50cd93b71b65ce370b33",
+  "text_sha256": "f08b6def2fe4950dbf6b51278c80a21b83799c2d5bdfb0510fdcfa5215eac415",
+  "reference": "如果说我在不认识你之前，我能够获得这样的一份工作，我就毫不犹豫，义无反顾地就去了。",
+  "sealed": {
+    "complete": {
+      "C2": "negative",
+      "rule": "keep_polarity"
+    },
+    "no_audio": {
+      "C2": "negative",
+      "rule": "keep_polarity"
+    },
+    "no_text": {
+      "C2": "positive",
+      "rule": "unchanged"
+    },
+    "no_visual": {
+      "C2": "negative",
+      "rule": "keep_polarity"
+    }
+  },
+  "branches": {
+    "complete": {
+      "L": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.0008905832073651254,
+          "neutral": 0.022980406880378723,
+          "positive": 0.9761290550231934
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.17164311209185026,
+          "neutral": 0.14312053472466307,
+          "positive": 0.6852363531834865
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.4144581341500269,
+          "neutral": 0.3062283097779782,
+          "positive": 0.2793135560719948
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text",
+          "visual"
+        ]
+      }
+    },
+    "no_text": {
+      "L": {
+        "label": "neutral",
+        "scores": {
+          "negative": 0.018473796546459198,
+          "neutral": 0.6928064227104187,
+          "positive": 0.28871986269950867
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.467420178463963,
+          "neutral": 0.20310157425627948,
+          "positive": 0.32947824727975744
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.16583452314251323,
+          "neutral": 0.39756305264581765,
+          "positive": 0.43660242421166917
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "visual"
+        ]
+      }
+    },
+    "no_audio": {
+      "L": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.0007438852335326374,
+          "neutral": 0.01592603512108326,
+          "positive": 0.9833300709724426
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      },
+      "H": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.1307568768801452,
+          "neutral": 0.16701932231478986,
+          "positive": 0.702223800805065
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      },
+      "T": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.4919899583283436,
+          "neutral": 0.2507682983398876,
+          "positive": 0.2572417433317688
+        },
+        "status": "ok",
+        "used_modalities": [
+          "text",
+          "visual"
+        ]
+      }
+    },
+    "no_visual": {
+      "L": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.0008987860637716949,
+          "neutral": 0.01408193726092577,
+          "positive": 0.985019326210022
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      },
+      "H": {
+        "label": "positive",
+        "scores": {
+          "negative": 0.07168037865644274,
+          "neutral": 0.13391660579335884,
+          "positive": 0.7944030155501984
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      },
+      "T": {
+        "label": "negative",
+        "scores": {
+          "negative": 0.5054396497695373,
+          "neutral": 0.3291927622959881,
+          "positive": 0.16536758793447462
+        },
+        "status": "ok",
+        "used_modalities": [
+          "audio",
+          "text"
+        ]
+      }
+    }
+  },
+  "model": "C2-audio-robust-negative-positive-v1",
+  "policy_sha256": "658cb5f0b03c09b260a31ed0a2bd500e9572685e78d63d7afa244f535acc41de",
+  "replay_sha256": "5e2dc0e5492df4d5b22da6c2a2d375ced24a783487f574834f16f7e7c7e331b3",
+  "archive_sha256": "2776ffa45589321fde5b918cc6b577c1d0560804589a812b9af15619b6ea3ffe",
+  "duration_ms": 7320,
+  "waveform": [
+    21,
+    51,
+    49,
+    33,
+    72,
+    66,
+    44,
+    38,
+    31,
+    59,
+    75,
+    72,
+    70,
+    55,
+    51,
+    47,
+    38,
+    24,
+    38,
+    57,
+    53,
+    26,
+    19,
+    47,
+    59,
+    58,
+    65,
+    56,
+    43,
+    37,
+    40,
+    43,
+    37,
+    36,
+    21,
+    45,
+    40,
+    37,
+    34,
+    39,
+    33,
+    33,
+    32,
+    42,
+    44,
+    34,
+    18,
+    18,
+    16,
+    17,
+    18,
+    18,
+    15,
+    16,
+    16,
+    15,
+    15,
+    15,
+    14,
+    16,
+    13,
+    13,
+    13,
+    14,
+    13,
+    14,
+    16,
+    41,
+    45,
+    50,
+    48,
+    49,
+    50,
+    66,
+    49,
+    34,
+    32,
+    46,
+    52,
+    30,
+    44,
+    48,
+    27,
+    39,
+    64,
+    66,
+    57,
+    46,
+    31,
+    34,
+    30,
+    28,
+    32,
+    29,
+    23,
+    28,
+    35,
+    34,
+    24,
+    27,
+    38,
+    43,
+    42,
+    30,
+    21,
+    19,
+    20,
+    16,
+    14,
+    15,
+    13,
+    14,
+    14,
+    14,
+    14,
+    16,
+    14,
+    16,
+    16,
+    15,
+    15,
+    14,
+    15,
+    16,
+    19,
+    26,
+    28,
+    28,
+    31,
+    24,
+    23,
+    40,
+    40,
+    45,
+    49,
+    50,
+    53,
+    89,
+    98,
+    56,
+    72,
+    100,
+    67,
+    54,
+    49,
+    37,
+    35,
+    34,
+    23,
+    22,
+    20,
+    15,
+    15,
+    14,
+    14,
+    14,
+    15,
+    15,
+    27,
+    0
+  ],
+  "steps": [
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.6683477424018278,
+        "neutral": 0.22776294909019557,
+        "positive": 0.10388930850797669
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.8596065040007148,
+          "neutral": 0.05413453257366587,
+          "positive": 0.08625896342561924
+        },
+        "audio": {
+          "negative": 0.3059417298352377,
+          "neutral": 0.5778088703517923,
+          "positive": 0.11624939981297004
+        },
+        "visual": {
+          "negative": 0.2544271191382059,
+          "neutral": 0.46490028014689033,
+          "positive": 0.28067260071490363
+        }
+      },
+      "transcript": "如果说我在不认。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "negative",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 1250
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.5627450374389905,
+        "neutral": 0.25546109862341854,
+        "positive": 0.18179386393759098
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.7912958160427664,
+          "neutral": 0.11070943089086842,
+          "positive": 0.09799475306636511
+        },
+        "audio": {
+          "negative": 0.19687339767490725,
+          "neutral": 0.6244280153469941,
+          "positive": 0.1786985869780987
+        },
+        "visual": {
+          "negative": 0.20876474319451852,
+          "neutral": 0.34775966648427914,
+          "positive": 0.44347559032120243
+        }
+      },
+      "transcript": "如果说我在不认识你之前。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "neutral",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 2500
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.590516913584842,
+        "neutral": 0.15608389836394918,
+        "positive": 0.25339918805120887
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.7254485188468445,
+          "neutral": 0.11066924160964271,
+          "positive": 0.16388223954351297
+        },
+        "audio": {
+          "negative": 0.29688213571056776,
+          "neutral": 0.552270158548777,
+          "positive": 0.15084770574065517
+        },
+        "visual": {
+          "negative": 0.2102054056872011,
+          "neutral": 0.3226038299746865,
+          "positive": 0.4671907643381124
+        }
+      },
+      "transcript": "如果说我在不认识你之前，我能够获得。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "neutral",
+        "head_label": "negative",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 3750
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.4526090205568852,
+        "neutral": 0.21431284512837293,
+        "positive": 0.3330781343147419
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.6236371007799766,
+          "neutral": 0.19137557978491174,
+          "positive": 0.18498731943511176
+        },
+        "audio": {
+          "negative": 0.27768999368039415,
+          "neutral": 0.5170483835963752,
+          "positive": 0.20526162272323076
+        },
+        "visual": {
+          "negative": 0.20244346780819816,
+          "neutral": 0.26649405969085693,
+          "positive": 0.531062472500945
+        }
+      },
+      "transcript": "如果说我在不认识你之前，我能够获得这样的一份工作。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "keep_polarity",
+        "light_label": "positive",
+        "head_label": "positive",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 5000
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "positive",
+      "scores": {
+        "negative": 0.2449533208283679,
+        "neutral": 0.19004467946513495,
+        "positive": 0.5650019997064972
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.40060807231980805,
+          "neutral": 0.24994439867313287,
+          "positive": 0.3494475290070591
+        },
+        "audio": {
+          "negative": 0.3206830906530082,
+          "neutral": 0.4108322046699555,
+          "positive": 0.26848470467703633
+        },
+        "visual": {
+          "negative": 0.16290319525993213,
+          "neutral": 0.2495228663419305,
+          "positive": 0.5875739383981373
+        }
+      },
+      "transcript": "如果说我在不认识你之前，我能够获得这样的一份工作，我就好。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "unchanged",
+        "light_label": "positive",
+        "head_label": "positive",
+        "teacher_label": "positive",
+        "teacher_used": true
+      },
+      "at_ms": 6250
+    },
+    {
+      "status": "ok",
+      "condition": "complete",
+      "label": "negative",
+      "scores": {
+        "negative": 0.4019368563123515,
+        "neutral": 0.32829862875493987,
+        "positive": 0.26976451493270864
+      },
+      "score_source": "T",
+      "used_modalities": [
+        "audio",
+        "text",
+        "visual"
+      ],
+      "route": "light_mer_c2",
+      "per_modality_scores": {
+        "text": {
+          "negative": 0.5416560232841232,
+          "neutral": 0.30132591775225165,
+          "positive": 0.1570180589636251
+        },
+        "audio": {
+          "negative": 0.2619962737217812,
+          "neutral": 0.43913861649906655,
+          "positive": 0.29886510977915215
+        },
+        "visual": {
+          "negative": 0.191811505032506,
+          "neutral": 0.307544291561498,
+          "positive": 0.5006442034059961
+        }
+      },
+      "transcript": "如果说我在不认识你之前，我能够获得这样的一份工作，我就毫不犹豫，义无反顾地就去了。",
+      "fusion": {
+        "profile": "C2-audio-robust-negative-positive-v1",
+        "rule": "keep_polarity",
+        "light_label": "positive",
+        "head_label": "positive",
+        "teacher_label": "negative",
+        "teacher_used": true
+      },
+      "at_ms": 7320
+    }
+  ]
+}
