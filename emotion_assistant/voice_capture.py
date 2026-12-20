@@ -15,6 +15,23 @@ from time import monotonic
 import sys
 import wave
 
+from .paths import RUNTIME
+
+
+# The replay has a fixed timeline. Live dialogue allows a breath mid-sentence.
+PAUSES = {"natural": 1.6, "patient": 2.8, "manual": float("inf")}
+SHORT_VOICE_SECONDS = 1.2
+LAST_INPUT = RUNTIME / "cache" / "last-voice-input"
+
+
+def remember_input(key):
+    """Keep only the existing opaque id. It never grants permission to record."""
+    try:
+        LAST_INPUT.parent.mkdir(parents=True, exist_ok=True)
+        LAST_INPUT.write_text(key, encoding="ascii")
+    except OSError:
+        pass
+
 
 def devices(sd):
     hosts = sd.query_hostapis()
@@ -29,7 +46,14 @@ def devices(sd):
         fingerprint = sha256(f"{index}-{host}-{name}".encode()).hexdigest()[:20]
         rows.append({"id": fingerprint, "name": name, "host": host, "index": index,
                      "default": index == default})
-    return sorted(rows, key=lambda item: (not item["default"], item["host"] != "Windows WASAPI"))
+    try:
+        preferred = LAST_INPUT.read_text(encoding="ascii").strip()
+    except (OSError, UnicodeError):
+        preferred = ""
+    for row in rows:
+        row["recent"] = row["id"] == preferred
+    return sorted(rows, key=lambda item: (not item["recent"], not item["default"],
+                                          item["host"] != "Windows WASAPI"))
 
 
 def emit(event, **fields):
@@ -43,10 +67,11 @@ def send_samples(kind, samples, **fields):
 
 class Endpoint:
     """16 kHz local Silero with a short lookback and rolling recognition views."""
-    def __init__(self, vad, publish=send_samples, meter=emit):
+    def __init__(self, vad, publish=send_samples, meter=emit, *, mode="natural"):
         from .capture import SpeechSegmenter
         self.vad, self.publish, self.meter = vad, publish, meter
-        self.segment = SpeechSegmenter(silence=.8, maximum=25.0)
+        self.mode = mode
+        self.segment = SpeechSegmenter(silence=.8 if mode == "example" else PAUSES[mode], maximum=25.0)
         self.at = 0
         self.next_preview = 2.0
         self.done = False
@@ -56,6 +81,10 @@ class Endpoint:
         if self.done:
             return
         probability = self.vad(block)
+        # A brief opening word followed by a pause is often only the start.
+        if self.mode == "natural":
+            opening = self.segment.voice_samples < int(16000 * SHORT_VOICE_SECONDS)
+            self.segment.silence = 2.4 if opening else PAUSES["natural"]
         result = self.segment.feed(block, self.at/16000, probability)
         self.at += len(block)
         if result is not None:
@@ -64,8 +93,11 @@ class Endpoint:
         elapsed = len(self.segment.blocks)*.032
         if self.at % 1536 == 0:
             level = min(1.,float(np.sqrt(np.mean(block**2)))*12.)
-            self.meter("meter", level=round(level,3), elapsed=round(elapsed,2), voiced=probability>=.5)
-        if elapsed >= self.next_preview and self.segment.voice_samples >= 8000:
+            quiet = self.at/16000 - self.segment.last_voice if self.segment.last_voice is not None else 0
+            self.meter("meter", level=round(level,3), elapsed=round(elapsed,2), voiced=probability>=.5,
+                       waiting=quiet >= .55)
+        if (elapsed >= self.next_preview and self.segment.voice_samples >= 8000
+                and (self.mode == "example" or probability >= .5)):
             self.next_preview = elapsed + 2.25
             self.publish("preview", np.concatenate(self.segment.blocks))
         if self.segment.start is None and self.at >= 18*16000:
@@ -82,7 +114,9 @@ class Endpoint:
                 nz = np.flatnonzero(abs(samples) > .0025)
                 if nz.size:
                     samples = samples[:max(16000,int(nz[-1])+4000)]
-            self.publish("final",samples,limit=len(result[0]) >= 25*16000)
+            short = (not force and self.mode != "example" and
+                     self.segment.last_metrics["voiced_seconds"] < SHORT_VOICE_SECONDS)
+            self.publish("final",samples,limit=len(result[0]) >= 25*16000,short=short)
         elif force:
             self.done = True
             self.meter("error", message="这一句没有足够清晰的语音，请重新说一次。")
@@ -107,6 +141,8 @@ def stream_mic(sd, key, endpoint, finish):
     overflow = Event()
 
     def receive(data, frames, timing, status):
+        if finish.is_set():
+            return
         if status and status.input_overflow:
             overflow.set()
         try:
@@ -120,10 +156,18 @@ def stream_mic(sd, key, endpoint, finish):
                         blocksize=round(rate*.032), callback=receive) as stream:
         emit("listening", name=choice["name"])
         last = monotonic()
-        while not endpoint.done and not finish.is_set():
+        while not endpoint.done:
             try:
-                data = fifo.get(timeout=.1)
+                data = fifo.get_nowait() if finish.is_set() else fifo.get(timeout=.1)
             except Empty:
+                if finish.is_set():
+                    # Finish samples already accepted by the driver/resampler
+                    # before the button press, including a partial last block.
+                    tail = np.concatenate((tail,convert.resample_chunk(np.empty(0,np.float32),last=True)))
+                    for start in range(0,len(tail),512):
+                        block=tail[start:start+512]
+                        endpoint.feed(np.pad(block,(0,512-len(block))))
+                    break
                 if not stream.active or monotonic()-last>3:
                     raise RuntimeError("No input signal")
                 continue
@@ -166,7 +210,9 @@ def main():
     from .paths import MODELS,ROOT
     from .capture import SileroVAD
     vad=SileroVAD(MODELS/"vad/silero_vad.onnx")
-    endpoint=Endpoint(vad)
+    example=sys.argv[1:] == ["--sample"]
+    mode=sys.argv[3] if len(sys.argv)==4 else "natural"
+    endpoint=Endpoint(vad, mode="example" if example else mode)
     finish=Event()
 
     def listen_control():
@@ -175,11 +221,18 @@ def main():
         finally:
             finish.set()
     Thread(target=listen_control,daemon=True).start()
-    if sys.argv[1:] == ["--sample"]:
+    if example:
         stream_sample(ROOT/"regulation/src/media/voice-example.wav",endpoint,finish)
-    elif len(sys.argv) == 3 and sys.argv[1] == "--listen":
+    elif len(sys.argv) in (3,4) and sys.argv[1] == "--listen" and mode in PAUSES:
         import sounddevice as sd
-        stream_mic(sd,sys.argv[2],endpoint,finish)
+        try:
+            stream_mic(sd,sys.argv[2],endpoint,finish)
+        except sd.PortAudioError:
+            choice=next((d for d in devices(sd) if d["id"]==sys.argv[2]), None)
+            alternative=choice and choice["host"]!="Windows WDM-KS" and any(
+                d["name"]==choice["name"] and d["host"]=="Windows WDM-KS" for d in devices(sd))
+            emit("error",message="当前录音接口不可用。请在输入设备中选择同一麦克风的 Windows WDM-KS 接口，再勾选允许。" if alternative
+                 else "麦克风未能打开。请检查设备、录音权限或其他程序是否正在使用它。")
     else:
         raise ValueError("Unknown input mode")
 

@@ -77,18 +77,18 @@
 #walkthrough #mic-panel .mic-field label {margin:0}
 #walkthrough #mic-refresh {font-size:13px;background:none;border:none;padding:4px;color:#166551}
 #walkthrough #mic-device {text-overflow:ellipsis}
-#mic-support {padding:0;border:none;margin:14px 0 0;min-width:0}
-#mic-support legend {color:#2a4b40;font-size:14px;font-weight:600;margin-bottom:7px;padding:0}
-#mic-support div {display:flex;border-radius:11px;background:#eff5f1;padding:4px;gap:4px}
-#walkthrough #mic-support label {flex:1;cursor:pointer;position:relative;margin:0}
-#walkthrough #mic-support input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
-#mic-support label span {display:block;border-radius:8px;color:#476359;font-size:13px;font-weight:500;text-align:center;padding:7px 0}
-#mic-support input:checked+span {color:#11614d;background:white;box-shadow:0 1px 4px #22554520;font-weight:600}
-#mic-support input:focus-visible+span {outline:2px solid #227660}
+.mic-choice {padding:0;border:none;margin:12px 0 0;min-width:0}
+.mic-choice legend {color:#2a4b40;font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
+.mic-choice div {display:flex;border-radius:11px;background:#eff5f1;padding:4px;gap:4px}
+#walkthrough .mic-choice label {flex:1;cursor:pointer;position:relative;margin:0}
+#walkthrough .mic-choice input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.mic-choice label span {display:block;border-radius:8px;color:#476359;font-size:13px;font-weight:500;text-align:center;padding:7px 0}
+.mic-choice input:checked+span {color:#11614d;background:white;box-shadow:0 1px 4px #22554520;font-weight:600}
+.mic-choice input:focus-visible+span {outline:2px solid #227660}
 @media(max-height:720px) {
   #walkthrough #mic-panel .talk-checkbox {margin:8px 0 4px}
   #walkthrough #mic-panel .dlg-actions {margin-top:9px}
-  #mic-support {margin-top:9px}
+  .mic-choice {margin-top:8px}
   .mic-intro {padding:8px 12px}
 }
 #walkthrough #mic-room {padding:12px 16px;background:linear-gradient(118deg,#eaf6ef 0%,#f7faf5 100%);border:1px solid #c9e1d4;border-radius:16px;margin:4px 0}

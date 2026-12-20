@@ -75,6 +75,9 @@ def check(c):
         click("#talk-immerse")
         assert not calls and c.js("document.querySelector('#mic-start').disabled")
         assert c.js("document.querySelector('#mic-immerse').getAttribute('aria-pressed')==='true'")
+        assert "1.6" in c.text("#mic-device-note")
+        click("#mic-endpoint input[value=patient]")
+        assert "2.8" in c.text("#mic-device-note")
         click("#mic-review")
         click("#mic-ideas")
         c.shot("setup")
@@ -135,6 +138,7 @@ def check(c):
         click("#mic-permit")
         click("#mic-start")
         assert calls[-1]["device"]==FAKE and calls[-1]["allowMic"]
+        assert calls[-1]["endpoint"]=="patient"
         emit("listening")
         click("#mic-expand")
         assert w._presenting and not w.exit_presentation.isEnabled()
@@ -156,19 +160,63 @@ def check(c):
         emit("listening")
         emit("processing")
         emit("final", text="模拟超时", packet=CUE, seconds=6)
+        wait_for(lambda:phase()=="review")
+        assert "一小段" in c.text("#mic-status") and len(c.requests)==2
+        click("#mic-next")
         wait_for(lambda:phase()=="wait" and len(c.requests)==3)
         click("#mic-next")
         click("#mic-pause")
         count=len(calls)
         wait(1950)
         assert len(calls)==count and phase()=="paused" and "迟到" not in c.text("#talk-log")
+        click("#mic-end")
+        click("#talk-immerse")
+        click("#mic-endpoint input[value=manual]")
+        assert "说完了" in c.text("#mic-device-note")
+        click("#mic-permit")
+        click("#mic-start")
+        assert calls[-1]["endpoint"]=="manual"
+        emit("listening")
+        emit("meter", elapsed=3, level=0, waiting=True)
+        wait_for(lambda:"等你继续" in c.text("#mic-status"))
         click("#mic-next")
+        assert calls[-1]["action"]=="finish"
+        emit("processing")
+        emit("final", text="好啊", packet=CUE, seconds=1.2)
+        wait_for(lambda:len(c.requests)==4)
+        assert c.last()["text"]=="好啊"
+        wait_for(lambda:calls[-1]["action"]=="start")
+        assert calls[-1]["endpoint"]=="manual"
+        emit("listening")
+        wait_for(lambda:phase()=="listen")
+        click("#mic-next")
+        emit("processing")
+        emit("final", text="我现在有点紧张。", packet=CUE, seconds=2.1)
+        wait_for(lambda:len(c.requests)==5 and "本人感受优先" in c.text("#space-route"))
+        assert c.last()["spoken"]=={"source":"microphone"} and "紧张" in c.last()["situation"]
+        click("#mic-end")
+        click("#talk-mic")
+        assert "切回 C2" in c.text("#mic-info")
+        click("#talk-dlg-close")
+        click("#talk-mood")
+        click("#mood-clear")
+        click("#talk-immerse")
+        click("#mic-permit")
+        click("#mic-start")
+        emit("listening")
+        wait_for(lambda:phase()=="listen")
+        click("#mic-next")
+        emit("processing")
+        emit("final", text=WORDS, packet=CUE, seconds=6)
+        wait_for(lambda:len(c.requests)==6 and "参考本句 C2 · 偏负向" in c.text("#space-route"))
+        assert c.last()["spoken"]=={"source":"microphone","tone":"偏负向","conflict":True}
+        wait_for(lambda:calls[-1]["action"]=="start")
         emit("listening")
         wait_for(lambda:phase()=="listen")
         w._navigate(5)
         wait_for(lambda:w._companion_state is None and calls[-1]["action"]=="stop")
         assert not w.isFullScreen() and not w.studio.bridge.voice.turn and not c.errors
-        print("PASS: full screen, review, cue opt-out, captions, cancel, interrupted reopen and navigation")
+        print("PASS: full screen, review, cues, captions, cancellation, short utterances and manual end")
 
 
 def main():

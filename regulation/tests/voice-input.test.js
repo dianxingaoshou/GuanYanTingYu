@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {voicePacket,voiceSummary,spokenContext} from '../src/microphone.js';
+import {voicePacket,voiceSummary,spokenContext,voiceReceipt} from '../src/microphone.js';
 import {dialogueRequest} from '../src/dialogue.js';
 import {chatPayload,contextFor,feeling} from '../src/checkin.js';
 import {speechParts,voiceMode} from '../src/reply-voice.js';
@@ -58,4 +58,14 @@ test('本人纠正或不授权、改写转写时不向模型附加 C2 推断',()
   assert.doesNotMatch(personal.situation,/正向/);
   assert.equal(chatPayload({...base,basis:contextFor(packet)}).situation,'');
   assert.deepEqual(spokenContext({...spoken,example:true}),{source:'example',tone:'偏正向',conflict:true});
+});
+
+test('回执只显示实际发送的方向，未发送时区分原因',()=>{
+  const input={packet,share:true};
+  assert.match(voiceReceipt(input,spokenContext(input)),/参考本句 C2 · 偏正向.*有分歧/);
+  for(const [meta,reason] of [[{changed:true},'修改'],[{ignored:true},'忽略'],[{share:false},'未开启'],[{},'线索不足']]) {
+    const receipt=voiceReceipt({...input,...meta},{source:'microphone'});
+    assert.ok(receipt.includes(reason));
+    assert.doesNotMatch(receipt,/偏正向|参考本句 C2/);
+  }
 });

@@ -250,8 +250,16 @@
         </div>
         <div class="mic-field"><label for="mic-device">输入设备</label><button type="button" id="mic-refresh">刷新设备</button></div>
         <select id="mic-device"></select>
+        <fieldset id="mic-endpoint" class="mic-choice">
+          <legend>什么时候收句？</legend>
+          <div>
+            <label><input type="radio" name="mic-endpoint" value="natural" checked><span>自然停顿</span></label>
+            <label><input type="radio" name="mic-endpoint" value="patient"><span>多等一会</span></label>
+            <label><input type="radio" name="mic-endpoint" value="manual"><span>手动收句</span></label>
+          </div>
+        </fieldset>
         <small id="mic-device-note" role="status"></small>
-        <fieldset id="mic-support">
+        <fieldset id="mic-support" class="mic-choice">
           <legend>这次希望小观怎么回应？</legend>
           <div>
             <label><input type="radio" name="mic-style" id="mic-open" value="open" checked><span>自然聊聊</span></label>

@@ -43,11 +43,25 @@
   #walkthrough .talk-tools [data-symbol] {display:none}
   #walkthrough .talk-tools :is(#talk-mic,#talk-mood,#talk-immerse,#talk-send,#talk-cancel) {padding-inline:5px;font-size:12px}
 }
-@media (max-height:730px) {
+@media (max-height:960px) {
+  #walkthrough #mic-panel .talk-checkbox {margin:8px 0 4px}
+  #walkthrough #mic-panel .dlg-actions {margin-top:10px}
+  #walkthrough #mic-panel .mic-choice {margin-top:10px}
+  #walkthrough #mic-panel .mic-intro {padding:8px 12px}
+}
+@media (max-height:860px) {
   #walkthrough #mic-panel .mic-intro {padding:0;background:transparent}
   #walkthrough #mic-panel .mic-intro :is(strong,.mic-icon) {display:none}
   #walkthrough .mic-modes {margin-bottom:0}
   #walkthrough .mic-field {margin-top:6px}
+}
+@media (max-height:760px) and (min-width:540px) {
+  #walkthrough #mic-panel .mic-choice {display:flex;align-items:center;gap:8px;margin-top:6px}
+  #walkthrough #mic-panel .mic-choice legend {float:left;width:112px;margin:0;font-size:13px}
+  #walkthrough #mic-panel .mic-choice div {flex:1;padding:3px;gap:2px}
+  #walkthrough #mic-panel .mic-choice label span {padding:5px 0}
+  #walkthrough #mic-panel .talk-checkbox {margin:5px 0}
+  #walkthrough #mic-panel #mic-device-note {margin:3px 0 0}
 }
 @media(max-width:920px) {
   #mic-expand span:last-child {display:none}

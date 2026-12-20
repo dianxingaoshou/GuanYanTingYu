@@ -1,4 +1,5 @@
-const DIRECTIONS = ['negative','neutral','positive','uncertain','missing'];
+const POLARITIES = ['negative','neutral','positive'];
+const DIRECTIONS = [...POLARITIES,'uncertain','missing'];
 const SOURCES = {session:'观察会话', file:'本地文件检测', demo:'模拟或演示数据'};
 const LABELS = {negative:'偏负向',neutral:'偏中性',positive:'偏正向',uncertain:'线索不明确',missing:'此段未提供可用线索'};
 const INTENSITY = {low:'低', moderate:'中', high:'高'};
@@ -9,7 +10,36 @@ export const MOODS = Object.freeze({
   uncertain:{emoji:'🤔', label:'暂缓判断', activity:'unsure', hint:'先看看自己需要什么，再选择活动。'}
 });
 const MODALITIES = ['audio','visual','text'];
+const CHANNEL_NAMES = {audio:'声音',visual:'画面',text:'文字'};
 const isRange = ({t_start:start,t_end:end} = {}) => Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end > start;
+
+// Use the same enabled channels for the card, its hint and the original evidence.
+export function observationChannels(observation) {
+  const enabled = observation.recognition?.modalities ?? ['audio','visual'];
+  return MODALITIES.filter(key => enabled.includes(key)).map(key => ({
+    title:CHANNEL_NAMES[key],
+    direction:key==='text' ? observation.recognition.text : observation[key]
+  }));
+}
+
+export function conflictText(observation, channels=observationChannels(observation)) {
+  if (!observation.conflict) return '';
+  const groups = new Map();
+  for (const {title,direction} of channels) {
+    // Missing and uncertain scores are not a vote for a direction.
+    if (!POLARITIES.includes(direction)) continue;
+    if (!groups.has(direction)) groups.set(direction,[]);
+    groups.get(direction).push(title);
+  }
+  if (groups.size===3) return channels.map(c=>c.title).join('、')+'方向各异';
+  if (groups.size===2) {
+    const [first,second] = [...groups.values()].sort((a,b)=>b.length-a.length);
+    const subject = first.length===1 ? first[0] : first.join('和')+'一致，';
+    return subject+'与'+second[0]+'有分歧';
+  }
+  // Legacy fusion may flag a conflict without exporting both underlying scores.
+  return observation.recognition ? '' : '观察线索有分歧';
+}
 
 function direction(scores) {
   const ranked = DIRECTIONS.slice(0,4).map(label => [label,scores?.[label]]);
@@ -31,7 +61,7 @@ export function normalizeObservation(input) {
     const observation = packet(input.source,input.start,input.end,input.audio,input.visual,input.combined ?? null,input.conflict===true);
     if (input.recognition != null) {
       const {model,modalities,text} = input.recognition;
-      if (model !== 'C2' || !DIRECTIONS.slice(0,3).includes(input.combined) ||
+      if (model !== 'C2' || !POLARITIES.includes(input.combined) ||
         !Array.isArray(modalities) || !modalities.length || new Set(modalities).size !== modalities.length ||
         !modalities.every(name => MODALITIES.includes(name)) || !DIRECTIONS.includes(text) ||
         MODALITIES.some(name => !modalities.includes(name) && (name==='text'?text:input[name])!=='missing')) {
@@ -92,14 +122,14 @@ export function observationText(observation) {
   const prefix = `${SOURCES[source]} · ${time(start)}–${time(end)} 秒`;
   const mood = MOODS[combined];
   if (observation.recognition?.model === 'C2' && mood) {
-    const cues = {audio,visual,text:observation.recognition.text};
-    const names = {audio:'声音',visual:'画面',text:'文字'};
-    const channels = observation.recognition.modalities.map(key =>
-      names[key]+(cues[key]==='missing'?'未单独评分':LABELS[cues[key]])).join('，');
-    return `${mood.emoji} C2 · ${mood.label}　${prefix}。单通道参考：${channels}。${conflict?'各路线索存在分歧，请以自己的感受为准。':''}`;
+    const entries = observationChannels(observation);
+    const channels = entries.map(({title,direction}) =>
+      title+(direction==='missing'?'未单独评分':LABELS[direction])).join('，');
+    const difference = conflictText(observation,entries);
+    return `${mood.emoji} C2 · ${mood.label}　${prefix}。单通道参考：${channels}。${difference?difference+'，请以自己的感受为准。':''}`;
   }
   const cues = `声音${LABELS[audio]}，画面${LABELS[visual]}。`;
-  const note = conflict ? '两路线索有分歧。' : combined ? `综合观察：${LABELS[combined]}。` : '';
+  const note = conflict ? conflictText(observation)+'。' : combined ? `综合观察：${LABELS[combined]}。` : '';
   const estimate = observation.distressEstimate;
   const intensity = estimate ? `上游估计困扰程度为${INTENSITY[estimate.level]}${estimate.confidence == null ? '' : `（模型置信度 ${Math.round(estimate.confidence * 100)}%）`}。` : '';
   return `${mood?mood.emoji+' ':''}${prefix}。${cues}${note}${intensity}`;

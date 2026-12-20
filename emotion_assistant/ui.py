@@ -15,13 +15,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Qt, QLineF, QRectF, QSize, QTimer
+from PySide6.QtCore import Qt, QRectF, QSignalBlocker, QSize, QTimer
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QImage, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView, QBoxLayout, QCheckBox, QComboBox, QCompleter, QFileDialog,
     QFormLayout, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QInputDialog,
     QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit,
-    QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSplitter,
+    QProgressBar, QPushButton, QScrollArea, QSizePolicy,
     QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout,
     QWidget,
 )
@@ -33,8 +33,9 @@ from .studio_design import DESKTOP_STYLE, icon, button as studio_button
 from .studio_host import StudioWidget
 from .demo_center import DemoCenter
 from .research_view import LabPage
-from .observation import EMOJI, TONE, interval_packet
-from .ui_widgets import TrendChart, SignalDistribution, StepIndicator, ChartLegend
+from .observation import direction, interval_packet
+from .live_dashboard import LiveSummary, SetupGuide, ScoreDistribution
+from .ui_widgets import TrendChart, SignalDistribution, StepIndicator, ChartLegend, ElidedComboBox
 from .regulation import ACTIVITIES as ACTIVITY_LIBRARY, NEEDS
 from .ai_activity import activity_context
 from .ai_activity_widget import AiActivitySuggestions
@@ -184,6 +185,13 @@ def _ui_font(role="meta"):
 
 class CameraPreview(QLabel):
     """A useful camera empty state with the same QLabel frame API."""
+    def minimumSizeHint(self):
+        return QSize(196, 140)
+
+    def sizeHint(self):
+        # Don't feed the last scaled video frame back into layout calculations.
+        return QSize(230, 150)
+
     def paintEvent(self, event):
         pixmap = self.pixmap()
         if pixmap is not None and not pixmap.isNull():
@@ -411,8 +419,10 @@ class MainWindow(QMainWindow):
         self._studio_return = 5
         self._device_check_started = False
         self._basic_observation = None
+        self._live_conflict = False
+        self._live_has_window = False
+        self._conflicting_channels = {}
         self._prompt_source = None
-        self._next_teacher = False
         self._presenting = False
         self._companion_state = None
         self.setWindowTitle(APP_TITLE)
@@ -554,9 +564,14 @@ class MainWindow(QMainWindow):
 
         self.session_panel = controls = QFrame()
         controls.setObjectName("sessionPanel")
+        controls.setStyleSheet("""
+            QCheckBox:disabled {color:#607268;}
+            QCheckBox::indicator:unchecked:enabled {border:1px solid #709282;}
+            QPushButton#primary:disabled {background:#dbe9e1;border-color:#dbe9e1;color:#476456;}
+        """)
         controls_l = QVBoxLayout(controls)
         controls_l.setContentsMargins(SPACE["lg"], SPACE["md"], SPACE["lg"], SPACE["md"])
-        controls_l.setSpacing(SPACE["lg"])
+        controls_l.setSpacing(SPACE["md"])
         controls_header = QHBoxLayout()
         controls_header.setSpacing(SPACE["md"])
         control_title = QLabel("本次会话")
@@ -566,14 +581,13 @@ class MainWindow(QMainWindow):
         self.session_summary.setObjectName("smallMuted")
         self.session_summary.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         controls_header.addWidget(self.session_summary, 1)
-        self.settings_toggle = _button("收起设置")
-        self.settings_toggle.setObjectName("ghost")
+        self.settings_toggle = studio_button(" 收起设置", "sliders", "ghost")
         self.settings_toggle.setCheckable(True)
         self.settings_toggle.setChecked(True)
         self.settings_toggle.clicked.connect(self._toggle_settings)
         controls_header.addWidget(self.settings_toggle)
-        self.start_button = _button("开始会话", True)
-        self.pause_button = _button("暂停")
+        self.start_button = studio_button(" 开始会话", "play", "primary")
+        self.pause_button = studio_button(" 暂停", "pause", "plain")
         self.stop_button = _button("结束会话")
         self.stop_button.setObjectName("danger")
         controls_header.addWidget(self.start_button)
@@ -584,7 +598,7 @@ class MainWindow(QMainWindow):
         self.settings_details = QWidget()
         settings_l = QVBoxLayout(self.settings_details)
         settings_l.setContentsMargins(0, 0, 0, 0)
-        settings_l.setSpacing(12)
+        settings_l.setSpacing(SPACE["sm"])
         self.controls_grid = QGridLayout()
         self.controls_grid.setHorizontalSpacing(SPACE["lg"])
         self.controls_grid.setVerticalSpacing(SPACE["sm"])
@@ -593,9 +607,9 @@ class MainWindow(QMainWindow):
         self.mode_combo = QComboBox()
         self.mode_combo.addItem("真实设备采集", "real")
         self.mode_combo.addItem("模拟回放（非实测）", "simulation")
-        self.camera_combo = QComboBox()
+        self.camera_combo = ElidedComboBox()
         self.camera_combo.addItem("正在检查摄像头…", -1)
-        self.mic_combo = QComboBox()
+        self.mic_combo = ElidedComboBox()
         self.mic_combo.addItem("不启用麦克风", None)
         for combo in (self.mode_combo, self.camera_combo, self.mic_combo):
             combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
@@ -603,47 +617,50 @@ class MainWindow(QMainWindow):
             combo.setMinimumWidth(0)
             combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._control_fields = []
-        for caption, widget in (("个人档案", self.user_name), ("会话来源", self.mode_combo),
-                                ("摄像头", self.camera_combo), ("麦克风", self.mic_combo)):
+        for caption, widget in (("会话来源", self.mode_combo), ("摄像头", self.camera_combo),
+                                ("麦克风", self.mic_combo), ("个人档案", self.user_name)):
             label = QLabel(caption)
             label.setObjectName("smallMuted")
+            label.setBuddy(widget)
+            widget.setAccessibleName(caption)
             self._control_fields.append((label, widget))
         self._control_columns = None
         self._reflow_controls(4)
         settings_l.addLayout(self.controls_grid)
         consent_row = QHBoxLayout()
+        consent_row.setSpacing(SPACE["lg"])
         self.consent = QCheckBox("同意本次本地采集与记录")
+        self.consent.setStyleSheet("QCheckBox:enabled {font-weight:600; color:#195f52;}")
         self.consent.setToolTip("我自愿采集并在本机保存结构化观察与活动反馈；原始视频和录音不长期保存。")
-        self.transcript_consent = QCheckBox("保存语音转写（可选）")
+        self.transcript_consent = QCheckBox("保存语音转写")
         self.transcript_consent.setToolTip("开启后将在本地保存识别文字；未授权时不执行转写。")
         consent_row.addWidget(self.consent)
-        consent_row.addSpacing(15)
         consent_row.addWidget(self.transcript_consent)
+        self.preflight_c2 = QCheckBox("C2 逐句识别")
+        self.preflight_c2.setToolTip("需启用麦克风并同意保存转写。开启后短时缓存同期声画，每次发言结束后在本机识别。暂停或撤回时停止。")
+        consent_row.addWidget(self.preflight_c2)
         self.learning_consent = QCheckBox("学习个人参考")
         self.learning_consent.setToolTip("仅将你主动确认的日常线索加入本地参考。每次会话单独授权。")
         self.reference_button = _button("个人参考")
         self.reference_button.setObjectName("ghost")
         self.reference_button.setToolTip("查看参考依据、暂停学习或重置当前档案的参考")
         consent_row.addWidget(self.learning_consent)
-        consent_row.addWidget(self.reference_button)
         consent_row.addStretch()
-        self.refresh_button = _button("刷新设备")
-        self.refresh_button.setObjectName("ghost")
-        consent_row.addWidget(self.refresh_button)
+        self.refresh_button = studio_button(" 刷新设备", "replay", "ghost")
         settings_l.addLayout(consent_row)
-        self.preflight_c2 = QCheckBox("用 C2 识别每次发言的情绪（需启用麦克风和语音转写）")
-        self.preflight_c2.setToolTip("仅本次会话。开启后短时缓存同期声画，在每次发言结束后本机推理。暂停或撤回时停止。")
-        self.preflight_c2.setObjectName("c2Transcript")
-        settings_l.addWidget(self.preflight_c2)
-        self.mode_notice = QLabel("采集只在你点击开始后进行，原始视频与录音不长期保存。")
+        notice = QHBoxLayout()
+        shield = QLabel()
+        shield.setPixmap(icon("shield").pixmap(18, 18))
+        notice.addWidget(shield)
+        self.mode_notice = QLabel("点击开始后才会采集。原始音视频不长期保存，转写需单独授权。")
         self.mode_notice.setObjectName("smallMuted")
         self.mode_notice.setWordWrap(True)
-        settings_l.addWidget(self.mode_notice)
-        self.input_hint = QLabel()
-        self.input_hint.setObjectName("warningPill")
-        self.input_hint.setWordWrap(True)
-        self.input_hint.hide()
-        settings_l.addWidget(self.input_hint)
+        notice.addWidget(self.mode_notice, 1)
+        for tool in (self.reference_button, self.refresh_button):
+            tool.setMinimumHeight(32)
+            tool.setStyleSheet("padding:4px 8px; font-size:14px;")
+            notice.addWidget(tool)
+        settings_l.addLayout(notice)
         controls_l.addWidget(self.settings_details)
         self.studio_prompt = QFrame()
         self.studio_prompt.setObjectName("infoStrip")
@@ -722,7 +739,13 @@ class MainWindow(QMainWindow):
 
     def _toggle_settings(self, checked):
         self.settings_details.setVisible(bool(checked))
-        self.settings_toggle.setText("收起设置" if checked else "设备设置")
+        self.settings_toggle.setText(" 收起设置" if checked else " 设备设置")
+
+    def _choose_simulation(self):
+        self._toggle_settings(True)
+        self.settings_toggle.setChecked(True)
+        self.mode_combo.setCurrentIndex(self.mode_combo.findData("simulation"))
+        (self.start_button if self.start_button.isEnabled() else self.consent).setFocus()
 
     def _navigate(self, index):
         if index == 5:
@@ -827,17 +850,14 @@ class MainWindow(QMainWindow):
         if self._active_trial:
             self._request_activity()
             return
-        # Read the exact selected utterance before pausing clears capture buffers.
-        if self.live_review.teacher_capture.isChecked():
-            packet = self.live_review.selected_observation(self.session_id)
-        else:
-            packet = self._basic_observation
+        # Snapshot the exact on-screen selection before navigating pauses capture.
+        packet = self._live_packet()
         self._open_studio(packet)
         if packet is None:
             self.statusBar().showMessage("当前片段尚无可用结果，可以直接按自己的感受选择活动。")
 
     def _on_page_changed(self, index):
-        titles = (("实时观察", "查看表情与语音线索，按自己的节奏暂停或调节。"),
+        titles = (("实时观察", "从画面和声音中观察情绪变化，随时可以暂停。"),
                   ("实验调节", "在对照实验会话中记录活动、观察区间与复测反馈。"),
                   ("历史记录", "回顾实时观察会话，或单独查看调节与复测记录。"),
                   ("使用说明", "了解观察方式、数据保存和你的自主选择。"),
@@ -890,9 +910,12 @@ class MainWindow(QMainWindow):
         page = self.tabs.currentIndex()
         show_controls = page in (0, 1, 4)
         self.session_panel.setVisible(show_controls)
-        self.session_clock.setVisible(show_controls)
+        self.session_clock.setVisible(show_controls and (page != 0 or active))
         self.session_badge.setVisible(show_controls or active)
         self.start_button.setVisible(not active and page in (0, 1))
+        if page == 0:
+            self.page_subtitle.setText("情绪线索仅供参考，感受由你确认。" if active else
+                                       "只需摄像头或麦克风中的一种，也可以先看实测样例。")
 
     def _sync_action_hierarchy(self):
         """Refactoring UI §2.8: emphasize the current task, not all actions."""
@@ -927,117 +950,216 @@ class MainWindow(QMainWindow):
             self._clear_context_hint()
         if self._session_started is not None and self.session_state in ("running", "paused", "stopping"):
             self.session_clock.setText("本次会话  " + _session_time(time.monotonic() - self._session_started))
+            if self.live_review.selected_wait(self.session_id) is not None:
+                self._refresh_live_summary()
 
     def _live_page(self) -> QWidget:
         page = QWidget()
-        layout = QHBoxLayout(page)
+        layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(SPACE["xl"])
-        left = QVBoxLayout()
-        left.setSpacing(SPACE["xl"])
-        fusion_card, fusion_l = _card("当下的观察")
-        fusion_l.setSpacing(SPACE["sm"])
-        result_row = QHBoxLayout()
-        score_column = QVBoxLayout()
-        score_column.setSpacing(2)
-        score_caption = QLabel("短时声画 · 负向线索  /  100")
-        score_caption.setObjectName("eyebrow")
-        score_column.addWidget(score_caption)
-        self.fusion_label = QLabel("—")
-        self.fusion_label.setObjectName("scoreValue")
+        layout.setSpacing(SPACE["lg"])
 
-        score_column.addWidget(self.fusion_label)
-        result_row.addLayout(score_column)
-        result_row.addStretch()
-        provenance = QVBoxLayout()
-        provenance.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.setup_guide = SetupGuide()
+        self.setup_guide.demo.clicked.connect(lambda: self._navigate(7))
+        self.setup_guide.simulate.clicked.connect(self._choose_simulation)
+        layout.addWidget(self.setup_guide, 1)
+        self.live_summary = LiveSummary()
+        self.request_button = self.live_summary.regulate
+        self.correct_button = self.live_summary.correct
+        self.live_summary.history.clicked.connect(lambda: self._navigate(2))
+        layout.addWidget(self.live_summary)
+
+        self.live_body = QWidget()
+        self.live_body_layout = body = QHBoxLayout(self.live_body)
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(SPACE["lg"])
+        observations = QVBoxLayout()
+        observations.setSpacing(SPACE["md"])
+        self.speech_panel = QFrame()
+        self.speech_panel.setObjectName("card")
+        speech = QVBoxLayout(self.speech_panel)
+        speech.setContentsMargins(SPACE["lg"], SPACE["md"], SPACE["lg"], SPACE["md"])
+        self.live_review = LiveSemanticReview(teacher_capture=self.controller.set_live_teacher_capture)
+        self.live_review.teacher_capture.toggled.connect(self._on_live_teacher_toggle)
+        self.live_review.choices.currentIndexChanged.connect(self._live_selection_changed)
+        self.live_review.follow.toggled.connect(self._live_selection_changed)
+        self.live_review.more.toggled.connect(self._reflow_live_body)
+        speech.addWidget(self.live_review)
+        self.live_content = ContentReadout()
+        self._content_end = -1.
+        self.live_review.details.layout().addWidget(self.live_content)
+        observations.addWidget(self.speech_panel)
+        observations.addWidget(self._live_trend_panel(), 1)
+        body.addLayout(observations, 7)
+        inputs = QVBoxLayout()
+        inputs.setSpacing(SPACE["lg"])
+        self.preview_card = QFrame()
+        self.preview_card.setObjectName("card")
+        preview_l = QVBoxLayout(self.preview_card)
+        preview_l.setContentsMargins(SPACE["lg"], SPACE["md"], SPACE["lg"], SPACE["md"])
+        preview_l.setSpacing(SPACE["sm"])
+        preview_header = QHBoxLayout()
+        title = QLabel("实时画面")
+        title.setObjectName("cardTitle")
+        preview_header.addWidget(title)
+        self.preview_state = QLabel()
+        self.preview_state.setObjectName("smallMuted")
+        self.preview_state.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.preview_state.setWordWrap(True)
+        preview_header.addWidget(self.preview_state, 1)
+        preview_l.addLayout(preview_header)
+        self.preview = CameraPreview("等待摄像头画面")
+        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview.setMinimumSize(196, 140)
+        self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Expanding)
+        self.preview.setStyleSheet(f"background:#EEF4F0; color:{COLORS['tertiary_text']}; border-radius:{RADIUS['card']}px;")
+        preview_l.addWidget(self.preview, 1)
+        inputs.addWidget(self.preview_card, 3)
+        self.transcript_card = self._live_transcript_panel()
+        inputs.addWidget(self.transcript_card, 2)
+        self.live_distribution = ScoreDistribution()
+        inputs.addWidget(self.live_distribution, 1)
+        body.addLayout(inputs, 4)
+        layout.addWidget(self.live_body, 1)
+        self.live_details = self._live_details_panel()
+        self.live_details.hide()
+        layout.addWidget(self.live_details)
+        self.live_scroll = QScrollArea()
+        self.live_scroll.setWidgetResizable(True)
+        self.live_scroll.setWidget(page)
+        return self.live_scroll
+
+    def _live_trend_panel(self):
+        card = QFrame()
+        card.setObjectName("card")
+        panel = QVBoxLayout(card)
+        panel.setContentsMargins(SPACE["lg"], SPACE["md"], SPACE["lg"], SPACE["md"])
+        panel.setSpacing(SPACE["sm"])
+        header = QHBoxLayout()
+        heading = QLabel("短时声画趋势")
+        heading.setObjectName("cardTitle")
+        header.addWidget(heading)
         self.fusion_mode = QLabel("等待有效输入")
         self.fusion_mode.setObjectName("successPill")
-        provenance.addWidget(self.fusion_mode, 0, Qt.AlignmentFlag.AlignRight)
+        header.addWidget(self.fusion_mode)
+        header.addStretch()
+        self.live_details_toggle = studio_button(" 识别详情", "sliders", "ghost")
+        self.live_details_toggle.setCheckable(True)
+        self.live_details_toggle.toggled.connect(self._toggle_live_details)
+        header.addWidget(self.live_details_toggle)
+        panel.addLayout(header)
+
+        metric = QHBoxLayout()
+        metric.setSpacing(SPACE["sm"])
+        caption = QLabel("最新负向线索")
+        caption.setObjectName("bodyNote")
+        metric.addWidget(caption)
+        self.fusion_label = QLabel("—")
+        self.fusion_label.setObjectName("dominant")
+        self.fusion_label.setAccessibleName("最新声画片段的负向线索分数，满量程 100")
+        metric.addWidget(self.fusion_label)
+        unit = QLabel("/ 100")
+        unit.setObjectName("smallMuted")
+        metric.addWidget(unit)
         self.fusion_interval = QLabel("尚无观察区间")
         self.fusion_interval.setObjectName("smallMuted")
-        provenance.addWidget(self.fusion_interval, 0, Qt.AlignmentFlag.AlignRight)
-        result_row.addLayout(provenance)
-        fusion_l.addLayout(result_row)
-        self.live_c2_result = QLabel()
-        self.live_c2_result.setObjectName("infoStrip")
-        self.live_c2_result.setWordWrap(True)
-        self.live_c2_result.hide()
-        fusion_l.addWidget(self.live_c2_result)
-        self.fusion_reason = QLabel("开始会话后，在这里查看线索及判断依据。")
-        self.fusion_reason.setObjectName("muted")
-        self.fusion_reason.setWordWrap(True)
-        fusion_l.addWidget(self.fusion_reason)
+        metric.addWidget(self.fusion_interval)
+        metric.addStretch()
+        metric.addWidget(ChartLegend())
+        panel.addLayout(metric)
+
+        self.chart = TrendChart()
+        self.chart.setMinimumHeight(128)
+        panel.addWidget(self.chart, 1)
+        footer = QHBoxLayout()
+        self.trend_note = QLabel()
+        self.trend_note.setObjectName("smallMuted")
+        self.trend_note.setWordWrap(True)
+        self.trend_note.setToolTip("仅反映短时间内的负向线索，不代表心理健康水平。缺失数据处留空。")
+        footer.addWidget(self.trend_note, 1)
+        self.prompt_availability = QComboBox()
+        for caption, key in (("允许主动询问", "available"), ("专注中，暂缓询问", "focused"),
+                             ("勿扰，仅手动调节", "quiet")):
+            self.prompt_availability.addItem(caption, key)
+        self.prompt_availability.setAccessibleName("主动询问设置")
+        self.prompt_availability.setToolTip("可随时更改。最近一小时最多主动询问两次。")
+        footer.addWidget(self.prompt_availability)
+        panel.addLayout(footer)
         self.personal_reference_label = QLabel()
         self.personal_reference_label.setObjectName("smallMuted")
         self.personal_reference_label.setWordWrap(True)
         self.personal_reference_label.hide()
-        fusion_l.addWidget(self.personal_reference_label)
-        self.chart = TrendChart()
-        fusion_l.addWidget(self.chart, 1)
-        # Refactoring UI §5.7: actual line/marker keys work without color.
-        meta_row = QVBoxLayout()
-        meta_row.setSpacing(SPACE["xs"])
-        legend = ChartLegend()
-        meta_row.addWidget(legend)
-        caution = QLabel("缺失区间留空 · 非心理健康评分")
-        caution.setObjectName("smallMuted")
-        meta_row.addWidget(caution)
-        fusion_l.addLayout(meta_row)
-        self.fusion_weights = QLabel("视觉权重 —　·　语音权重 —　·　未映射 —")
-        self.fusion_weights.setObjectName("smallMuted")
-        self.fusion_weights.setWordWrap(True)
-        weight_row = QHBoxLayout()
-        weight_row.addWidget(self.fusion_weights, 1)
-        self.fusion_details_button = _button("查看判断依据")
+        panel.addWidget(self.personal_reference_label)
+        return card
+
+    def _live_details_panel(self):
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(SPACE["md"])
+        card, diagnostics = _card("短时声画 · 判断依据")
+        row = QHBoxLayout()
+        self.fusion_reason = QLabel("开始会话后，在这里查看线索及判断依据。")
+        self.fusion_reason.setObjectName("bodyNote")
+        self.fusion_reason.setWordWrap(True)
+        row.addWidget(self.fusion_reason, 1)
+        self.fusion_details_button = _button("查看计算过程")
         self.fusion_details_button.setObjectName("ghost")
         self.fusion_details_button.hide()
         self.fusion_details_button.clicked.connect(self._show_fusion_details)
-        weight_row.addWidget(self.fusion_details_button)
-        fusion_l.addLayout(weight_row)
-        self.evidence_progress = QLabel("自动询问需要累计 20 秒有效证据；缺口不计时，等待迟到结果后再判断。")
+        row.addWidget(self.fusion_details_button)
+        diagnostics.addLayout(row)
+        self.fusion_weights = QLabel()
+        self.fusion_weights.setObjectName("smallMuted")
+        self.fusion_weights.setWordWrap(True)
+        diagnostics.addWidget(self.fusion_weights)
+        self.evidence_progress = QLabel()
         self.evidence_progress.setObjectName("smallMuted")
         self.evidence_progress.setWordWrap(True)
-        fusion_l.addWidget(self.evidence_progress)
-        left.addWidget(fusion_card, 1)
-        modals = QHBoxLayout()
-        modals.setSpacing(SPACE["lg"])
+        diagnostics.addWidget(self.evidence_progress)
+        layout.addWidget(card)
+        channels = QHBoxLayout()
+        channels.setSpacing(SPACE["lg"])
         self.visual_card = ModalityCard("表情线索", "M1")
         self.audio_card = ModalityCard("语音线索", "M2")
-        modals.addWidget(self.visual_card)
-        modals.addWidget(self.audio_card)
-        left.addLayout(modals)
-        layout.addLayout(left, 7)
+        channels.addWidget(self.visual_card, 1)
+        channels.addWidget(self.audio_card, 1)
+        layout.addLayout(channels)
+        return panel
 
-        right = QVBoxLayout()
-        right.setSpacing(SPACE["xl"])
-        preview_card, preview_l = _card("实时画面", "仅用于本次观察，不保存原始视频。")
-        self.preview = CameraPreview("摄像头尚未运行\n开始会话后显示实时画面")
-        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.preview.setMinimumSize(230, 180)
-        self.preview.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.preview.setStyleSheet(f"background:#EEF4F0; color:{COLORS['tertiary_text']}; border-radius:{RADIUS['card']}px;")
-        preview_l.addWidget(self.preview, 1)
-        self.preview_state = QLabel("设备仅在你开始会话后运行。")
-        self.preview_state.setObjectName("smallMuted")
-        self.preview_state.setWordWrap(True)
-        preview_l.addWidget(self.preview_state)
-        right.addWidget(preview_card, 5)
-        transcript_card, transcript_l = _card("语音片段", "授权转写后查看发言。开启自动教师复核后，结果会补在对应发言下方。")
+    def _toggle_live_details(self, expanded):
+        self.live_details.setVisible(expanded)
+        self.live_details_toggle.setText(" 收起详情" if expanded else " 识别详情")
+        if expanded:
+            QTimer.singleShot(0, lambda: self.live_scroll.ensureWidgetVisible(self.live_details, 0, SPACE["sm"]))
+        else:
+            self.live_scroll.verticalScrollBar().setValue(0)
+
+    def _live_transcript_panel(self):
+        transcript_card = QFrame()
+        transcript_card.setObjectName("card")
+        transcript_l = QVBoxLayout(transcript_card)
+        transcript_l.setContentsMargins(SPACE["lg"], SPACE["md"], SPACE["lg"], SPACE["md"])
+        transcript_l.setSpacing(SPACE["sm"])
+        header = QHBoxLayout()
+        title = QLabel("转写记录")
+        title.setObjectName("cardTitle")
+        header.addWidget(title)
+        self.transcript_hint = QLabel("点击选句")
+        self.transcript_hint.setObjectName("smallMuted")
+        self.transcript_hint.hide()
+        header.addWidget(self.transcript_hint)
+        header.addStretch()
+        transcript_l.addLayout(header)
         self.transcript = LiveTranscriptLog()
+        self.transcript.row_clicked.connect(self.live_review.choices.setCurrentIndex)
         self.transcript.setReadOnly(True)
         self.transcript.setPlaceholderText("暂未开启转写\n开启后，识别文字会显示在这里。")
-        self.transcript.setMinimumHeight(65)
-        self.transcript.setMaximumHeight(105)
-        self.transcript.setStyleSheet("background:#F8FAF8; border:0; padding:8px;")
-        transcript_l.addWidget(self.transcript)
-        self.live_content = ContentReadout()
-        self._content_end = -1.
-        transcript_l.addWidget(self.live_content)
-        self.live_review = LiveSemanticReview(teacher_capture=self.controller.set_live_teacher_capture)
-        self.live_review.teacher_capture.toggled.connect(self._on_live_teacher_toggle)
-        self.live_review.choices.currentIndexChanged.connect(self._show_live_c2)
-        transcript_l.addWidget(self.live_review)
+        self.transcript.setMinimumHeight(72)
+        self.transcript.setAccessibleName("本次语音转写记录，可点击近期发言或使用所选发言下拉框切换")
+        self.transcript.setToolTip("点击近期发言或其识别结果可选中该句。拖动鼠标仍可选择文字。")
+        self.transcript.setStyleSheet("background:#F4F8F6; border:0; border-radius:8px; padding:8px;")
+        transcript_l.addWidget(self.transcript, 1)
         self._context_hint = None
         self._last_context_end = -1.
         self.context_button = _button("")
@@ -1053,48 +1175,16 @@ class MainWindow(QMainWindow):
         transcript_l.addWidget(self.transcript_notice)
         self.revoke_transcript_button = _button("停止本次转写")
         self.revoke_transcript_button.setObjectName("ghost")
+        self.revoke_transcript_button.setMinimumHeight(30)
+        self.revoke_transcript_button.setStyleSheet("padding:4px 8px; font-size:14px;")
         self.revoke_transcript_button.hide()
-        transcript_l.addWidget(self.revoke_transcript_button, 0, Qt.AlignmentFlag.AlignLeft)
+        header.addWidget(self.revoke_transcript_button)
         self.retry_transcript_button = _button("重试清除语境标注")
         self.retry_transcript_button.setObjectName("ghost")
         self.retry_transcript_button.hide()
         transcript_l.addWidget(self.retry_transcript_button, 0, Qt.AlignmentFlag.AlignLeft)
         self.transcript.hide()
-        right.addWidget(transcript_card)
-        action_card = QFrame()
-        action_card.setObjectName("infoStrip")
-        actions = QVBoxLayout(action_card)
-        actions.setContentsMargins(SPACE["lg"], SPACE["md"], SPACE["lg"], SPACE["md"])
-        actions.setSpacing(SPACE["sm"])
-        note = QLabel("你的感受，始终由你来确认。")
-        note.setWordWrap(True)
-        note.setStyleSheet("font-weight:600; color:#416A58;")
-        actions.addWidget(note)
-        self.request_button = _button("进入调节与复测", True)
-        self.correct_button = _button("修正当前观察")
-        self.correct_button.setObjectName("ghost")
-        self.correct_button.setToolTip("反馈当前感受、提示时机，或确认自己的日常参考。")
-        # §2.8 / §3.6: one primary action with a quiet adjacent correction.
-        self.live_action_row = QHBoxLayout()
-        self.live_action_row.setSpacing(SPACE["sm"])
-        self.live_action_row.addWidget(self.request_button, 2)
-        self.live_action_row.addWidget(self.correct_button, 1)
-        self.live_action_row.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1280 else QBoxLayout.Direction.LeftToRight)
-        actions.addLayout(self.live_action_row)
-        self.prompt_availability = QComboBox()
-        for caption, key in (("允许主动询问", "available"), ("专注中，暂缓询问", "focused"),
-                             ("勿扰，仅手动调节", "quiet")):
-            self.prompt_availability.addItem(caption, key)
-        self.prompt_availability.setAccessibleName("主动询问设置")
-        self.prompt_availability.setToolTip("可随时更改。最近一小时最多主动询问两次。")
-        actions.addWidget(self.prompt_availability)
-        right.addWidget(action_card)
-        layout.addLayout(right, 4)
-        page.setMinimumHeight(555)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setWidget(page)
-        return scroll
+        return transcript_card
 
 
     def _activity_page(self) -> QWidget:
@@ -1679,6 +1769,7 @@ class MainWindow(QMainWindow):
         self.pause_button.clicked.connect(self._pause_session)
         self.stop_button.clicked.connect(self.controller.stop_session)
         self.consent.toggled.connect(self._set_session_controls)
+        self.preflight_c2.toggled.connect(self._update_live_layout)
         self.transcript_consent.toggled.connect(self._set_session_controls)
         self.transcript_consent.toggled.connect(self._review_consent_changed)
         self.mode_combo.currentIndexChanged.connect(self._mode_changed)
@@ -1837,18 +1928,23 @@ class MainWindow(QMainWindow):
         simulated = self.mode_combo.currentData() == "simulation"
         has_input = (self.camera_combo.currentData() not in (None, -1)
                      or self.mic_combo.currentData() is not None)
-        can_enable = not simulated and self.mic_combo.currentData() is not None and self.transcript_consent.isChecked()
+        can_transcribe = not simulated and self.mic_combo.currentData() is not None
+        self.transcript_consent.setEnabled(not active and can_transcribe)
+        if not active and not can_transcribe:
+            self.transcript_consent.setChecked(False)
+        can_enable = can_transcribe and self.transcript_consent.isChecked()
         self.preflight_c2.setVisible(not active and not simulated)
         self.preflight_c2.setEnabled(can_enable and not active)
         if not can_enable:
             self.preflight_c2.setChecked(False)
-        self.start_button.setEnabled(not active and self.consent.isChecked() and (simulated or has_input)
+        self.start_button.setEnabled(not active and bool(self.user_name.text().strip()) and self.consent.isChecked() and (simulated or has_input)
                                     and self.activity_current.get("save_status") not in ("pending", "failed"))
         self._sync_session_visibility()
         self.pause_button.setVisible(active)
         self.stop_button.setVisible(active)
         self.pause_button.setEnabled(self.session_state in ("running", "paused"))
-        self.pause_button.setText("继续采集" if self.session_state == "paused" else "暂停")
+        self.pause_button.setText(" 继续采集" if self.session_state == "paused" else " 暂停")
+        self.pause_button.setIcon(icon("play" if self.session_state == "paused" else "pause"))
         self.stop_button.setEnabled(self.session_state in ("running", "paused", "stop_failed"))
         self.revoke_transcript_button.setVisible(self.session_state in ("running", "paused") and self.transcript_consent.isChecked())
         if self.transcript_consent.isChecked():
@@ -1859,9 +1955,9 @@ class MainWindow(QMainWindow):
         if simulated:
             self.camera_combo.setEnabled(False)
             self.mic_combo.setEnabled(False)
-        self.input_hint.setVisible(not active and not simulated and not has_input and self._has_devices)
-        self.input_hint.setText("没有启用采集设备。可连接摄像头或麦克风，或去“演示中心”查看实测样例。")
-        if not self.consent.isChecked():
+        if not self.user_name.text().strip():
+            self.start_button.setToolTip("请输入本地个人档案名称。")
+        elif not self.consent.isChecked():
             self.start_button.setToolTip("请先勾选同意本次本地采集与记录。")
         elif not simulated and not has_input:
             self.start_button.setToolTip("请选择摄像头或麦克风，或切换模拟回放。")
@@ -1870,7 +1966,7 @@ class MainWindow(QMainWindow):
         source = "模拟回放 · 非实测" if simulated else "真实设备采集"
         summary = f"{self.user_name.text().strip() or '个人档案'}  /  {source}"
         preparing = self.trial_page.consent.isChecked()
-        self.start_button.setText("开始实验会话" if preparing else "开始会话")
+        self.start_button.setText(" 开始实验会话" if preparing else " 开始会话")
         if active and self._active_trial:
             summary += f"  /  实验第 {self._active_trial['period']} 场"
         elif not active and preparing:
@@ -1890,15 +1986,53 @@ class MainWindow(QMainWindow):
             self.transcript_notice.setText("本次转写已停止，已清除语境标注。之前获授权的原转写文字保留。")
         else:
             self.transcript_notice.setText("转写未开启。可在下次会话前于设备设置中单独授权。")
+        if self.session_state == "idle":
+            self.session_badge.setText("可以开始" if self.start_button.isEnabled() else
+                                       "等待授权" if simulated or has_input else "等待选择设备")
+        self._update_live_layout()
         self._sync_action_hierarchy()
         self._set_activity_controls()
+
+    def _update_live_layout(self, *_):
+        idle = self.session_state == "idle"
+        self.setup_guide.setVisible(idle)
+        self.live_summary.setVisible(not idle)
+        self.live_body.setVisible(not idle)
+        simulation = self.mode_combo.currentData() == "simulation" if idle else self._session_mode != "real"
+        camera = self.camera_combo.currentData() not in (None, -1)
+        mic = self.mic_combo.currentData() is not None
+        if idle:
+            self.setup_guide.update_plan(
+                simulation=simulation, camera=camera, mic=mic, consent=self.consent.isChecked(),
+                transcript=self.transcript_consent.isChecked(), c2=self.preflight_c2.isChecked(),
+                checked=self._has_devices, named=bool(self.user_name.text().strip()))
+            return
+        show_preview = not simulation and camera and self.session_state in ("starting", "running")
+        show_speech = bool((not simulation and self.transcript_consent.isChecked())
+                           or (self.session_id and getattr(self, "_revoked_session", None) == self.session_id)
+                           or getattr(self.controller, "transcript_cleanup_failed", False)
+                           or getattr(self.controller, "transcript_cleanup_inflight", False))
+        self.preview_card.setVisible(show_preview)
+        self.transcript_card.setVisible(show_speech)
+        self.speech_panel.setVisible(show_speech and self.session_state == "running" and
+                                     self.transcript_consent.isChecked() and not self.live_review.isHidden())
+        self.live_distribution.setVisible(not show_preview and not show_speech)
+        self._reflow_live_body()
+        self._refresh_live_summary()
+
+    def _reflow_live_body(self):
+        # Keep the summary and both actions inside the viewport even with a
+        # long utterance, a decision button and a camera frame at the same time.
+        stacked = self.width() < 1160 and self.live_review.more.isChecked()
+        self.live_body_layout.setDirection(QBoxLayout.Direction.TopToBottom if stacked
+                                           else QBoxLayout.Direction.LeftToRight)
 
     def _mode_changed(self, *_args) -> None:
         simulated = self.mode_combo.currentData() == "simulation"
         self.consent.setText("同意保存本次模拟记录" if simulated else "同意本次本地采集与记录")
         self.mode_notice.setText(
             "模拟回放仅使用预设内容体验流程，不连接真实设备。所有结果均标为模拟。"
-            if simulated else "采集只在你点击开始后进行。麦克风默认关闭，原始视频与录音不长期保存。"
+            if simulated else "点击开始后才会采集。原始音视频不长期保存，转写需单独授权。"
         )
         self.mode_notice.setStyleSheet(f"color:{COLORS['warning']};" if simulated else f"color:{COLORS['tertiary_text']};")
         self._set_session_controls()
@@ -1915,7 +2049,8 @@ class MainWindow(QMainWindow):
         self._preview_image = None
         self.preview.setPixmap(QPixmap())
         self.preview.setText("模拟回放（非实测）\n不采集摄像头画面" if mode == "simulation" else "正在连接摄像头…")
-        self._next_teacher = self.preflight_c2.isChecked()
+        requested_c2 = self.preflight_c2.isEnabled() and self.preflight_c2.isChecked()
+        previous_id = self.session_id
         self.controller.start_session(
             name, self.camera_combo.currentData() if self.camera_combo.currentData() is not None else -1,
             self.mic_combo.currentData(),
@@ -1926,6 +2061,12 @@ class MainWindow(QMainWindow):
              "device_names": {"visual": self.camera_combo.currentText(), "audio": self.mic_combo.currentText()}},
             mode=mode,
         )
+        # Controller emits "running" synchronously before constructing the
+        # capture runtime. Consume the one-session opt-in only after startup.
+        if requested_c2 and self.session_id != previous_id:
+            self.preflight_c2.setChecked(False)
+            if self.session_state == "running" and self._session_mode == "real" and self.transcript_consent.isChecked():
+                self.live_review.teacher_capture.setChecked(True)
 
     def _pause_session(self) -> None:
         self.controller.pause_session(self.session_state != "paused")
@@ -1946,18 +2087,14 @@ class MainWindow(QMainWindow):
             self._on_content({})
             self.live_review.clear()
             self._basic_observation = None
+            self._live_selection_changed()
             self._prompt_source = None
             self.studio_prompt.hide()
-            self.live_c2_result.hide()
+            self._live_conflict = self._live_has_window = False
+            self._conflicting_channels.clear()
+            self.evidence_progress.setText("主动询问需累计 20 秒有效负向线索，缺失区间不计时。")
         self._session_mode = result.get("mode", self._session_mode)
         self._update_live_teacher_available()
-        if self.session_state == "running" and self._next_teacher:
-            self._next_teacher = False
-            self.preflight_c2.setChecked(False)
-            if self._session_mode == "real" and self.transcript_consent.isChecked():
-                self.live_review.teacher_capture.setChecked(True)
-        elif self.session_state not in ("starting", "running"):
-            self._next_teacher = False
         mode_index = self.mode_combo.findData(self._session_mode)
         if mode_index >= 0 and mode_index != self.mode_combo.currentIndex():
             self.mode_combo.setCurrentIndex(mode_index)
@@ -1970,6 +2107,9 @@ class MainWindow(QMainWindow):
         self.session_badge.setText((prefix if self.session_id else "") + names.get(self.session_state, self.session_state))
         self.session_badge.setStyleSheet(f"background:{COLORS['warning_surface']}; color:{COLORS['warning']};" if self._session_mode in ("simulation", "demo", "replay") else "")
         if self.session_state == "paused":
+            self._preview_image = None
+            self.preview.clear()
+            self.preview.setText("等待摄像头画面")
             self.preview_state.setText("采集已暂停，设备不再产生新的观察；可继续或结束会话。")
         elif self.session_state == "stopped":
             self.learning_consent.setChecked(False)
@@ -1981,7 +2121,7 @@ class MainWindow(QMainWindow):
             self.controller.refresh_history()
         elif self.session_state == "running":
             self.preview_state.setText("模拟回放中，不使用真实设备。" if self._session_mode in ("simulation", "demo", "replay")
-                                       else "采集中 · 原始视频和音频不长期保存")
+                                       else "仅本机预览")
         if self.session_id != previous_id:
             self._last_context_end = -1.
             self._session_started = time.monotonic()
@@ -1989,6 +2129,9 @@ class MainWindow(QMainWindow):
             self.settings_toggle.setChecked(False)
             self._toggle_settings(False)
             self.chart.clear()
+            self.live_details_toggle.setChecked(False)
+            self.live_scroll.verticalScrollBar().setValue(0)
+            self.live_distribution.set_scores(None)
             self.personal_reference_label.hide()
             self._fusion_display_end = -1
             self._fusion_display_priority = -1
@@ -1999,7 +2142,7 @@ class MainWindow(QMainWindow):
             self.visual_card.update_result(waiting)
             self.audio_card.update_result(waiting)
             self.fusion_label.setText("—")
-            self.fusion_mode.setText("尚无模态参与")
+            self.fusion_mode.setText("等待有效输入")
             self.fusion_interval.setText("尚无观察区间")
             self.fusion_weights.setText("视觉相对权重 —　·　语音相对权重 —　·　未映射 —")
             self.fusion_details_button.hide()
@@ -2023,7 +2166,7 @@ class MainWindow(QMainWindow):
         cameras = devices.get("cameras", [])
         first_physical = 0
         self.camera_combo.clear()
-        label = "不启用摄像头" if any(not c.get("virtual", False) for c in cameras) else "不启用 / 未检测到物理摄像头"
+        label = "不启用摄像头" if any(not c.get("virtual", False) for c in cameras) else "未检测到摄像头" if not cameras else "未选物理摄像头"
         self.camera_combo.addItem(label, -1)
         for camera in cameras:
             name = str(camera.get("name", f"摄像头 {camera.get('index')}"))
@@ -2038,13 +2181,17 @@ class MainWindow(QMainWindow):
         index = self.camera_combo.findData(current_camera, camera_identity_role) if current_camera is not None else -1
         default_camera = 0 if self._camera_choice_explicit else first_physical
         self.camera_combo.setCurrentIndex(index if index > 0 else default_camera)
-        self.mic_combo.clear()
-        self.mic_combo.addItem("不启用麦克风", None)
-        for mic in devices.get("microphones", []):
-            self.mic_combo.addItem(str(mic.get("name", f"麦克风 {mic.get('index')}")), mic.get("index"))
-            self.mic_combo.setItemData(self.mic_combo.count() - 1, self.mic_combo.itemText(self.mic_combo.count() - 1), Qt.ItemDataRole.ToolTipRole)
-        index = self.mic_combo.findData(current_mic)
-        self.mic_combo.setCurrentIndex(max(0, index))
+        # A temporary empty combo during refresh must not revoke transcription
+        # and C2 when the same microphone is still present.
+        with QSignalBlocker(self.mic_combo):
+            self.mic_combo.clear()
+            self.mic_combo.addItem("不启用麦克风", None)
+            for mic in devices.get("microphones", []):
+                caption = str(mic.get("name", f"麦克风 {mic.get('index')}"))
+                self.mic_combo.addItem(caption, mic.get("index"))
+                self.mic_combo.setItemData(self.mic_combo.count() - 1, caption, Qt.ItemDataRole.ToolTipRole)
+            self.mic_combo.setCurrentIndex(max(0, self.mic_combo.findData(current_mic)))
+            self.mic_combo.setToolTip(self.mic_combo.currentText())
         self._has_devices = True
         errors = devices.get("errors")
         if errors:
@@ -2091,13 +2238,15 @@ class MainWindow(QMainWindow):
                 self._content_margins()
                 body.setSpacing(8 if compact else 16)
         if hasattr(self, "content_frame") and hasattr(self, "controls_grid"):
-            self._reflow_controls(2 if self.width() - 252 < 950 else 4)
+            self._reflow_controls(2 if self.width() < 1140 and self.height() >= 720 else 4)
+        if hasattr(self, "live_body_layout"):
+            self._reflow_live_body()
         if hasattr(self, "history_tools_layout"):
             self._reflow_history_tools(self.width() < 1280)
-        if hasattr(self, "live_action_row"):
-            self.live_action_row.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1280 else QBoxLayout.Direction.LeftToRight)
 
     def _on_observation(self, result: dict) -> None:
+        if self.session_id and (self.session_state != "running" or result.get("session_id", self.session_id) != self.session_id):
+            return
         modality = str(result.get("modality", ""))
         if modality in ("visual", "vision", "video", "face"):
             self.visual_card.update_result(result)
@@ -2105,6 +2254,8 @@ class MainWindow(QMainWindow):
             self.audio_card.update_result(result)
 
     def _on_fusion(self, result: dict) -> None:
+        if self.session_id and (self.session_state != "running" or result.get("session_id", self.session_id) != self.session_id):
+            return
         self.chart.add_observation(result)
         end = _number(result.get("t_end"), -1)
         if end < getattr(self, "_fusion_display_end", -1):
@@ -2139,14 +2290,12 @@ class MainWindow(QMainWindow):
         self.fusion_label.setToolTip("负向线索分数来自当前有效模型输出，不是心理健康评分。" if valid else "证据不足，暂不显示分数。")
         mode = str(result.get("mode", result.get("status", result.get("source", "joint"))))
         modes = {"visual_only": "仅视觉观察", "visual": "仅视觉观察", "audio_only": "仅语音观察", "audio": "仅语音观察",
-                 "joint": "音视频联合观察", "fusion": "音视频联合观察", "unavailable": "两模态均不可用", "none": "两模态均不可用"}
+                 "joint": "音视频联合观察", "fusion": "音视频联合观察", "unavailable": "暂无有效输入", "none": "暂无有效输入"}
         self._basic_observation = (interval_packet(result, source="session" if self._session_mode == "real" else "demo")
                                    if valid and self.session_state == "running" else None)
-        tone = (self._basic_observation or {}).get("combined")
-        hint = f"  ·  {EMOJI[tone]} {TONE[tone]}" if tone in EMOJI else ""
-        self.fusion_mode.setText(modes.get(mode, mode) + hint)
+        self.fusion_mode.setText(modes.get(mode, mode))
         start, end = _number(result.get("t_start")), _number(result.get("t_end"))
-        self.fusion_interval.setText(f"对应区间 {_session_time(start)} – {_session_time(end)}" if start is not None and end is not None else "尚无观察区间")
+        self.fusion_interval.setText(f"{start:.1f}–{end:.1f} 秒" if start is not None and end is not None else "尚无观察区间")
         reason = result.get("reason", result.get("reasons", ""))
         conflict = result.get("conflict", result.get("is_conflict", False))
         self.fusion_reason.setText(("模态线索不一致，请以自己的当前感受为准。 " if conflict else "") + _reason(reason or "按对应时间区间和有效输入质量进行融合。"))
@@ -2183,6 +2332,16 @@ class MainWindow(QMainWindow):
                 explanation = next((REASONS[r] for r in result.get("decision_reasons", []) if r in REASONS), None)
                 if explanation:
                     self.fusion_reason.setText(explanation)
+        self._live_conflict = bool(conflict)
+        self._live_has_window = True
+        # The policy can withhold a joint decision even when the individual
+        # cues are valid. Keep those cues local, outside the studio packet.
+        self._conflicting_channels = {}
+        if conflict:
+            streams = result.get("per_modality_output_scores") or result.get("per_modality_scores") or {}
+            self._conflicting_channels = {k: direction(streams[k]) for k in ("audio", "visual") if k in streams}
+        self.live_distribution.set_scores(scores if valid else None)
+        self._refresh_live_summary()
 
     def _show_fusion_details(self):
         QMessageBox.information(self, "本时段的判断依据", self.fusion_interval.text() + "\n\n" +
@@ -2208,11 +2367,10 @@ class MainWindow(QMainWindow):
 
     def _review_consent_changed(self, allowed):
         if not allowed:
-            self._next_teacher = False
             self.live_review.clear()
             self.transcript.clear()
-            self.live_c2_result.hide()
         self._update_live_teacher_available()
+        self._live_selection_changed()
 
     def _update_live_teacher_available(self):
         self.live_review.set_teacher_available(
@@ -2221,20 +2379,43 @@ class MainWindow(QMainWindow):
     def _on_live_teacher_toggle(self, enabled):
         if not enabled:
             self.transcript.cancel_teacher()
-        self._show_live_c2()
+        self._refresh_live_summary()
 
-    def _show_live_c2(self, *_):
-        active = self.live_review.teacher_capture.isChecked() and self.session_state == "running"
-        self.live_c2_result.setVisible(active)
-        if not active:
-            return
-        packet = self.live_review.selected_observation(self.session_id)
-        if not packet:
-            self.live_c2_result.setText("C2 逐句识别已启用。发言结束后，在“语音片段”查看进度和结果。")
-            return
-        tone = packet["combined"]
-        self.live_c2_result.setText(
-            f"C2  ·  已选发言   {packet['start']:.1f}–{packet['end']:.1f} 秒     {EMOJI[tone]}  {TONE[tone]}")
+    def _live_packet(self):
+        if self.session_state != "running":
+            return None
+        if self.live_review.teacher_capture.isChecked():
+            return self.live_review.selected_observation(self.session_id)
+        return self._basic_observation
+
+    def _live_selection_changed(self, *_):
+        choices = self.live_review.choices
+        row = choices.currentData()
+        self.transcript.review_rows = {choices.itemData(i)[0]: i for i in range(choices.count())}
+        self.transcript_hint.setVisible(choices.count() > 1)
+        self.transcript.highlight_segment(row[0] if row else None)
+        self._refresh_live_summary()
+
+    def _refresh_live_summary(self, *_):
+        c2 = self.live_review.teacher_capture.isChecked()
+        packet = self._live_packet()
+        self.chart.select_utterance((packet["start"], packet["end"]) if c2 and packet else None)
+        if c2:
+            note = "分数只看最新声画片段，不含文字。"
+            if packet and self.chart.points:
+                latest = self.chart.points[-1][0]
+                if packet["end"] <= latest - 120:
+                    note += "所选发言早于当前时间范围。"
+                elif packet["start"] < max(20, latest):
+                    note += "色带标出所选发言。"
+        else:
+            note = "空白表示缺少有效数据。分数仅反映负向线索，不代表心理健康水平。"
+        self.trend_note.setText(note)
+        self.live_summary.show_result(
+            packet, state=self.session_state, c2=c2,
+            c2_state=self.live_review.selected_state(self.session_id), trial=bool(self._active_trial),
+            conflict=self._live_conflict, reason=self.fusion_reason.text(), has_window=self._live_has_window,
+            channels=self._conflicting_channels, wait_seconds=self.live_review.selected_wait(self.session_id))
 
     def _on_live_teacher(self, result):
         if (self.session_state != "running" or self._session_mode != "real"
@@ -2243,7 +2424,7 @@ class MainWindow(QMainWindow):
             return
         self.transcript.put_teacher(result)
         self.live_review.observe_teacher(result)
-        self._show_live_c2()
+        self._live_selection_changed()
 
     def _on_content(self, result: dict):
         if not result:
@@ -2275,6 +2456,7 @@ class MainWindow(QMainWindow):
         segment = result.get("segment_id") or result.get("event_id") or (str(end) if end is not None else object())
         if end is not None:
             self.live_review.observe(segment, text if result.get("valid") is not False else "", end)
+            self._live_selection_changed()
         prefix = "[模拟] " if self._session_mode in ("simulation", "demo", "replay") else ""
         stamp = result.get("t_start")
         if isinstance(stamp, (int, float)) and stamp < 1_000_000_000:

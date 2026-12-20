@@ -32,6 +32,44 @@ LAST = "#talk-log li:last-child"
 DUMMY = "c"*20
 
 
+def check_pauses():
+    """Exercise the production endpoint and ASR on one known sentence with inserted pauses."""
+    from threading import Event
+    import numpy as np
+    from emotion_assistant.capture import SileroVAD
+    from emotion_assistant.microphone import SAMPLE, recognize
+    from emotion_assistant.paths import MODELS
+    from emotion_assistant.voice_capture import Endpoint
+
+    with wave.open(str(SAMPLE), "rb") as source:
+        assert (source.getframerate(), source.getnchannels(), source.getsampwidth()) == (16000, 1, 2)
+        pcm = np.frombuffer(source.readframes(source.getnframes()), dtype="<i2").astype(np.float32) / 32768
+    # There is already a ~450 ms gap at 2.10 s, after the first clause.
+    split = int(2.10 * 16000)
+    for mode, extra in (("natural", .85), ("patient", 1.9), ("manual", 3.6)):
+        extended = np.concatenate((pcm[:split], np.zeros(round(extra * 16000), np.float32),
+                                   pcm[split:], np.zeros(3 * 16000, np.float32)))
+        events = []
+        cut = Endpoint(SileroVAD(MODELS / "vad/silero_vad.onnx"),
+                       lambda kind, samples, **flags: events.append((kind, samples, flags)),
+                       lambda *args, **kwargs: None, mode=mode)
+        for i in range(0, len(extended) - 511, 512):
+            cut.feed(extended[i:i+512])
+            if cut.done:
+                break
+        if mode == "manual":
+            assert not cut.done
+            cut.finish()
+        assert cut.done and sum(e[0] == "final" for e in events) == 1
+        kind, samples, flags = events[-1]
+        assert kind == "final" and not flags["limit"] and not flags["short"]
+        result = recognize(samples.astype("<f4").tobytes(), Event())
+        assert re.sub(r"[，、。,.！!?？\s]", "", result["text"]) == EXPECTED
+        assert result["packet"]["recognition"]["modalities"] == ["audio", "text"]
+        print("PASS", mode, "pause ~", round(extra + .45, 2), "s · complete ASR · C2",
+              result["packet"]["combined"], flush=True)
+
+
 def joined_audio(clips):
     """Reconstruct the local player's 140 ms sentence pauses."""
     result = BytesIO()
@@ -293,10 +331,18 @@ def loop_checks(c):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--pauses-only", action="store_true",
+                        help="Check three pause lengths locally with real Silero, ASR and C2. No mic, UI or API.")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--sample-only", action="store_true", help="Skip simulated mic tests")
     parser.add_argument("--immersive", action="store_true", help="Exercise native fullscreen and cached spoken replay")
     args = parser.parse_args()
+    if args.pauses_only:
+        if args.live:
+            parser.error("--pauses-only is local and cannot be used with --live")
+        configure_environment()
+        check_pauses()
+        return
     if args.live and not sys.stdin.isatty():
         raise SystemExit("Use a private interactive terminal for the live test.")
     if args.out:

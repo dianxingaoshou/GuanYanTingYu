@@ -1,12 +1,12 @@
 // Chat is the primary view for both personal check-ins and sample playback.
 // Personal and sample conversations require separate grants and context.
-import {MOODS, normalizeObservation} from './observation.js';
+import {MOODS, normalizeObservation, observationChannels, conflictText} from './observation.js';
 import {localDialogue, dialogueResult, explicitTopicChange, sampleLines} from './dialogue.js';
 import {METHODS, LENGTHS, feeling, contextFor, activeMood, evidenceText, suggested,
   initialMessages, supportPreference, stylePreference, readFeeling, chatPayload, guidedResponse,
   activityCommand, demoPayload, attachedFeeling, resemblesKey} from './checkin.js';
 import {mountChat, node} from './chat-ui.js';
-import {mountMicrophone,spokenContext,voiceSummary} from './microphone.js';
+import {mountMicrophone,spokenContext,voiceReceipt,voiceSummary} from './microphone.js';
 import {demoInput, mountPractice} from './practice.js';
 export {newDemoSession,compareRatings} from './practice.js';
 
@@ -41,6 +41,7 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
   const practice=mountPractice({basis:()=>basis,profile,chat,mediaUrl,record:host.record,refresh:chips,
     onReturn,explain:why,transition:()=>{mic.stop();cancel();proposed=null;}});
   const mic=mountMicrophone({api:host.api ?? host.replay,chat,send,cancel,provider,sharing,preview:renderMood,preference:()=>preference,
+    ownMood:()=>!!basis?.personal && !basis?.demo,
     prepare:()=>{if(practice.state.active) practice.suspend();}});
   function cancel(announce=false) {
     chat.voice.stop();
@@ -88,19 +89,17 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
     const channels=get('channels');
     channels.replaceChildren();
     channels.hidden=!showPacket;
-    if(showPacket) {
-      const show=packet.recognition?.modalities ?? ['audio','visual'];
-      for(const [key,title] of [['audio','声音'],['visual','画面'],['text','文字']]) {
-        if(!show.includes(key)) continue;
-        const tone=MOODS[key==='text'?packet.recognition?.text:packet[key]];
-        const wrap=node('div'), value=node('dd',tone?.label ?? '暂无结果');
-        if(tone) value.prepend(node('span',tone.emoji));
-        wrap.append(node('dt',title),value);
-        channels.append(wrap);
-      }
+    const entries=showPacket?observationChannels(packet):[];
+    for(const {title,direction} of entries) {
+      const tone=MOODS[direction];
+      const wrap=node('div'), value=node('dd',tone?.label ?? '暂无结果');
+      if(tone) value.prepend(node('span',tone.emoji));
+      wrap.append(node('dt',title),value);
+      channels.append(wrap);
     }
-    set('hint',showPacket && packet.conflict?'声音与文字有分歧，优先听你怎么说。':
-      showPacket?'':own?(packet?'已按你的描述调整。原识别结果可在推荐依据中查看。':
+    const difference=showPacket?conflictText(packet,entries):'';
+    set('hint',showPacket?(difference?difference+'，优先听你怎么说。':''):
+      own?(packet?'已按你的描述调整。原识别结果可在推荐依据中查看。':
       own.words && own.key!=='custom'?own.words:'随时可以改口，我们按你最新的感受来。'):
       basis.ignored?'已移除当前线索，你可以重新填写。':'可以直接说，也可以选个表情开始。');
     get('check').hidden=!!preview || !mayConfirm();
@@ -111,9 +110,9 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
     const rec=suggested(basis,profile()), pkt=basis.packet, mood=activeMood(basis);
     const lines=[],buttons=[];
     if(pkt) {
-      const names=evidenceText(pkt);
+      const names=evidenceText(pkt), difference=conflictText(pkt);
       lines.push((pkt.recognition?'C2 原始融合':'原始综合观察')+' · '+(MOODS[pkt.combined]?.label || '暂缓判断')+
-        (names?'\n'+names+'。':'')+(pkt.conflict?'各通道存在分歧。':''));
+        (names?'\n'+names+'。':'')+(difference?difference+'。':''));
       if(basis.ignored) lines.push('已忽略原结果，这条线索不参与本次调节。');
       if(basis.personal) lines.push('你填写的是「'+mood.label+'」。本次以这个感受为准。');
       else if(!basis.ignored && !basis.demo) lines.push(basis.accepted?'你已确认这条线索。':basis.spoken?
@@ -217,8 +216,9 @@ export function mountWalkthrough(onReturn, mediaUrl, host={}) {
     if(spoken) payload.spoken=spokenContext(spoken,!!label || !sharing());
     const channel=provider();
     const receipt=label?(basis.demo?'样例情境':'随附感受')+'「'+
-      (Array.from(label).length>12?Array.from(label).slice(0,12).join('')+'…':label)+'」':
-      payload.spoken?.tone?'参考本句 C2 · '+(payload.spoken.conflict?'有分歧，以原话为准':payload.spoken.tone):'未附情绪标签';
+      (Array.from(label).length>12?Array.from(label).slice(0,12).join('')+'…':label)+'」'+
+      (spoken && !basis.demo?' · 本人感受优先':''):
+      spoken?voiceReceipt(spoken,payload.spoken):'未附情绪标签';
     const id=++ticket;
     pending=true;
     chat.busy(true);

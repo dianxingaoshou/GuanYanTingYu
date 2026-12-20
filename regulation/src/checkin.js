@@ -1,5 +1,5 @@
 // Personal descriptions take priority. C2 is a reference until confirmed.
-import {MOODS} from './observation.js';
+import {MOODS, observationChannels} from './observation.js';
 import {MEDIA} from './core.js';
 import {dialoguePreference} from './dialogue.js';
 
@@ -84,9 +84,8 @@ export function activeMood(basis) {
   return {key,...(MOODS[key] ?? MOODS.uncertain)};
 }
 export function evidenceText(packet) {
-  const text=packet?.recognition?.text;
-  const list=[['声音',packet?.audio],['画面',packet?.visual],['文字',text]];
-  return list.filter(([,key])=>MOODS[key]).map(([name,key])=>name+MOODS[key].label).join('，');
+  if(!packet) return '';
+  return observationChannels(packet).filter(c=>MOODS[c.direction]).map(c=>c.title+MOODS[c.direction].label).join('，');
 }
 export function suggested(basis, profile=null) {
   const mood=activeMood(basis);

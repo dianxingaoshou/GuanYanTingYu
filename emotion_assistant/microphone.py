@@ -16,6 +16,7 @@ from .desktop_teacher import analyze_light_mer_media, analyze_teacher_live, make
 from .live_teacher_capture import LiveTeacherClip
 from .observation import c2_packet
 from .paths import ROOT
+from .voice_capture import PAUSES, remember_input
 
 SAMPLE = ROOT / "regulation/src/media/voice-example.wav"
 DEVICE_RE = re.compile("[a-f0-9]{20}")
@@ -29,6 +30,8 @@ class Turn:
     phase: str = "prepare"
     preview: bool = False
     warm_reply: bool = False
+    mode: str = "natural"
+    short: bool = False
 
 
 def recognize(pcm, cancelled, *, trace=False, example=False):
@@ -126,13 +129,16 @@ class VoiceInput(QObject):
                 self.stream.write(b".")
             return True
         device=data.get("device")
+        mode=data.get("endpoint","natural")
+        if not isinstance(mode,str) or mode not in PAUSES:
+            raise ValueError("请重新选择收句方式。")
         if (action!="start" or not isinstance(device,str)
                 or (device!="example" and (data.get("allowMic") is not True or not DEVICE_RE.fullmatch(device)))):
             raise ValueError("请先选择麦克风并允许本轮语音采集。")
         if device=="example" and not SAMPLE.is_file():
             raise ValueError("没有找到内置语音样例。")
         self.stop()
-        self.turn=turn=Turn(serial,device)
+        self.turn=turn=Turn(serial,device,mode=mode)
         if self.warmed:
             self._listen(turn)
         else:
@@ -164,7 +170,7 @@ class VoiceInput(QObject):
         p.readyReadStandardOutput.connect(self._read)
         p.finished.connect(self._ended)
         p.errorOccurred.connect(self._driver_error)
-        args=["--sample"] if turn.device=="example" else ["--listen",turn.device]
+        args=["--sample"] if turn.device=="example" else ["--listen",turn.device,turn.mode]
         p.start(sys.executable,["-u","-m","emotion_assistant.voice_capture",*args])
 
     @Slot()
@@ -193,6 +199,7 @@ class VoiceInput(QObject):
                         self.turn.preview=True
                     else:
                         self.turn.phase="infer"
+                        self.turn.short=message.get("short") is True
                         self.deadline.start(90000)
                         self._event("processing")
                     pcm=b64decode(message["pcm"],validate=True)
@@ -259,6 +266,9 @@ class VoiceInput(QObject):
                 return
             turn.phase="complete"
             turn.preview=False
+            if turn.device!="example":
+                remember_input(turn.device)
+                data["short"]=turn.short
             if turn.warm_reply:
                 self.worker.submit(make_room_for_speech)
             # Keep the decision in native memory for this turn only. The

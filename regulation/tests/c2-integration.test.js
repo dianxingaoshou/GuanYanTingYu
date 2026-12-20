@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {MOODS,normalizeObservation,observationText} from '../src/observation.js';
+import {MOODS,normalizeObservation,observationText,conflictText} from '../src/observation.js';
 import {newDemoSession,compareRatings} from '../src/walkthrough.js';
 import {bundledSpeech} from '../src/audio.js';
 
@@ -46,6 +46,27 @@ test('do not create a text cue if the user chose audio only',()=>{
   const input={...clip(),visual:'missing',recognition:{model:'C2',modalities:['audio'],text:'missing'}};
   assert.doesNotMatch(observationText(normalizeObservation(input)),/画面|文字/);
   assert.throws(()=>normalizeObservation({...input,visual:'positive'}));
+});
+
+test('conflict prompts identify only enabled channels with distinct, definite directions',()=>{
+  const sample=clip();
+  const packet=(audio,visual,text,modalities=sample.recognition.modalities)=>normalizeObservation({
+    ...sample,audio,visual,recognition:{model:'C2',modalities,text}
+  });
+  const r4=packet('missing','positive','negative',['visual','text']);
+  assert.equal(conflictText(r4),'画面与文字有分歧');
+  assert.doesNotMatch(observationText(r4),/声音/);
+  assert.equal(conflictText(packet('positive','missing','negative',['audio','text'])),'声音与文字有分歧');
+  assert.equal(conflictText(packet('neutral','positive','missing',['audio','visual'])),'声音与画面有分歧');
+  assert.equal(conflictText(packet('uncertain','positive','negative')),'画面与文字有分歧');
+  assert.equal(conflictText(packet('missing','positive','negative')),'画面与文字有分歧');
+  assert.equal(conflictText(sample),'声音和画面一致，与文字有分歧');
+  assert.equal(conflictText(packet('negative','neutral','neutral')),'画面和文字一致，与声音有分歧');
+  assert.equal(conflictText(packet('neutral','positive','negative')),'声音、画面、文字方向各异');
+  assert.equal(conflictText(packet('positive','uncertain','positive')),'');
+  assert.equal(conflictText(packet('missing','missing','negative',['text'])),'');
+  assert.equal(conflictText({...r4,conflict:false}),'');
+  assert.equal(conflictText({...sample,visual:'negative',recognition:null}),'声音与画面有分歧');
 });
 
 test('demo recommendations for the three C2 categories use the studio offline planner',()=>{

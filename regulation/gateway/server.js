@@ -43,6 +43,23 @@ export function modelOptions(env) {
   return {model: env.MODEL_NAME || 'deepseek-flash',
     ...(new URL(base).hostname === 'api.deepseek.com' ? {thinking: {type: 'disabled'}} : {})};
 }
+function spokenGuide({spoken,preference}) {
+  if(!spoken) return '';
+  const cue=spoken.conflict
+    ? '这句话的线索有分歧，只回应最新原话，不按方向推测感受。'
+    : spoken.tone==='偏负向'
+      ? '这次先留一点余地。接住对方话里具体的难处，再决定是否给建议。只有一件事、还不知道感受时，先陪对方停一停，少追问。'
+      : spoken.tone==='偏正向'
+        ? '这次口吻可以轻快些。回应对方刚刚分享的具体进展，给它一点庆祝的空间。没有说结果时只肯定已发生的那一步，不假设成功，也别急着找问题。'
+        : '平和地回应最新一句，让对方自己说感受。';
+  return '\n这是语音对话。用自然口语，通常两句，约25到45个字，给人停顿的空间。少用「很正常」「这说明你很在乎」等套话。'+
+    'spoken.tone 是本句声音和文字融合的暂定方向，仅用于口吻与节奏。本人说的话和自己填写的感受优先。'+
+    '不复述识别术语、标签或分数，不把推断写入 situation。source 为 example 时是独立的虚构练习。'+
+    '避免整句复述、渲染害怕或虚构身体反应。'+cue+
+    (preference==='listen'?'仅陪对方说说，不提建议或练习。':preference==='ideas'?
+      '对方说清困难时给一个马上能试的小办法。':'若对方正在为即将到来的事情发愁，可以邀请一起试一个十秒内能做的小步骤，给对方选择权。')+
+    '回复必须有 action 和非空 reply。简短问候或话只说了一半时用 support 或 clarify，topicChanged 为 false，等对方接着说。';
+}
 function authorized(req, token) {
   if (!token) return true;
   const got = Buffer.from(req.headers.authorization || ''); const expected = Buffer.from('Bearer '+token);
@@ -105,14 +122,7 @@ export function createGateway(env = process.env, fetcher = fetch) {
         let input;
         try { input = dialogueRequest(body); } catch (error) { return send(400,{error:error.message}); }
         if (!env.MODEL_API_KEY) return send(503,{error:'Model not configured'});
-        const system = DIALOGUE_PROMPT+'\n'+supportGuide(input.preference)+(input.spoken?
-          '\n这是语音对话。用温柔自然的口语，想象对方就在身旁。用对方提到的具体细节回应，给人停顿的空间。通常两句，约25到45个字。少用「很正常」「这说明你很在乎」这类套话。'+
-          'spoken.tone 是本句声音和文字融合的暂定方向，只用于调整口吻和节奏。偏负向时放慢语气，先陪伴。偏正向时可以轻快一点。'+
-          '本人说的话和自己填写的感受优先。conflict 为真表示声音和文字有分歧，此时只回应对方说出的内容。'+
-          '不复述任何识别术语、标签或分数，不把推断写入 situation。source 为 example 表示独立的虚构练习，直接回应这句话。'+
-          '避免重复对方整句话、渲染害怕或虚构身体反应。先温和回应一个具体细节。'+
-          (input.preference==='listen'?'仅陪对方说说，不提建议或练习。':input.preference==='ideas'?
-            '给一个马上能试的小办法。':'若对方正在为即将到来的事情发愁，可以轻声邀请对方一起试一个十秒内能做的小步骤，给对方选择权。无需替对方决定。'):'');
+        const system = DIALOGUE_PROMPT+'\n'+supportGuide(input.preference)+spokenGuide(input);
         async function generate(correction) {
           const instruction = correction ? system+'\n上一条草稿整段需要重写。'+correction.reason+'。只依据用户原话作答，保持陪聊，不选择活动。' : system;
           const messages = [{role:'system',content:instruction},{role:'user',content:JSON.stringify(input)}];
@@ -129,10 +139,27 @@ export function createGateway(env = process.env, fetcher = fetch) {
           });
           if (!response.ok) throw Object.assign(Error('Model provider rejected request'),{providerStatus:response.status});
           const output = await response.json();
-          return JSON.parse(output.choices[0].message.content);
+          const content=output?.choices?.[0]?.message?.content;
+          if (typeof content!=='string') throw new SyntaxError('Missing model content');
+          return JSON.parse(content);
         }
-        const raw = await generate();
-        const result = dialogueResult(raw,input);
+        let raw, result, retried=false;
+        try {
+          raw = await generate();
+          result = dialogueResult(raw,input);
+        } catch (error) {
+          // Only malformed model content is repairable. Do not replay failed HTTP
+          // requests, cancelled turns, or actions. Never trust the invalid draft.
+          if(!input.spoken || input.phase!=='choose' || abort.signal.aborted ||
+             (raw===undefined && !(error instanceof SyntaxError))) throw error;
+          retried=true;
+          raw=await requestJson([
+            {role:'system',content:system+'\n上轮格式不完整。只回复一个 JSON 对象。action 只可用 support 或 clarify，reply 是非空口语短句。不要提出或执行活动。'},
+            {role:'user',content:JSON.stringify(input)}
+          ],0.2);
+          if(!['support','clarify'].includes(raw?.action)) throw error;
+          result=dialogueResult(raw,input);
+        }
         if (input.phase !== 'choose' || !['support','clarify'].includes(raw.action)) return send(200,result);
         const review = reviewSupportReply(raw,result,input);
         const quote = typeof raw.correctedQuote === 'string' ? raw.correctedQuote.trim() : '';
@@ -164,13 +191,15 @@ export function createGateway(env = process.env, fetcher = fetch) {
         if (review.reply) return send(200,{...result,reply:review.reply});
         // 一次修复与初次请求共用超时及取消信号；只取修复过的文字，不接受新的活动指令。
         let repaired = '';
-        try {
-          const retry = await generate({draft:result.reply,reason:review.reason});
-          if (['support','clarify'].includes(retry.action) && retry.reply?.trim() !== result.reply) {
-            const candidate = dialogueResult(retry,input);
-            repaired = reviewSupportReply({...raw,...retry},candidate,input).reply;
-          }
-        } catch { /* 服务不可用时仍可用用户已确认的内容简短回应。 */ }
+        if (!retried) {
+          try {
+            const retry = await generate({draft:result.reply,reason:review.reason});
+            if (['support','clarify'].includes(retry.action) && retry.reply?.trim() !== result.reply) {
+              const candidate = dialogueResult(retry,input);
+              repaired = reviewSupportReply({...raw,...retry},candidate,input).reply;
+            }
+          } catch { /* 服务不可用时仍可用用户已确认的内容简短回应。 */ }
+        }
         if (repaired) return send(200,{...result,reply:repaired});
         const feeling = typeof raw.feelingQuote === 'string' && raw.feelingQuote && input.text.includes(raw.feelingQuote);
         result.reply = feeling ? reflectFeeling(input,raw.feelingQuote) : '嗯，我听着。';

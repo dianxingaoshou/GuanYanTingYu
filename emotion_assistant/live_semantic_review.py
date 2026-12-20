@@ -1,15 +1,20 @@
 """Render local text reviews and automatic teacher results for the same utterances."""
 
 from collections import OrderedDict
+import time
 
-from PySide6.QtCore import QSignalBlocker, Qt
-from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtCore import QSignalBlocker, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QTextCursor, QTextFormat
+from PySide6.QtWidgets import (
+    QCheckBox, QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QTextEdit, QVBoxLayout, QWidget,
+)
 
 from .chinese_affect import HAN
 from .clip_recognition import LIGHT_MER_MODEL, TEACHER_POLICY, format_clip_result, recognize_cues
 from .desktop_teacher import LIGHT_MER_GUARDED_ROUTE
 from .decision_view import DecisionDialog, utterance_decisions
-from .studio_design import button
+from .studio_design import button, label
+from .ui_widgets import ElidedComboBox
 from .observation import EMOJI, c2_packet
 from .research_text_review import format_research_review
 from .semantic_review_worker import SemanticReviewQueue
@@ -54,14 +59,79 @@ def _teacher_name(payload):
 class LiveTranscriptLog(QPlainTextEdit):
     """Update each speech line by segment ID as its transcript and teacher result arrive."""
 
+    row_clicked = Signal(int)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._segments = OrderedDict()
+        self._blocks = {}
+        self.review_rows = {}
+        self._pressed_key = None
+        self._highlighted = None
         self.setMaximumBlockCount(60)
+        self.setMouseTracking(True)
+
+    def sizeHint(self):
+        return QSize(240, 96)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self._highlighted is not None:
+            self.highlight_segment(self._highlighted)
 
     def clear(self):
         self._segments.clear()
+        self._blocks.clear()
+        self.review_rows.clear()
+        self._pressed_key = None
+        self._highlighted = None
+        self.setExtraSelections([])
         super().clear()
+
+    def _turn_at(self, position):
+        block = self.cursorForPosition(position.toPoint()).block()
+        # cursorForPosition also returns the last line in the empty area below it.
+        if not self.blockBoundingGeometry(block).translated(self.contentOffset()).contains(position):
+            return None
+        return next((key for key in self.review_rows if block.blockNumber() in self._blocks.get(key, ())), None)
+
+    def mouseMoveEvent(self, event):
+        super().mouseMoveEvent(event)
+        clickable = not event.buttons() and self._turn_at(event.position()) is not None
+        self.viewport().setCursor(Qt.CursorShape.PointingHandCursor if clickable else Qt.CursorShape.IBeamCursor)
+
+    def mousePressEvent(self, event):
+        self._pressed_key = self._turn_at(event.position()) if event.button() == Qt.MouseButton.LeftButton else None
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        key, self._pressed_key = self._pressed_key, None
+        # Compare IDs, not row numbers. New speech can arrive during a click.
+        if (key is not None and event.button() == Qt.MouseButton.LeftButton and not self.textCursor().hasSelection()
+                and self._turn_at(event.position()) == key):
+            self.row_clicked.emit(self.review_rows[key])
+
+    def highlight_segment(self, key, *, reveal=True):
+        """Mark the actual selected turn, even when later turns have arrived."""
+        self._highlighted = key
+        selections = []
+        for n in self._blocks.get(key, ()):
+            block = self.document().findBlockByNumber(n)
+            if block.isValid():
+                mark = QTextEdit.ExtraSelection()
+                mark.cursor = QTextCursor(block)
+                mark.cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+                mark.format.setProperty(QTextFormat.Property.FullWidthSelection, True)
+                mark.format.setBackground(QColor("#DDEFE6"))
+                mark.format.setForeground(QColor("#164C41"))
+                selections.append(mark)
+        self.setExtraSelections(selections)
+        if reveal and selections:
+            self.setTextCursor(QTextCursor(selections[-1].cursor.block()))
+            self.ensureCursorVisible()
+            self.setTextCursor(QTextCursor(selections[0].cursor.block()))
+            self.ensureCursorVisible()
 
     def put_transcript(self, segment_id, lines):
         row = self._segments.setdefault(segment_id, {})
@@ -91,19 +161,28 @@ class LiveTranscriptLog(QPlainTextEdit):
         while len(self._segments) > 60:
             self._segments.popitem(last=False)
         text = []
-        for row in self._segments.values():
+        blocks = {}
+        for key, row in self._segments.items():
+            first = len(text)
             teacher = row.get("teacher")
             lines = row.get("transcript")
             if lines is None and teacher is not None:
                 suffix = " · 等待转写" if teacher["state"] in ("queued", "running") else ""
                 lines = (f'{teacher["t_start"]:.1f}s  发言已结束{suffix}',)
-            text.extend(lines or ())
+            for line in lines or ():
+                text.extend(line.split("\n"))
             status = _teacher_text(teacher)
             if status:
                 text.append(f"{_teacher_name(teacher)} · {status}")
+            blocks[key] = range(first, len(text))
         scroll = self.verticalScrollBar()
         was_at_end, previous_scroll = scroll.value() == scroll.maximum(), scroll.value()
         self.setPlainText("\n".join(text))
+        # QPlainTextEdit evicts blocks at the front, not whole utterances.
+        dropped = max(0, len(text) - self.blockCount())
+        self._blocks = {key: range(max(0, span.start - dropped), span.stop - dropped)
+                        for key, span in blocks.items() if span.stop > dropped}
+        self.highlight_segment(self._highlighted, reveal=False)
         scroll.setValue(scroll.maximum() if was_at_end else previous_scroll)
 
 
@@ -115,7 +194,6 @@ class LiveSemanticReview(QWidget):
         self.queue = SemanticReviewQueue(self)
         self.queue.finished.connect(self._finish)
         self._request = None
-        self._pinned = False
         self._aligned = {}
         self._teacher_capture = teacher_capture
         self._teacher_available = False
@@ -123,7 +201,7 @@ class LiveSemanticReview(QWidget):
         self.teacher_controls = QWidget(self)
         teacher_layout = QHBoxLayout(self.teacher_controls)
         teacher_layout.setContentsMargins(0, 0, 0, 0)
-        self.teacher_capture = QCheckBox("发言结束后用 C2 识别")
+        self.teacher_capture = QCheckBox("C2 逐句识别")
         self.teacher_capture.setToolTip("开启后短时暂存同期声画，发言结束后在本机融合声音、画面和文字，结果显示在对应发言下方。"
                                         "暂停、关闭或撤回转写时清除待处理片段。")
         teacher_layout.addWidget(self.teacher_capture)
@@ -157,10 +235,15 @@ class LiveSemanticReview(QWidget):
         self.foundation_readout = QLabel()
         self.foundation_readout.setTextFormat(Qt.TextFormat.PlainText)
         self.foundation_readout.setWordWrap(True)
-        self.choices = QComboBox()
+        self.choices = ElidedComboBox()
         self.choices.setAccessibleName("待复核的发言")
         self.choices.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.choices.setMinimumContentsLength(8)
+        self.choices.setPlaceholderText("等待第一句发言")
+        self.follow = QCheckBox("跟随最新")
+        self.follow.setToolTip("手动选句会固定该句。重新勾选即可回到最新发言。")
+        self.follow.setChecked(True)
+        self.follow.toggled.connect(self._follow_latest)
         self.review = QPushButton("本地大模型复核")
         self.review.setToolTip("仅在点击后，将所选文字交给本机 Ollama 分析。")
         self.result = QLabel()
@@ -169,21 +252,37 @@ class LiveSemanticReview(QWidget):
         self.result.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.result.hide()
         row = QHBoxLayout()
+        row.addWidget(label("所选发言", bold=True))
         row.addWidget(self.choices, 1)
-        row.addWidget(self.review)
+        row.addWidget(self.follow)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(8)
         layout.addLayout(row)
+        controls = QHBoxLayout()
+        controls.addWidget(self.teacher_controls, 1)
+        self.more = button(" 展开复核", "sliders", "ghost")
+        self.more.setCheckable(True)
+        self.more.setToolTip("查看所选发言的模型输出，或使用其他本地模型进行复核。")
+        controls.addWidget(self.more)
+        layout.addLayout(controls)
+        self.details = QWidget()
+        details = QVBoxLayout(self.details)
+        details.setContentsMargins(0, 0, 0, 0)
+        details.addWidget(self.teacher_readout)
         policy_row = QHBoxLayout()
         policy_row.addWidget(self.foundation)
         policy_row.addWidget(self.foundation_policy)
         policy_row.addStretch()
-        layout.addLayout(policy_row)
-        layout.addWidget(self.foundation_readout)
-        layout.addWidget(self.teacher_controls)
-        layout.addWidget(self.teacher_readout)
-        layout.addWidget(self.result)
-        layout.addWidget(self.conflict_panel)
+        policy_row.addWidget(self.review)
+        details.addLayout(policy_row)
+        details.addWidget(self.foundation_readout)
+        details.addWidget(self.result)
+        details.addWidget(self.conflict_panel)
+        layout.addWidget(self.details)
+        self.details.hide()
+        self.more.toggled.connect(self.details.setVisible)
+        self.more.toggled.connect(lambda show: self.more.setText(" 收起复核" if show else " 展开复核"))
         self.choices.currentIndexChanged.connect(self._choose)
         self.review.clicked.connect(self._submit)
         self.foundation.toggled.connect(self.foundation_policy.setVisible)
@@ -208,9 +307,10 @@ class LiveSemanticReview(QWidget):
         self._clear_foundation()
         self.conflict_panel.clear()
         self._aligned.clear()
-        self._pinned = False
         with QSignalBlocker(self.choices):
             self.choices.clear()
+        self.follow.setChecked(True)
+        self.more.setChecked(False)
         self.choices.setToolTip("")
         self._sync_teacher()
         self.setVisible(self._teacher_available)
@@ -243,6 +343,7 @@ class LiveSemanticReview(QWidget):
                 self.teacher_capture.setChecked(False)
             self.teacher_readout.setText("暂存未开启。请选择已开启转写的真实采集会话。")
             self.teacher_readout.show()
+            self.more.setChecked(True)
 
     def observe_teacher(self, payload):
         if not self._teacher_available or not self.teacher_capture.isChecked():
@@ -250,6 +351,11 @@ class LiveSemanticReview(QWidget):
         key = payload["segment_id"]
         if key not in self._teacher_results and payload["state"] not in ("queued", "skipped"):
             return
+        # A first local inference can take several seconds. Track elapsed
+        # wall time per turn without storing a timer or touching the payload.
+        if payload["state"] in ("queued", "running"):
+            began = self._teacher_results.get(key, {}).get("_queued_at", time.monotonic())
+            payload = dict(payload, _queued_at=began)
         self._teacher_results[key] = payload
         while len(self._teacher_results) > 60:
             self._teacher_results.popitem(last=False)
@@ -265,13 +371,32 @@ class LiveSemanticReview(QWidget):
         if row and row[0] == key:
             self._sync_teacher()
 
-    def selected_observation(self, session_id):
+    def _selected_teacher(self, session_id):
         """A pinned utterance wins over later, possibly unrelated results."""
         row = self.choices.currentData()
         if not row or not self._teacher_available or not self.teacher_capture.isChecked():
             return None
         payload = self._teacher_results.get(row[0]) or {}
-        if payload.get("session_id") != session_id or payload.get("state") != "finished":
+        return payload if payload.get("session_id") == session_id else None
+
+    def selected_state(self, session_id):
+        payload = self._selected_teacher(session_id)
+        if payload:
+            return payload.get("state")
+        if self.teacher_capture.isChecked() and self.choices.currentData():
+            return "unmatched"
+        return None
+
+    def selected_wait(self, session_id):
+        payload = self._selected_teacher(session_id) or {}
+        if payload.get("state") not in ("queued", "running"):
+            return None
+        began = payload.get("_queued_at")
+        return max(0, int(time.monotonic() - began)) if began is not None else None
+
+    def selected_observation(self, session_id):
+        payload = self._selected_teacher(session_id)
+        if not payload or payload.get("state") != "finished":
             return None
         return c2_packet(payload.get("result"), source="session",
                          start=payload.get("t_start"), end=payload.get("t_end"))
@@ -328,7 +453,10 @@ class LiveSemanticReview(QWidget):
             preview = preview[:35] + "…"
         payload = self._teacher_results.get(key)
         status = _teacher_text(payload)
-        return f"{finish:.1f}s · {preview}" + (f" · {_teacher_name(payload)}{status}" if status else "")
+        if status and " " in status:
+            status = status.split(" ", 1)[-1]  # The emoji is already in the summary.
+        prefix = f"{finish:.1f} 秒"
+        return " · ".join(filter(None, (prefix, status, preview)))
 
     def observe(self, segment_id, text, end):
         previous = self.choices.currentData()
@@ -343,12 +471,11 @@ class LiveSemanticReview(QWidget):
         if not rows:
             return
         # Keep the most recent twelve. A pinned selection survives new speech.
-        pinned = next((row for row in rows if self._pinned and previous and row[0] == previous[0]), None)
+        pinned = next((row for row in rows if not self.follow.isChecked() and previous and row[0] == previous[0]), None)
         rows = rows[:12]
         if pinned and pinned not in rows:
             rows[-1] = pinned
         selected = pinned or rows[0]
-        self._pinned = pinned is not None
         with QSignalBlocker(self.choices):
             self.choices.clear()
             for row in rows:
@@ -411,8 +538,15 @@ class LiveSemanticReview(QWidget):
         if revision == self._foundation_request:
             self.foundation_readout.setText(format_clip_result(prediction))
 
+    def _follow_latest(self, enabled):
+        if enabled and self.choices.count():
+            self.choices.setCurrentIndex(0)
+
     def _choose(self, _index):
-        self._pinned = True
+        # Automatic list refreshes block index signals. Returning to the
+        # latest row via the follow checkbox must not immediately pin it.
+        if _index > 0:
+            self.follow.setChecked(False)
         self._invalidate()
         row = self.choices.currentData()
         self.choices.setToolTip(row[1] if row else "")
@@ -424,7 +558,7 @@ class LiveSemanticReview(QWidget):
         row = self.choices.currentData()
         if not row or not row[1] or self._request is not None:
             return
-        self._pinned = True
+        self.follow.setChecked(False)
         self.review.setEnabled(False)
         self.result.setText("正在本机复核所选发言…")
         self.result.show()

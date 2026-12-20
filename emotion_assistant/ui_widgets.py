@@ -11,8 +11,8 @@ import time
 
 from PySide6.QtCore import QLineF, QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QSizePolicy, QWidget
-from .ui_theme import COLORS, TYPE, SPACE
+from PySide6.QtWidgets import QComboBox, QSizePolicy, QStyle, QStyleOptionComboBox, QStylePainter, QWidget
+from .ui_theme import COLORS, TYPE
 
 
 LABEL_ORDER = ("positive", "neutral", "negative", "uncertain")
@@ -58,6 +58,23 @@ SERIES_STYLES = {
     "visual": (COLORS["chart_visual"], Qt.PenStyle.DashLine),
     "audio": (COLORS["chart_audio"], Qt.PenStyle.DotLine),
 }
+SERIES_NAMES = {"joint": "联合", "visual": "画面", "audio": "声音"}
+
+
+class ElidedComboBox(QComboBox):
+    """Keep full names and item data, even on a compact desktop."""
+    def paintEvent(self, event):
+        if self.currentIndex() < 0:
+            return super().paintEvent(event)
+        option = QStyleOptionComboBox()
+        self.initStyleOption(option)
+        control = QStyle.ComplexControl.CC_ComboBox
+        field = self.style().subControlRect(control, option, QStyle.SubControl.SC_ComboBoxEditField, self)
+        option.currentText = option.fontMetrics.elidedText(
+            option.currentText, Qt.TextElideMode.ElideRight, max(1, field.width() - 8))
+        with QStylePainter(self) as painter:
+            painter.drawComplexControl(control, option)
+            painter.drawControl(QStyle.ControlElement.CE_ComboBoxLabel, option)
 
 
 def _marker(painter, point, series, radius=3):
@@ -80,26 +97,28 @@ class ChartLegend(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFixedHeight(28)
-        self.setMinimumWidth(260)
-        self.setAccessibleName("联合：实线圆点；视觉：虚线方点；语音：点线菱形")
+        self.setMinimumWidth(184)
+        self.setAccessibleName("联合实线圆点，画面虚线方点，声音点线菱形")
 
     def sizeHint(self):
-        return QSize(276, 28)
+        return QSize(240, 28)
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setFont(_font(9))
-        for index, (series, label) in enumerate((("joint", "联合"), ("visual", "视觉"), ("audio", "语音"))):
-            x = index * 88
+        step = self.width() / 3
+        for index, (series, label) in enumerate(SERIES_NAMES.items()):
+            x = index * step
+            length = min(28, step - 36)
             color, style = SERIES_STYLES[series]
             painter.setPen(QPen(QColor(color), 2, style))
-            painter.drawLine(QLineF(x + 2, 14, x + 29, 14))
+            painter.drawLine(QLineF(x + 2, 14, x + length, 14))
             painter.setPen(QPen(QColor(color), 1))
             painter.setBrush(QColor(color))
-            _marker(painter, QPointF(x + 16, 14), series)
+            _marker(painter, QPointF(x + length / 2 + 1, 14), series)
             painter.setPen(QColor(COLORS["secondary_text"]))
-            painter.drawText(QRectF(x + 36, 3, 45, 22), Qt.AlignmentFlag.AlignVCenter, label)
+            painter.drawText(QRectF(x + length + 6, 3, 30, 22), Qt.AlignmentFlag.AlignVCenter, label)
 
 
 def _elapsed_label(seconds: float) -> str:
@@ -121,14 +140,26 @@ class TrendChart(QWidget):
         self.setMinimumHeight(204)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setAccessibleName("最近两分钟的负向线索趋势")
+        self.setMouseTracking(True)
+        self._cursor = None
+        self.selected_span = None
 
     def sizeHint(self) -> QSize:
-        return QSize(640, 230)
+        return QSize(640, self.minimumHeight())
+
+    def select_utterance(self, span):
+        """Highlight a C2 time range without creating a short-window score."""
+        if span != self.selected_span:
+            self.selected_span = span
+            self.update()
 
     def clear(self) -> None:
         self.points.clear()
         self._samples.clear()
         self._event_samples.clear()
+        self._cursor = None
+        self.selected_span = None
+        self.setAccessibleDescription("")
         self._clock_origin = time.monotonic()
         self.update()
 
@@ -188,10 +219,46 @@ class TrendChart(QWidget):
         self._samples = self._samples[-240:]
         self._event_samples = {key: value for key, value in self._event_samples.items() if value in self._samples}
         self.points = [(stamp, score, kind) for stamp, score, kind, _ in self._samples]
+        end, score, kind = self.points[-1]
+        value = "暂无有效线索" if score is None else f"{SERIES_NAMES[kind]}负向线索 {score:.0f} / 100"
+        self.setAccessibleDescription(f"{_elapsed_label(end)}，{value}")
         self.update()
+
+    def mouseMoveEvent(self, event):
+        self._cursor = event.position()
+        self.update()
+
+    def leaveEvent(self, event):
+        self._cursor = None
+        self.update()
+        super().leaveEvent(event)
+
+    def _point_label(self, painter, rect, sample):
+        """Inspect an observed point only. Never interpolate across a gap."""
+        x, y, stamp, score, kind = sample
+        painter.setPen(QPen(QColor("#A1BCAD"), 1, Qt.PenStyle.DashLine))
+        painter.drawLine(QLineF(x, rect.top(), x, rect.bottom()))
+        painter.setBrush(QColor(self.COLORS[kind]))
+        painter.setPen(QPen(QColor("#FFFFFF"), 2))
+        _marker(painter, QPointF(x, y), kind, 5)
+        painter.setFont(_font(9, QFont.Weight.DemiBold))
+        caption = f"{_elapsed_label(stamp)}    {SERIES_NAMES[kind]}    {score:.0f} / 100"
+        width = painter.fontMetrics().horizontalAdvance(caption) + 24
+        left = max(rect.left(), min(x - width / 2, rect.right() - width))
+        box = QRectF(left, y - 44 if y >= rect.top() + 44 else y + 12, width, 32)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(COLORS["sidebar"]))
+        painter.drawRoundedRect(box, 8, 8)
+        painter.setPen(QColor("#FFFFFF"))
+        painter.drawText(box, Qt.AlignmentFlag.AlignCenter, caption)
 
     def _empty_state(self, painter: QPainter, rect: QRectF) -> None:
         middle = rect.center()
+        if rect.height() < 115:
+            painter.setFont(_font(11, QFont.Weight.Medium))
+            painter.setPen(QColor(COLORS["secondary_text"]))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "等待有效线索")
+            return
         icon_y = middle.y() - 35
         painter.setPen(QPen(QColor("#D6E2DB"), 1.5, Qt.PenStyle.SolidLine,
                             Qt.PenCapStyle.RoundCap))
@@ -208,13 +275,28 @@ class TrendChart(QWidget):
         painter.setFont(_font(9))
         painter.setPen(QColor(COLORS["tertiary_text"]))
         painter.drawText(QRectF(rect.left(), middle.y() + 26, rect.width(), 22),
-                         Qt.AlignmentFlag.AlignCenter, "开始会话后，趋势将在这里更新")
+                         Qt.AlignmentFlag.AlignCenter, "有效线索会按采集时间显示在这里")
 
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(35, 12, max(self.width() - 48, 1), max(self.height() - 44, 1))
         painter.setFont(_font(8))
+        latest = max((point[0] for point in self.points), default=0)
+        right = max(20.0, latest)
+        left = max(0.0, right - 120.0)
+        span = right - left
+        if self.selected_span:
+            start, end = self.selected_span
+            start, end = max(left, start), min(right, end)
+            if start < end:
+                x = rect.left() + (start - left) / span * rect.width()
+                width = (end - start) / span * rect.width()
+                painter.fillRect(QRectF(x, rect.top(), width, rect.height()), QColor("#E6F3ED"))
+                painter.setPen(QPen(QColor(COLORS["primary"]), 1.5))
+                painter.drawLine(QLineF(x, rect.top(), x + width, rect.top()))
+                for boundary in (x, x + width):
+                    painter.drawLine(QLineF(boundary, rect.top(), boundary, rect.top() + 6))
         grid_pen = QPen(QColor("#E3EAE5"), 1, Qt.PenStyle.DotLine)
         for tick in (0, 25, 50, 75, 100):
             y = rect.bottom() - tick / 100 * rect.height()
@@ -225,10 +307,6 @@ class TrendChart(QWidget):
                              Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
                              str(tick))
 
-        latest = max((point[0] for point in self.points), default=0)
-        right = max(20.0, latest)
-        left = max(0.0, right - 120.0)
-        span = right - left
         for index in range(5):
             fraction = index / 4
             x = rect.left() + fraction * rect.width()
@@ -248,7 +326,8 @@ class TrendChart(QWidget):
             return
 
         painter.save()
-        painter.setClipRect(rect.adjusted(-4, -4, 4, 4))
+        painter.setClipRect(rect.adjusted(-9, -9, 9, 9))
+        nearby = []
         for series, color in self.COLORS.items():
             line_pen = QPen(QColor(color), 2.3 if series == "joint" else 1.7,
                                 SERIES_STYLES[series][1], Qt.PenCapStyle.RoundCap,
@@ -263,6 +342,8 @@ class TrendChart(QWidget):
                     continue
                 x = rect.left() + (stamp - left) / span * rect.width()
                 y = rect.bottom() - score / 100 * rect.height()
+                if self._cursor is not None and abs(self._cursor.x() - x) <= 10:
+                    nearby.append((x, y, stamp, score, kind))
                 gap_limit = {"visual": 5.0, "audio": 10.0, "joint": 12.0}[series]
                 # Where recorded intervals exist, only join contiguous evidence.
                 # An utterance after silence must remain a separate observation.
@@ -272,12 +353,21 @@ class TrendChart(QWidget):
                 if contiguous:
                     painter.setPen(line_pen)
                     painter.drawLine(QLineF(previous[1], previous[2], x, y))
+                if stamp == latest:
+                    halo = QColor(color)
+                    halo.setAlpha(40)
+                    painter.setBrush(halo)
+                    painter.setPen(Qt.PenStyle.NoPen)
+                    _marker(painter, QPointF(x, y), series, 8)
                 painter.setBrush(QColor(color))
                 painter.setPen(QPen(QColor(color), 1))
-                radius = 2.8 if series == "joint" else 2.1
+                radius = 4 if stamp == latest else 2.8 if series == "joint" else 2.1
                 _marker(painter, QPointF(x, y), series, radius)
                 previous = (stamp, x, y)
         painter.restore()
+        if nearby and rect.adjusted(-10, -10, 10, 10).contains(self._cursor):
+            closest = min(nearby, key=lambda p: (p[0] - self._cursor.x())**2 + (p[1] - self._cursor.y())**2)
+            self._point_label(painter, rect, closest)
 
 
 class SignalDistribution(QWidget):

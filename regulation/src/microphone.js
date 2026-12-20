@@ -6,6 +6,11 @@ import {mountSpace} from './voice-space.js';
 const $=id=>document.getElementById(id);
 const mic=id=>$('mic-'+id);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const endpointHints={
+  natural:'停顿约 1.6 秒收句，开头短句多等一会。每句最长 25 秒。',
+  patient:'停顿约 2.8 秒再收句，适合边想边说。每句最长 25 秒。',
+  manual:'停顿不会发送。点「说完了」收句，满 25 秒先核对转写。'
+};
 
 export function voicePacket(raw) {
   if(!raw?.recognition) return null;
@@ -22,6 +27,13 @@ export function spokenContext({packet,example,share},own=false) {
   return !own && share && tone ? {source,tone,conflict:!!packet.conflict} : {source};
 }
 
+export function voiceReceipt(spoken, sent) {
+  if(sent?.tone) return '参考本句 C2 · '+sent.tone+(sent.conflict?' · 有分歧，以原话为准':'');
+  const reason=spoken.changed?'已修改转写':spoken.ignored?'已忽略本句线索':
+    !spoken.share?'未开启本句分享':'线索不足';
+  return '未附情绪标签 · '+reason;
+}
+
 function voiceDetails(packet) {
   const mood=key=>MOODS[key]?.label || '不足';
   const items=['声音'+mood(packet.audio),'文字'+mood(packet.recognition.text)];
@@ -35,7 +47,7 @@ export function voiceSummary(packet) {
   return ['C2 '+emoji+' '+label,...voiceDetails(packet)].join('  ·  ');
 }
 
-export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,preview,preference}) {
+export function mountMicrophone({api,chat,send,cancel,provider,sharing,ownMood,prepare,preview,preference}) {
   if(!api?.onVoice || !api.voiceInput) return {stop(){}};
   const open=$('talk-mic'), room=mic('room'), edit=mic('edit'), next=mic('next'), device=mic('device');
   const offline=api.replayOnly===true;
@@ -57,6 +69,8 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
   function ready() {
     mic('start').disabled=!device.value || !mic('permit').checked || device.disabled;
   }
+  const endpoint=()=>mic('endpoint').querySelector('input:checked').value;
+  mic('endpoint').onchange=()=>put('device-note',endpointHints[endpoint()]);
   async function refresh() {
     const id=++scan, previous=device.value;
     device.disabled=mic('refresh').disabled=true;
@@ -66,16 +80,18 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
     try {
       const data=await api.microphones();
       if(scan!==id) return;
-      device.replaceChildren(...data.devices.map(d=>new Option((d.default?'默认 · ':'')+d.name+' · '+d.host,d.id)));
+      device.replaceChildren(...data.devices.map(d=>new Option((d.recent?'上次可用 · ':d.default?'默认 · ':'')+d.name+' · '+d.host,d.id)));
       if(!device.length) device.add(new Option('未发现可用输入设备',''));
       if(previous && data.devices.some(d=>d.id===previous)) device.value=previous;
       device.disabled=!device.value;
       mic('example').disabled=!data.example;
-      put('device-note',device.value?'停顿约 0.8 秒自动收句，每句最长 25 秒。建议佩戴耳机。':
+      mic('endpoint').hidden=!device.value;
+      put('device-note',device.value?endpointHints[endpoint()]:
         '可以先用样例体验。连接麦克风后，点“刷新设备”。');
     } catch {
       if(scan!==id) return;
       device.replaceChildren(new Option('暂时无法读取设备',''));
+      mic('endpoint').hidden=true;
       put('device-note','请检查麦克风权限，稍后再刷新。');
     } finally {
       if(scan===id) {mic('refresh').disabled=false;ready();}
@@ -85,7 +101,7 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
   $('talk-immerse').hidden=false;
   if(offline) {
     $('talk-immerse').title='离线回放语音样例与实测结果';
-    for(const el of [device,mic('device-note'),mic('start'),mic('loop').parentElement,mic('permit').parentElement,
+    for(const el of [device,mic('device-note'),mic('endpoint'),mic('start'),mic('loop').parentElement,mic('permit').parentElement,
       mic('panel').querySelector('.mic-field'),mic('panel').querySelector('.mic-modes')]) el.hidden=true;
     mic('panel').querySelector('.mic-intro strong').textContent='明天就要上台答辩了…';
     mic('play-reply').parentElement.hidden=false;
@@ -112,7 +128,7 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
       return;
     }
     put('info','本机分析声音和文字，原音不上传。'+
-      (mayShare?'自报感受优先。':route?'当前不附带情绪线索。':'')+
+      (mayShare?(ownMood?.()?'当前自报感受优先。可在「我的心情」清除后切回 C2。':'自报感受优先。'):route?'当前不附带情绪线索。':'')+
       (chat.voice.enabled?'朗读时自动关麦。':'当前仅文字回复，可在顶部开启朗读。'));
     void refresh();
   }
@@ -194,6 +210,7 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
     if(!valid(run) || run.route!==provider()) {if(run===call) stop();return;}
     if(chat.voice.playing) chat.voice.stop();
     run.turn=++serial;
+    run.finished=false;
     run.trace=0;
     run.accepted=false;
     preview();
@@ -206,7 +223,8 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
     put('words','准备好后再开始。');
     state('opening',run.example?'准备答辩样例':'正在准备麦克风');
     try {
-      await api.voiceInput({action:'start',turn:run.turn,device:run.device,allowMic:!run.example});
+      await api.voiceInput({action:'start',turn:run.turn,device:run.device,allowMic:!run.example,
+        ...(!run.example && {endpoint:run.endpoint})});
     } catch(error) {
       if(valid(run)) stop(error.message || '语音输入暂不可用，请重新选择设备。');
     }
@@ -215,7 +233,7 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
     if(call || !example && (offline || mic('start').disabled || !mic('permit').checked)) return;
     const route=provider();
     const selected=mic('support').querySelector('input:checked')?.value;
-    const run={example,route,device:example?'example':device.value,review:mic('review').checked,
+    const run={example,route,endpoint:endpoint(),device:example?'example':device.value,review:mic('review').checked,
       preference:mic('support').hidden?'open':selected,
       share:!!route && sharing() && mic('share').checked,loop:!example && mic('loop').checked,reply:0};
     mic('permit').checked=false;
@@ -322,7 +340,7 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
     } else if(event.type==='listening') {
       chat.voice.prepare();
       state('listen',offline?'正在回放答辩样例':run.example?'正在听答辩样例':'我在听',run.example?'':'说完了');
-      put('words',offline?'合成发言 · 按声音进度回放实测结果':run.example?'以下是一段合成发言，正在实时识别…':'可以开始说话了，停顿一下就会自动收句。');
+      put('words',offline?'合成发言 · 按声音进度回放实测结果':run.example?'以下是一段合成发言，正在实时识别…':endpointHints[run.endpoint]);
       put('cue','C2 · 等待声音与文字');
       if(run.example && !offline) {
         sample=new Audio('media/voice-example.wav');
@@ -330,6 +348,10 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
         void sample.play().catch(()=>{if(valid(run) && phase==='listen') put('words','预览声音未播放，本机识别仍在进行。');});
       }
     } else if(event.type==='meter' && phase==='listen') {
+      if(!run.example && !run.finished) {
+        const status=event.elapsed>=21?'接近 25 秒上限':event.waiting?'在等你继续':'我在听';
+        if(mic('status').textContent!==status) put('status',status);
+      }
       put('elapsed',Number(event.elapsed).toFixed(1)+' s');
       const bar=bars.shift();
       bar.dataset.height=String(Math.min(6,Math.max(0,Math.ceil(event.level*6))));
@@ -351,8 +373,9 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
       preview(draft.packet?{packet:draft.packet,example:run.example}:null);
       edit.value=draft.text;
       if(!draft.text) {stop('这句没有听清，未发送。');return;}
-      if(run.review || event.limit) {
-        state('review',event.limit?'已到单句时限，请确认':'这句听对了吗？','确认发送');
+      const short=!run.example && !run.finished && (event.short || (draft.text.match(/[\p{L}\p{N}]/gu) || []).length<=4);
+      if(run.review || event.limit || short) {
+        state('review',event.limit?'已到单句时限，请确认':short?'只听到一小段，请确认':'这句听对了吗？','确认发送');
         review();
         edit.focus();
       } else void deliver();
@@ -375,6 +398,7 @@ export function mountMicrophone({api,chat,send,cancel,provider,sharing,prepare,p
     if(phase==='listen') {
       next.disabled=true;
       const run=call;
+      run.finished=true;
       void api.voiceInput({action:'finish',turn:run.turn}).catch(()=>{if(valid(run)) stop('已关闭麦克风，请重试。');});
     } else if(phase==='review') void deliver();
     else if(['done','paused'].includes(phase)) void listen(call);

@@ -205,6 +205,24 @@ class ChatProbe:
         assert not w._device_check_started and not w.controller.session_id
         print("PASS · home, chat, check-in, emoji, local profile, commands, audio, assessment, history and reset", flush=True)
 
+    def missing_audio_hint(self):
+        """The cue card and the original evidence must name the same channels."""
+        self.w._open_studio({
+            "kind": "regulation-observation", "schemaVersion": 1, "source": "session",
+            "start": 0, "end": 8, "combined": "negative", "conflict": True,
+            "audio": "missing", "visual": "positive",
+            "recognition": {"model": "C2", "modalities": ["visual", "text"], "text": "negative"},
+        })
+        wait_for(lambda: self.text("#walk-state") == "待确认")
+        assert self.text("#walk-hint") == "画面与文字有分歧，优先听你怎么说。"
+        assert "声音" not in self.text("#walk-channels") and self.selected() == "break"
+        self.say("我其实很紧张")
+        assert "分歧" not in self.text("#walk-hint") and self.selected() == "grounding"
+        self.click("#walk-why")
+        assert "画面偏正向，文字偏负向。画面与文字有分歧。" in self.text("#talk-extra")
+        self.click("#talk-dlg-close")
+        print("PASS · visual/text conflict, user correction and original evidence", flush=True)
+
     def cloud(self, packet):
         w = self.w
         w._open_studio({**packet, "source": "file"})
@@ -481,6 +499,7 @@ def main():
             try:
                 check = ChatProbe(w, log, args.screens)
                 check.local()
+                check.missing_audio_hint()
                 clips, failures = load_catalog()
                 assert not failures
                 packet = clips[0].packet
