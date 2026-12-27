@@ -1,0 +1,26 @@
+{
+  "guide": [
+    {"share":true,"preference":"listen","effective":"listen","strategies":11,"examples":22},
+    {"share":true,"preference":"open","effective":"open","strategies":13,"examples":26},
+    {"share":true,"preference":"ideas","effective":"ideas","strategies":13,"examples":26},
+    {"share":false,"preference":"listen","effective":"open","strategies":13,"examples":26},
+    {"share":false,"preference":"open","effective":"open","strategies":13,"examples":26},
+    {"share":false,"preference":"ideas","effective":"open","strategies":13,"examples":26}
+  ],
+  "choices": {
+    "inputs": 16,
+    "source": {"manual":192,"profile":48,"default":16},
+    "changes": [
+      [null,11,8,13],
+      [11,0,16,16],
+      [8,16,0,16],
+      [13,16,16,0]
+    ],
+    "paired": {"unchanged":136,"adviceOnly":18,"activityOnly":0,"both":6}
+  },
+  "review": {
+    "outcomes": {"skip":12,"pause":297,"helpful":77,"alternative":154},
+    "signals": {"scoreOnly":165,"feedbackOnly":77,"both":55,"neither":231},
+    "feedbackOnly": {"lower":55,"equal":11,"missing":11}
+  }
+}

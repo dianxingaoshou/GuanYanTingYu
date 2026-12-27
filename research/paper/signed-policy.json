@@ -1,0 +1,16 @@
+{
+  "alpha": 0.025,
+  "by_polarity": {
+    "0": {
+      "n": 852,
+      "neutral_gap": 0.07463280308591425,
+      "signed_gap": 0.13706936143742954
+    },
+    "2": {
+      "n": 731,
+      "neutral_gap": 0.09452874381026627,
+      "signed_gap": 0.152836196849365
+    }
+  },
+  "version": "light-mer-signed-v1"
+}
