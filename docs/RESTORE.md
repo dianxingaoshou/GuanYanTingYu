@@ -1,9 +1,14 @@
 # 安装和还原说明
 
+[教师阅览指南](TEACHER.md) · [复算论文表格](../research/paper/README.md) · [项目首页](../README.md)
+
+**只看论文和演示可停在第一节。** 桌面基础环境、真实识别模型、语音朗读包、在线对话均按需准备。已有可运行环境时，先核对当前目录和文件，避免重复安装或复制。
+
 ## 不安装模型就能做的事
 
-- **现场演示**　[下载答辩包](https://github.com/dianxingaoshou/GuanYanTingYu/releases/download/v1.1.0/GuanYanTingYu-demo-v1.1.0.zip) 后先解压。新版 Edge 或 Chrome 直接打开「观颜听语-离线互动演示.html」。选「查看整段结果 → 一键调节与复测 → 沉浸陪伴」体验语音回放。另一个 HTML 是独立评估页。两个文件都不连接外部服务。
+- **离线演示**　从 `main` 下载[互动演示单文件](../答辩材料/观颜听语-离线互动演示.html)，用新版 Edge 或 Chrome 打开。选「查看整段结果 → 一键调节与复测 → 沉浸陪伴」体验语音回放。[算法评估页](../答辩材料/观颜听语-算法评估.html)可独立使用。两个文件都不连接外部服务。
 - **复核算法**　下载整个仓库后，在根目录运行 `py -3.12 -S -m scripts.check_release`。该命令只读校验 6 条原片、分支分数、评估汇总和模型参数。详见[实验复现说明](EVALUATION.md)。
+- **复核论文扩展表和调节逻辑**　运行 `py -3.12 -B -S -m docs.verify_paper` 和 `node research/paper/check-regulation.mjs --verify`。这两项分别需要 Python 3.12 和 Node.js 22 或更新版本。
 - **回到升级前**　[原版源码和课堂样例](https://github.com/dianxingaoshou/GuanYanTingYu/tree/v1.0.0-demo) 保留在独立标签中。
 
 ## 先运行桌面程序
@@ -37,7 +42,13 @@ py -3.12 -m venv .venv
 
 ### 1. 还原模型文件
 
-用下面两种方式之一。将 `--root .` 指向新项目，`--source` 指向包含 `models` 和 `.runtime` 的原机模型根目录。
+如果已有环境，先执行下列只读检查。使用原机共享环境时省略 `--root .`。看到 43/43 可以跳过模型文件还原。此检查只核对文件内容，未加载 GPU 或重新推理。
+
+```powershell
+py -3.12 -B -S -m scripts.prepare_c2 --root .
+```
+
+新机需要准备现场推理时，下面两种方式只选一种。`--root .` 指向新项目，`--source` 指向包含 `models` 和 `.runtime` 的原机模型根目录。方式 A 会在目标目录复制缺少的文件，同样会占用磁盘。方式 B 从上游取齐最多约 14.4 GB 的基础模型文件，此外还需预留 Python 环境和安装缓存的空间。
 
 ```powershell
 # A. 已持有原机环境
@@ -47,7 +58,7 @@ py -3.12 -m venv .venv
 & .\.venv\Scripts\python.exe -m scripts.prepare_c2 --root . --download
 ```
 
-仅恢复随项目打包的两份参数和三份清单可以使用 `--bundled`。项目内的 [文件索引](../research/runtime/index.json) 包含目标位置、大小、SHA-256 和外部来源。复制与下载会跳过已通过校验的文件，保留并报告不一致的旧文件。新文件先写临时文件，校验通过才会安装。下载中断后可以重试，已完成的文件仍可复用。
+仅还原随项目打包的两份参数和三份清单可以使用 `--bundled`。项目内的[文件索引](../research/runtime/index.json)包含目标位置、大小、SHA-256 和外部来源。复制与下载会跳过已通过校验的文件，保留并报告不一致的旧文件。下载中断后，重跑同一命令可复用已完成的文件。服务器支持分段请求时会从同版本的 `.part` 临时文件续传，不支持时重新下载当前文件。新文件通过长度及摘要校验才会安装。
 
 Light-MER 使用原 Stage 2 模型和固定版本配置。Qwen2.5-Omni-3B 使用识别分支所需的两个权重分片及配置。项目保留原实验的魔搭版本清单，下载地址使用文件摘要相同的 Hugging Face 版本。第三个语音生成分片不参与 C2 识别。Serena 朗读另用独立语音包。模型参数恢复后，用 `python -m scripts.prepare_c2 --root .` 检查全部 43 个文件。
 

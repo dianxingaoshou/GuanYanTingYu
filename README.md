@@ -1,10 +1,37 @@
-# 观颜听语-基于音视频多模态的情绪量化与自适应调节系统
+# 观颜听语——基于音视频多模态的情绪量化与自适应调节系统
 
-Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自己的感受，再和小观对话或练习。支持本地引导和按次授权的 DeepSeek 对话。
+**白学公组 · 金宝林、潘杭慧、李俊涛**　[教师阅览指南](docs/TEACHER.md) · [论文实验数据](research/paper/README.md) · [识别复算](docs/EVALUATION.md) · [桌面安装](docs/RESTORE.md)
 
-**[下载离线答辩包](https://github.com/dianxingaoshou/GuanYanTingYu/releases/download/v1.1.0/GuanYanTingYu-demo-v1.1.0.zip)** · [桌面版安装](docs/RESTORE.md) · [答辩速查](答辩材料/答辩速查.md) · [升级前版本](https://github.com/dianxingaoshou/GuanYanTingYu/tree/v1.0.0-demo)
+系统先从声音、画面与文字判断情感极性，再由用户确认或纠正。调节模块结合本人感受、偏好和本次选择推荐练习，结束后分别记录自评与体验反馈。识别研究以 **Light-MER 为基线**，考察复合教师 T 和条件复核 C2 在不同输入下各自带来的变化。
 
-解压答辩包后，双击「观颜听语-离线互动演示.html」即可体验六条音视频、C2 决策过程和调节复测。在聊天框下点「沉浸陪伴」还能回放一句答辩发言，核对转写并试听三种回应。打开「观颜听语-算法评估.html」可以单独做规则实验。两页均可断网使用，无需安装模型。桌面程序另支持现场推理和麦克风连续对话。
+## 首次查看
+
+**只看演示时，下载一个 [离线互动演示 HTML](答辩材料/观颜听语-离线互动演示.html) 即可。** 在文件页点右上方的下载按钮（Download raw file），保存后用 Edge 或 Chrome 打开。文件约 9.3 MiB，包含六条实测样例。无需安装程序、下载模型、登录账号或提供密钥。
+
+| 想了解什么 | 从这里开始 | 可以核对什么 |
+|---|---|---|
+| 项目解决了什么问题 | [56 秒讲解视频](答辩材料/观颜听语-小观讲解版.mp4) · [答辩速查](答辩材料/答辩速查.md) | 从音视频输入到确认、练习和复测的完整过程 |
+| 为什么同一类候选有时改判、有时保留 | [离线互动演示](答辩材料/观颜听语-离线互动演示.html) → 换一组 → 一次选择 / 微笑的眼睛 → 整段 → 完整输入 → 决策过程 | 逐步对照教师初判、三方共识与两项预期增量 |
+| 用户能否纠正识别结果 | 在演示中点「一键调节与复测」，修改感受，再手选另一种活动 | 对比系统推荐、本轮实际练习和复测反馈 |
+| 识别效果如何 | [离线算法评估 HTML](答辩材料/观颜听语-算法评估.html) · [18 种方案对照表](research/paper/paper-comparisons.csv) · [转写对照表](research/paper/paper-asr.csv) | 页面交互比较五种主要方法，CSV 另列扩展对照及不同评测批次 |
+| 论文结果能否复核 | [获取当前 main 源码 ZIP](https://github.com/dianxingaoshou/GuanYanTingYu/archive/refs/heads/main.zip) → 解压 → 打开含 `README.md` 和 `start.cmd` 的目录 | 按需运行下面的命令，分别核对识别主实验、论文扩展表和调节逻辑 |
+| 如何用自己的音视频运行 | [安装桌面程序和准备本地模型](docs/RESTORE.md) | 先开桌面样例，再按需配置现场推理。已有权重可以复用 |
+
+在项目根目录打开 PowerShell。前两条命令只用 Python 3.12 标准库，第三条使用 Node.js 22 或更新版本。三项可分开执行，均不调用外部模型。
+
+```powershell
+py -3.12 -B -S -m scripts.check_release
+py -3.12 -B -S -m docs.verify_paper
+node research/paper/check-regulation.mjs --verify
+```
+
+| 命令 | 成功时可以核对的内容 |
+|---|---|
+| [scripts.check_release](scripts/check_release.py) | 30,988 次判断、120 个混淆矩阵和 96 组规则实验 |
+| [docs.verify_paper](docs/verify_paper.py) | 980 行方法对照和 108 行转写对照的指标与计数。置信区间保留原实验记录 |
+| [check-regulation.mjs](research/paper/check-regulation.mjs) | 256 组推荐输入、160 对自述比较和 540 组复测情形 |
+
+> 离线演示使用既有实测结果。识别复算从封存的 L、H、T 分数开始，不重新提取音视频特征。论文扩展表、原始素材和模型参数的提供范围见[数据说明](research/paper/README.md)。请以 `main` 的代码和说明为准，[v1.1.0 答辩包](https://github.com/dianxingaoshou/GuanYanTingYu/releases/download/v1.1.0/GuanYanTingYu-demo-v1.1.0.zip) 保留的是早期课堂版本。
 
 ![桌面首页，可选择音视频、进入演示中心或主动填写感受](docs/images/home.png)
 
@@ -35,7 +62,14 @@ Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自
 
 ## 算法实验与评估中心
 
-下载仓库后，在根目录运行 `py -3.12 -S -m scripts.check_release`。只用 Python 标准库即可逐条复算已发布的分支分数，并核验样例、规则、矩阵及随附模型参数。详见 [实验复现说明](docs/EVALUATION.md)。
+以固定的 Light-MER 直接分类结果 L 为起点，H 在同一主干的冻结特征上学习线性读出。T 引入 Qwen2.5-Omni-3B 和桌面特征，按实际可用模态选择一对分类头。C2 从 T 的初判出发，对改判候选进行条件复核。详见[算法与代码导读](docs/TEACHER.md)和[复算方法](docs/EVALUATION.md)。
+
+| 历史五套固定转写，四种条件等权 | L 基线 | LT 等权融合 | T 复合教师 | C 原融合 | C2 条件复核 |
+|---|---:|---:|---:|---:|---:|
+| 准确率 | 54.36% | 64.09% | 68.32% | 69.76% | 69.44% |
+| Macro-F1 | 50.28% | 57.25% | 57.61% | 60.16% | 59.86% |
+
+在这一协议下，C2 相对 L 的准确率提高 15.08 个百分点，Macro-F1 提高 9.59 个百分点。LT 衡量直接接入整个 T 后的变化。要判断新增复核规则的代价，应比较 C 和 C2。两组比较回答不同问题。数值来自[分组对照表](research/paper/paper-comparisons.csv)，差值用未舍入的数值计算。
 
 [下载单文件评估页](答辩材料/观颜听语-算法评估.html) 或在桌面版选择「算法评估」。比较 Light-MER、教师、分类头与教师均值、原 C、C2 五种方案，切换完整输入、缺文字、缺画面、缺音频四种条件。点混淆矩阵看误判分母，切换「规则实验」复算两项保护规则的四种组合。实验开关不改变日常识别。
 
@@ -134,7 +168,7 @@ Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自
 - 新版使用本目录 `data/` 存放当前应用数据，调节记录的本地文件为 `data/studio.json`。样例原片及推理数据单独存放在 `data/demo/`。项目仅在进入实时观察或实验页时枚举设备，采集需用户选择并开始会话。
 - 首页与现场推理分别由 `emotion_assistant/recognition_panel.py`、`local_media_widgets.py`、`desktop_teacher.py` 及 `scripts/` 下的工作进程实现。 `emotion_assistant/c2/` 保存冻结规则和适配器。演示中心的样例核验、播放器与展示逻辑分别在 `demo_catalog.py`、`demo_player.py`、`demo_center.py`。
 - 调节端基于 [emotion-regulation-studio 的交接说明](https://github.com/li-111111/emotion-regulation-studio/blob/deac0fdc3a5dc4855098f31f7cea58b50f676b93/HANDOFF.md) 所在版本 `deac0fdc`。保留其本地计划、活动、声音、评估、偏好和可选网关。`studio_host.py`、`studio_store.py`、`studio_gateway.py` 和 `regulation/src/qt-bridge.js` 负责 Qt 宿主与原有界面的通信。演示页 `regulation/src/walkthrough.js` 与完整调节页复用活动、音频和自评逻辑。
-- `research/` 含实验汇总、去除片段标识的原分支分数、C2 自训练参数和本地页面。`python -m scripts.prepare_c2` 只检查文件。恢复现场识别环境请看[安装说明](docs/RESTORE.md)。
+- `research/` 含实验汇总、去除片段标识的分支分数、H 与 T 的参数和本地页面。[research/paper](research/paper/README.md) 另存扩展对照、转写回放、EmotionTalk 首测与情绪调节实验。`python -m scripts.prepare_c2` 只检查文件。恢复现场识别环境请看[安装说明](docs/RESTORE.md)。
 - `presentation/` 是单文件离线版的播放器模板。打包时内嵌经转码的六条视频、时间轴、调节代码、30 秒音乐片段、引导与对话配音。`voice-example.json` 记录内置合成发言的 C2 实测时间线，播放时跟随音轨进度，不访问设备或在线模型。演示片段出自 CH-SIMS v2 和 MER 2023，供课堂说明具体实验，相关素材权利归原权利人。
 
 ## 实测与回放
@@ -182,9 +216,11 @@ Windows 桌面应用。用声音、画面和文字观察情绪线索，核对自
 ```powershell
 $py = if (Test-Path .\.venv\Scripts\python.exe) { ".\.venv\Scripts\python.exe" } else { "..\人工智能\.venv\Scripts\python.exe" }
 & $py -S -m scripts.check_release
+& $py -B -S -m docs.verify_paper
+node research/paper/check-regulation.mjs --verify
 & $py -m emotion_assistant --demo --smoke
 & $py -m pytest -q
-node --test regulation/tests/*.test.js
+node --test "regulation/tests/*.test.js"
 & $py -m scripts.check_presentation --screens .runtime/checks
 & $py -m scripts.check_chat --screens .runtime/chatqa
 & $py -m scripts.check_offline_demo
