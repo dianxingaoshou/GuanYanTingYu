@@ -1,0 +1,817 @@
+{
+  "schema": 1,
+  "scope": "historical_experiments_only",
+  "timeline_policies": {
+    "acoustic-continuity-review": {"rule": {"gain": 3.0, "min_target": 0.5, "min_lead": 0.1}},
+    "acoustic-overlap-review": {"rule": {"floor": 0.0, "strength": 32.0}},
+    "complete-directional-review": {
+      "rules": [
+        {
+          "from": 0,
+          "to": 1,
+          "old_gap": 0.07,
+          "new_gap": 0.06,
+          "votes": 0,
+          "pair_support": 2
+        },
+        {
+          "from": 0,
+          "to": 2,
+          "old_gap": 0.04,
+          "new_gap": 0.03,
+          "votes": 0,
+          "pair_support": 0
+        },
+        {
+          "from": 1,
+          "to": 0,
+          "old_gap": 0.2,
+          "new_gap": 0.0,
+          "votes": 0,
+          "pair_support": 0
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "old_gap": 0.04,
+          "new_gap": 0.03,
+          "votes": 0,
+          "pair_support": 0
+        },
+        {
+          "from": 2,
+          "to": 0,
+          "old_gap": 0.2,
+          "new_gap": 0.0,
+          "votes": 0,
+          "pair_support": 3
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "old_gap": 0.07,
+          "new_gap": 0.0,
+          "votes": 0,
+          "pair_support": 2
+        }
+      ],
+      "penalty": 0.02,
+      "experts": {
+        "text": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 2052],
+          "bias": [0.30349537480140254, -0.400536713167424, 0.09704133836604371],
+          "training_rows": 5378
+        },
+        "audio": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 6925],
+          "bias": [0.31341382568130177, -0.47014651255472456, 0.15673268687341582],
+          "training_rows": 5444
+        },
+        "visual": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 12302],
+          "bias": [0.18718064346472227, -0.3055453193230549, 0.11836467585835772],
+          "training_rows": 5444
+        }
+      }
+    },
+    "complete-review": {
+      "rule": {
+        "share": 1.0,
+        "neutral_offset": 0.0,
+        "max_anchor_margin": 0.1,
+        "min_proposal_margin": 0.04,
+        "input_dim": 8,
+        "coefficient_shape": [9, 3],
+        "penalty": 0.08
+      },
+      "penalty": 0.08,
+      "experts": {
+        "text": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 2052],
+          "bias": [0.30349537480140254, -0.400536713167424, 0.09704133836604371],
+          "training_rows": 5378
+        },
+        "audio": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 6925],
+          "bias": [0.31341382568130177, -0.47014651255472456, 0.15673268687341582],
+          "training_rows": 5444
+        },
+        "visual": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 12302],
+          "bias": [0.18718064346472227, -0.3055453193230549, 0.11836467585835772],
+          "training_rows": 5444
+        }
+      }
+    },
+    "context-review": {
+      "no_visual": {
+        "rules": [
+          {
+            "from": 0,
+            "to": 1,
+            "gain": 0.12,
+            "quality": 0.25,
+            "veto": 0.12,
+            "context_floor": 0.0,
+            "audio_support": 0.0
+          },
+          {"from": 1, "to": 0, "gain": 0.08, "audio_support": -0.2},
+          {"from": 1, "to": 2, "gain": 0.08, "audio_support": -0.2},
+          {
+            "from": 2,
+            "to": 1,
+            "gain": 0.0,
+            "quality": 0.45,
+            "veto": 0.25,
+            "context_floor": -0.35,
+            "audio_support": 0.0
+          }
+        ],
+        "share": 1.0
+      },
+      "synchronous_gap": {
+        "rules": [
+          {
+            "from": 0,
+            "to": 1,
+            "gain": 0.0,
+            "quality": 0.45,
+            "veto": 0.25,
+            "context_floor": -0.35,
+            "audio_support": 0.0
+          },
+          {"from": 1, "to": 0, "gain": 0.25, "audio_support": 0.08},
+          {"from": 1, "to": 2, "gain": 0.08, "audio_support": -0.2},
+          {
+            "from": 2,
+            "to": 1,
+            "gain": 0.12,
+            "quality": 0.25,
+            "veto": 0.12,
+            "context_floor": 0.0,
+            "audio_support": 0.0
+          }
+        ],
+        "share": 1.0
+      }
+    },
+    "desktop-neutral-review": {
+      "rule": {
+        "family": "compact",
+        "subset": "desktop_neutral",
+        "strength": 0.2,
+        "share": 0.75,
+        "maximum_gap": 0.7,
+        "minimum_neutral": 0.56,
+        "minimum_lead": 0.22,
+        "maximum_positive": 0.2
+      },
+      "head": {
+        "input_dim": 11,
+        "coefficient_shape": [3, 11],
+        "bias": [0.21824167971904446, -0.22670744052016734, 0.008465760801123299]
+      }
+    },
+    "directional-fusion": {
+      "no_visual": {
+        "rule": {
+          "input_dim": 21,
+          "coefficient_shape": [22, 3],
+          "penalty": 0.008,
+          "anchor": "reference",
+          "share": 1.0,
+          "neutral_offset": 0.0
+        },
+        "threshold": [0.04, 0.15, 0.15],
+        "support": 0
+      },
+      "synchronous_gap": {
+        "rule": {
+          "input_dim": 31,
+          "coefficient_shape": [32, 3],
+          "penalty": 0.008,
+          "anchor": "previous",
+          "share": 1.0,
+          "neutral_offset": 0.0
+        },
+        "threshold": [0.1, 0.15, 0.15],
+        "support": 0
+      }
+    },
+    "directional-pair": {
+      "no_visual": {
+        "rule": {
+          "input_dim": 21,
+          "coefficient_shape": [21],
+          "intercept": 0.1455534360500761,
+          "focus_on_disagreement": true,
+          "C": 0.03
+        },
+        "recover_at": 0.42,
+        "neutral_at": 0.0,
+        "required_votes": 2
+      },
+      "synchronous_gap": {
+        "rule": {
+          "input_dim": 31,
+          "coefficient_shape": [31],
+          "intercept": 1.7794103367168734,
+          "focus_on_disagreement": false,
+          "C": 0.03
+        },
+        "recover_at": 0.5,
+        "neutral_at": 0.48,
+        "required_votes": 2
+      }
+    },
+    "dual-neutral-recovery-review": {"rule": null},
+    "dynamic-conflict": {
+      "no_visual": {
+        "rule": {"min_margin": 0.0, "max_previous_gap": 0.24, "anchor": 0.0, "offset": -0.3},
+        "strength": 1.0,
+        "head": {"input_dim": 8, "coefficient_shape": [8], "bias": 0.2945754404612032}
+      }
+    },
+    "minicpm-protected": {
+      "no_visual": {
+        "rules": [
+          {
+            "from": 0,
+            "to": 2,
+            "gate": {
+              "voice_quality": 0.25,
+              "voice_confidence": 0.03,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.12,
+              "polar_margin": 0.12
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "gate": {
+              "voice_quality": 0.65,
+              "voice_confidence": 0.03,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.05,
+              "polar_margin": 0.05
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "gate": {
+              "voice_quality": 0.25,
+              "voice_confidence": 0.2,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.0,
+              "polar_margin": 0.0
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "gate": {
+              "voice_quality": 0.25,
+              "voice_confidence": 0.03,
+              "strict": true,
+              "center_only": false,
+              "neutral_margin": 0.4,
+              "polar_margin": 0.4
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "gate": {
+              "voice_quality": 0.45,
+              "voice_confidence": 0.03,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.0,
+              "polar_margin": 0.0
+            },
+            "maximum_polar_confidence": 0.3
+          }
+        ],
+        "method": "voice_mix"
+      },
+      "synchronous_gap": {
+        "rules": [
+          {
+            "from": 0,
+            "to": 2,
+            "gate": {
+              "voice_quality": 0.25,
+              "voice_confidence": 0.2,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.12,
+              "polar_margin": 0.12
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "gate": {
+              "voice_quality": 0.65,
+              "voice_confidence": 0.2,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.12,
+              "polar_margin": 0.12
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "gate": {
+              "voice_quality": 0.25,
+              "voice_confidence": 0.03,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.05,
+              "polar_margin": 0.05
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "gate": {
+              "voice_quality": 0.25,
+              "voice_confidence": 0.03,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.24,
+              "polar_margin": 0.24
+            },
+            "maximum_polar_confidence": 1.0
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "gate": {
+              "voice_quality": 0.25,
+              "voice_confidence": 0.03,
+              "strict": false,
+              "center_only": false,
+              "neutral_margin": 0.05,
+              "polar_margin": 0.05
+            },
+            "maximum_polar_confidence": 0.3
+          }
+        ],
+        "method": "voice_mix"
+      }
+    },
+    "minicpm-review": {
+      "no_visual": {
+        "gate": {
+          "voice_quality": 0.25,
+          "voice_confidence": 0.2,
+          "strict": false,
+          "center_only": false,
+          "neutral_margin": 0.05,
+          "polar_margin": 0.12
+        },
+        "method": "voice_mix"
+      },
+      "synchronous_gap": {
+        "gate": {
+          "voice_quality": 0.25,
+          "voice_confidence": 0.03,
+          "strict": false,
+          "center_only": false,
+          "neutral_margin": 0.12,
+          "polar_margin": 0.12
+        },
+        "method": "voice_mix"
+      }
+    },
+    "neutral-agreement-review": {
+      "rule": {
+        "margin": 0.0,
+        "share": 0.75,
+        "min_probability": 0.4,
+        "family": "extended",
+        "subset": "active",
+        "strength": 1.0
+      },
+      "head": {"input_dim": 8, "coefficient_shape": [1, 8], "bias": [-0.6067734241951207]}
+    },
+    "neutral-consensus-acoustic": {
+      "rule": {"target": 2, "mix": 0.7, "max_gap": 0.24, "min_lead": 0.1},
+      "strength": 0.4,
+      "head": {
+        "input_dim": 21,
+        "coefficient_shape": [3, 21],
+        "bias": [0.5811212797800563, -0.9228151515812102, 0.34169387180115285]
+      }
+    },
+    "neutral-consensus-review": {
+      "rule": {"target": 2, "mix": 1.0, "max_gap": 0.24, "min_lead": 0.17},
+      "strength": 0.02,
+      "head": {
+        "input_dim": 21,
+        "coefficient_shape": [3, 21],
+        "bias": [0.5803172292977109, -0.9117696256357144, 0.33145239633800316]
+      }
+    },
+    "neutral-corroboration": {
+      "rule": {
+        "target": 0,
+        "support": "two_acoustic_models",
+        "voice_weight": 0.6,
+        "max_gap": 0.35,
+        "min_lead": 0.3
+      }
+    },
+    "neutral-guard": {"text_floor": 0.2},
+    "neutral-pair-review": {
+      "rule": {
+        "keep_floor": 0.0,
+        "entry_floor": 0.61,
+        "max_gap": 0.2,
+        "cue": "global_acoustic",
+        "family": "disagreement",
+        "subset": "pair_undecided",
+        "strength": 0.12
+      },
+      "head": {"input_dim": 15, "coefficient_shape": [1, 15], "bias": [-1.082686473179923]}
+    },
+    "neutral-precision-review": {
+      "rule": {
+        "target": 2,
+        "family": "expanded",
+        "mode": "multinomial",
+        "subset": "active",
+        "strength": 0.02,
+        "mix": 1.0,
+        "anchor_neutral": true,
+        "cue": "global_acoustic",
+        "max_gap": 0.2,
+        "min_target": 0.5,
+        "min_lead": 0.15
+      },
+      "head": {
+        "input_dim": 31,
+        "coefficient_shape": [3, 31],
+        "bias": [0.5795791168200443, -0.9105769853246953, 0.33099786850465257]
+      }
+    },
+    "neutral-precision": {
+      "rules": [
+        {
+          "target": 0,
+          "support": "mini_audio",
+          "penalty": 0.005,
+          "share": 1.5,
+          "max_initial_gap": 0.06,
+          "min_proposal_lead": 0.3,
+          "head": {"input_dim": 15, "coefficient_shape": [16, 3], "penalty": 0.005}
+        },
+        {
+          "target": 2,
+          "support": "text_and_audio",
+          "penalty": 0.25,
+          "share": 1.0,
+          "max_initial_gap": 0.25,
+          "min_proposal_lead": 0.05,
+          "head": {"input_dim": 15, "coefficient_shape": [16, 3], "penalty": 0.25}
+        }
+      ]
+    },
+    "neutral-recovery-review": {
+      "rule": {
+        "family": "retained",
+        "subset": "pair_active",
+        "strength": 0.05,
+        "share": 0.5,
+        "cue": "either",
+        "minimum": 0.67,
+        "gap": 0.1,
+        "neutral_margin": 0.1
+      },
+      "head": {"input_dim": 16, "coefficient_shape": [1, 16], "bias": [-2.357278846755732]}
+    },
+    "neutral-reliability-review": {
+      "rule": {
+        "neutral_veto": 0.68,
+        "minimum_direction": 0.48,
+        "family": "expanded",
+        "strength": 0.05,
+        "subset": "active"
+      },
+      "heads": {
+        "neutral": {"input_dim": 39, "coefficient_shape": [39], "bias": -2.850404494599847},
+        "positive": {"input_dim": 39, "coefficient_shape": [39], "bias": -0.3243699075709857}
+      }
+    },
+    "precision-joint-review": {
+      "rules": [
+        {"max_initial_gap": 0.04, "min_proposed_gap": 0.02, "corroborate": false},
+        {"max_initial_gap": 0.2, "min_proposed_gap": 0.12, "corroborate": true}
+      ],
+      "penalty": 0.03,
+      "head": {"input_dim": 15, "coefficient_shape": [16, 3], "penalty": 0.03}
+    },
+    "precision-review": {
+      "rule": {"max_initial_gap": 0.04, "min_proposed_gap": 0.12, "corroborate": true},
+      "penalty": 0.1,
+      "head": {"input_dim": 15, "coefficient_shape": [16, 3], "penalty": 0.1}
+    },
+    "protected-continuity-review": {
+      "rule": {
+        "continuity": {"gain": 3.0, "min_target": 0.5, "min_lead": 0.1},
+        "reliability": {
+          "neutral_veto": 0.68,
+          "minimum_direction": 0.48,
+          "family": "expanded",
+          "strength": 0.05,
+          "subset": "active"
+        }
+      }
+    },
+    "source-calibration": {
+      "no_visual": {"rule": {"acoustic_margin": null, "text_margin": 0.0, "voice_margin": 0.06, "prior_ratio": 0.0}},
+      "synchronous_gap": {
+        "rule": {
+          "from": 2,
+          "pool": "median",
+          "window_share": 0.3,
+          "second_margin": 0.04,
+          "support_ratio": 1.5,
+          "prior_gap": 0.12
+        }
+      }
+    },
+    "source-guard": {"policy": {"minimum_anchor_margin": 0.1, "maximum_neutral_lead": 0.15}},
+    "source-review": {
+      "policy": {
+        "method": "time",
+        "penalty": null,
+        "anchor": "none",
+        "window_support": 2,
+        "recover_at": 0.6,
+        "neutral_at": 0.0
+      }
+    },
+    "supported-review": {
+      "rules": [
+        {
+          "from": 0,
+          "to": 1,
+          "original_margin": 0.22,
+          "proposed_margin": 0.03,
+          "votes": 2,
+          "min_expert_margin": 0.0,
+          "pair_support": 2,
+          "opposition_ratio": 0.5
+        },
+        {
+          "from": 0,
+          "to": 2,
+          "original_margin": 0.04,
+          "proposed_margin": 0.01,
+          "votes": 1,
+          "min_expert_margin": 0.0,
+          "pair_support": 2,
+          "opposition_ratio": 0.5
+        },
+        {
+          "from": 2,
+          "to": 0,
+          "original_margin": 0.16,
+          "proposed_margin": 0.01,
+          "votes": 1,
+          "min_expert_margin": 0.0,
+          "pair_support": 3,
+          "opposition_ratio": 0.5
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "original_margin": 0.1,
+          "proposed_margin": 0.01,
+          "votes": 1,
+          "min_expert_margin": 0.08,
+          "pair_support": 2,
+          "opposition_ratio": 0.5
+        }
+      ],
+      "penalty": 0.02,
+      "experts": {
+        "text": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 2052],
+          "bias": [0.30349537480140254, -0.400536713167424, 0.09704133836604371],
+          "training_rows": 5378
+        },
+        "audio": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 6925],
+          "bias": [0.31341382568130177, -0.47014651255472456, 0.15673268687341582],
+          "training_rows": 5444
+        },
+        "visual": {
+          "C": 0.15,
+          "temperature": 1.0,
+          "neutral_shift": 0.0,
+          "coefficient_shape": [3, 12302],
+          "bias": [0.18718064346472227, -0.3055453193230549, 0.11836467585835772],
+          "training_rows": 5444
+        }
+      }
+    },
+    "temporal-neutral-review": {"rule": {"channel": 0, "weight": 0.4, "target": 2, "max_gap": 0.13, "min_lead": 0.035}},
+    "window-agreement": {
+      "rules": [
+        {
+          "from": 1,
+          "to": 0,
+          "margin": 0.08,
+          "ratio": 1.5,
+          "quality": 0.0,
+          "gain": 0.08,
+          "audio_support": -0.08
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "margin": 0.0,
+          "ratio": 0.5,
+          "quality": 0.0,
+          "gain": 0.08,
+          "audio_support": 0.08
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "margin": 0.0,
+          "ratio": 0.5,
+          "quality": 0.25,
+          "gain": 0.0,
+          "audio_support": 0.0
+        }
+      ],
+      "share": 0.8,
+      "kind": "window_agreement"
+    }
+  },
+  "qwen_model_review": {
+    "comparative-guard": {
+      "evidence": {
+        "complete": {
+          "intercept": 0.02908684665135622,
+          "directions": {
+            "negative/neutral": {
+              "threshold": 1.2394533987983074,
+              "evidence": ["av_polarity_conflict"],
+              "train_sources": 5,
+              "validation_sources": 3,
+              "validation_gain": 3
+            }
+          },
+          "input_dim": 12
+        }
+      },
+      "targeted": {
+        "complete": {
+          "intercept": 0.6292033252409975,
+          "directions": {
+            "negative/neutral": {
+              "threshold": 1.555881166131815,
+              "evidence": ["av_polarity_conflict"],
+              "train_sources": 3,
+              "validation_sources": 2,
+              "validation_gain": 2
+            }
+          },
+          "input_dim": 12
+        }
+      }
+    },
+    "full-study": {
+      "evidence": {
+        "complete": {
+          "intercept": 0.13849349183154597,
+          "threshold": 0.961965289910768,
+          "validation_gain": 1,
+          "training_decisive": 35,
+          "input_dim": 10
+        }
+      },
+      "targeted": {}
+    },
+    "pilot": {
+      "evidence": {
+        "complete": {
+          "intercept": 1.142430071717448,
+          "threshold": 1.4788813568879524,
+          "validation_gain": 3,
+          "training_decisive": 15,
+          "input_dim": 10
+        }
+      },
+      "targeted": {
+        "complete": {
+          "intercept": 1.6540681380738445,
+          "threshold": 1.830840377232419,
+          "validation_gain": 4,
+          "training_decisive": 14,
+          "input_dim": 10
+        }
+      }
+    }
+  },
+  "adoption_gate": {"enabled": false, "intercept": 0.7527163332621828, "thresholds": {}, "input_dim": 29},
+  "contrast": {
+    "condition": "complete",
+    "ridge": 0.1,
+    "training": {"n": 786, "sources": 786},
+    "arms": {
+      "local": {
+        "alpha": 0.45,
+        "routes": [
+          {
+            "from": 0,
+            "to": 2,
+            "baseline_margin_max": 0.2,
+            "proposal_margin_min": 0.05,
+            "validation_repair_sources": 2
+          }
+        ],
+        "coefficient_shape": [17, 3]
+      },
+      "whole": {"alpha": 0.0, "routes": null, "coefficient_shape": [23, 3]},
+      "omni": {"alpha": 0.0, "routes": null, "coefficient_shape": [41, 3]}
+    }
+  },
+  "lane": {
+    "condition": "complete",
+    "ridge": 0.1,
+    "training": {"n": 786, "sources": 786},
+    "arms": {
+      "local": {
+        "alpha": 0.45,
+        "routes": [
+          {
+            "from": 0,
+            "to": 2,
+            "baseline_margin_max": 0.2,
+            "proposal_margin_min": 0.05,
+            "validation_repair_sources": 2
+          }
+        ],
+        "coefficient_shape": [17, 3]
+      },
+      "whole": {"alpha": 0.0, "routes": null, "coefficient_shape": [23, 3]},
+      "omni": {
+        "alpha": 0.8,
+        "routes": [
+          {
+            "from": 0,
+            "to": 2,
+            "baseline_margin_max": 0.35,
+            "proposal_margin_min": 0.05,
+            "validation_repair_sources": 4
+          }
+        ],
+        "coefficient_shape": [41, 3]
+      }
+    }
+  },
+  "standalone-judgment": {"train_n": 786, "coefficient_shape": [3, 25]}
+}

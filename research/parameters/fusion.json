@@ -1,0 +1,126 @@
+{
+  "class_order": ["negative", "neutral", "positive"],
+  "replay_mask_bits": {"audio": 1, "visual": 2, "text": 4},
+  "sources": [
+    "docs/verify_paper.py",
+    "emotion_assistant/c2/frozen/light_mer_directional.py",
+    "emotion_assistant/c2/decision.py",
+    "scripts/paper/light_mer_textless.py",
+    "scripts/paper/light_mer_signed.py"
+  ],
+  "linear_mix_when_available": {
+    "LH": {"weights": {"L": 0.5, "H": 0.5}, "tie_preference": "H"},
+    "LT": {"weights": {"L": 0.5, "T": 0.5}, "tie_preference": "L"},
+    "HT": {"weights": {"H": 0.5, "T": 0.5}, "tie_preference": "H"},
+    "LHT": {"weights": {"L": 0.25, "H": 0.25, "T": 0.5}, "tie_preference": "LH"}
+  },
+  "G": {"source": "HT", "neutral_protection": 0.5},
+  "A": {"no_audio": "HT", "otherwise": "T"},
+  "B_wo_L": {"required_agreement": ["H", "HT"], "fallback": "T"},
+  "B": {"required_agreement": ["L", "H", "HT"], "fallback": "T"},
+  "risk_calibration": {
+    "file": "emotion_assistant/c2/frozen/c_policy.json",
+    "version": "light-mer-directional-v1",
+    "macro_weight": 0.5,
+    "limits": {
+      "balanced": {
+        "conflict": 0.582788499532466,
+        "prior": 0.6226293491158174,
+        "quality": 0.588525780707428,
+        "scores": 0.5655278142588348
+      },
+      "protected": {
+        "conflict": 0.721356062947838,
+        "prior": 0.7200941545697046,
+        "quality": 0.7309806380912579,
+        "scores": 0.7043339104551043
+      }
+    },
+    "teacher_model": {"input_dim": 14, "outputs": 3, "bias": [0.0827051016998559, -0.18776636237864575, 0.10506126067877224]},
+    "residuals": {
+      "conflict": {"input_dim": 13, "outputs": 3, "bias": [-0.05816537213365859, 0.016642641125478676, 0.0415227310081795]},
+      "quality": {"input_dim": 18, "outputs": 3, "bias": [-0.06057967219907305, 0.02042577962988464, 0.04015389256918811]},
+      "scores": {"input_dim": 4, "outputs": 3, "bias": [-0.09016949173723493, 0.00182048123267804, 0.0883490105045573]}
+    },
+    "development_counts": {
+      "train_heads": 312,
+      "train_paired": 156,
+      "paired_sources": 88,
+      "dev_groups": 48,
+      "development": 48,
+      "train_groups": 244,
+      "prior_clips": 2171,
+      "prior_sources": 105,
+      "source_folds": 5
+    },
+    "poststrat": [1.403961308152925, 0.33026255181943803, 1.265776140027637],
+    "moments": {
+      "complete": {
+        "class_f1": [0.8612997090203686, 0.42032332563510394, 0.8597726042230645],
+        "support_plus_predicted": [0.9497927222478121, 0.19944725932749885, 0.8507600184246891]
+      },
+      "no_audio": {
+        "class_f1": [0.8361364728495916, 0.36585365853658536, 0.8352242031334414],
+        "support_plus_predicted": [0.9585444495624136, 0.1888530631045601, 0.8526024873330262]
+      },
+      "no_text": {
+        "class_f1": [0.8357037763609613, 0.3795066413662239, 0.8231981981981982],
+        "support_plus_predicted": [0.9391985260248733, 0.24274527867342238, 0.8180561953017043]
+      },
+      "no_visual": {
+        "class_f1": [0.8509406657018813, 0.3952380952380952, 0.8318009734991888],
+        "support_plus_predicted": [0.9548595117457392, 0.19345923537540305, 0.8516812528788577]
+      }
+    }
+  },
+  "C": {"source": "B", "review": "conflict", "guard": "protected", "teacher_right_limit": 0.721356062947838},
+  "D": {"source": "B", "review": "quality", "guard": "protected", "teacher_right_limit": 0.7309806380912579},
+  "C2": {
+    "source": "C",
+    "audio_missing_requires_strict_win": ["LT", "HT"],
+    "negative_to_positive_requires": {"delta_accuracy_strictly_above": 0.0, "delta_macro_f1_strictly_above": 0.0},
+    "fallback": "T"
+  },
+  "F": {
+    "profile": "research/paper/textless-policy.json",
+    "epsilon": 0.005,
+    "band": [-0.5098977159619613, -0.3364051515356126],
+    "n": 2171,
+    "anchors": 1583,
+    "development_counts": {
+      "audio_extra_dev": 551,
+      "paired_development": 48,
+      "paired_train": 156,
+      "train_sources": 105,
+      "training": 2171,
+      "source_folds": 5
+    },
+    "all_bands": {
+      "F": [-0.5098977159619613, -0.3364051515356126],
+      "relaxed": [-0.6340343006444755, -0.3364051515356126],
+      "strict": [-0.3364051515356126, -0.21685981762258935]
+    },
+    "audio": {
+      "policy": "pitch-energy-spectrum-v1",
+      "weight": 0.25,
+      "band": [-0.4648389106208478, -0.2762955154965507],
+      "intercept": -0.003221870561341378,
+      "input_dim": 26
+    }
+  },
+  "F2R": {
+    "profile": "research/paper/signed-policy.json",
+    "output": "base",
+    "alpha": 0.025,
+    "by_polarity": {
+      "0": {"n": 852, "neutral_gap": 0.07463280308591425, "signed_gap": 0.13706936143742954},
+      "2": {"n": 731, "neutral_gap": 0.09452874381026627, "signed_gap": 0.152836196849365}
+    }
+  },
+  "F2": {"profile": "research/paper/signed-policy.json", "output": "single"},
+  "F2B": {
+    "maximum_neutral_per_polarity": "floor(restored_count / 2)",
+    "scope": ["protocol", "dataset", "condition"],
+    "tie_at_limit": "withhold_entire_block"
+  }
+}

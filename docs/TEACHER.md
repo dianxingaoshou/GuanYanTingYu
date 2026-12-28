@@ -29,6 +29,10 @@
 
 ## 三、论文与源码怎样对照
 
+**查看训练工作量**时，先读[早期训练与探索记录](../research/parameters/early/README.md)。每一组说明研究问题、比较方法和取舍，包括蒸馏、单独适配大模型、缺模态处理和难例配对实验。再用[主模型参数表](../research/parameters/README.md)核对正式 H 和 T 的配置，以及 C2 在相同缺声音条件下的一次收益和一次损失。
+
+下载完整仓库后，在根目录执行 `py -3.12 -B -S research/parameters/verify.py` 可检查 H、T 的压缩参数、选型表、风险校准与两条示例。命令不会下载模型。早期试验仅保留参数摘要与内部计数，不能据此逐次复训。
+
 | 论文位置 | 先读的文件 | 建议沿着哪个问题看 |
 |---|---|---|
 | 第 1–3 章，系统与信息流 | [桌面入口](../emotion_assistant/desktop_entry.py) · [演示中心](../emotion_assistant/demo_center.py) · [观察摘要](../emotion_assistant/observation.py) | 文件、实时观察与主动自述怎样进入系统，哪些信息传给调节端 |

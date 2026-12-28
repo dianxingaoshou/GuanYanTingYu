@@ -1,0 +1,455 @@
+{
+  "schema": 1,
+  "assets_directory": "emotion_assistant/assets",
+  "auxiliary_assets": {
+    "chinese_dimensions": {
+      "file": "chinese-dimensions-v1.npz",
+      "sha256": "e5e73aa857d413a336f7c95b42891b25c5a820a6a7b47d5367e274de7bed7f0a",
+      "intercept": [4.727640709361516, 4.774076959122873],
+      "mixture": [0.7786544816240918, 0.1389359882037256],
+      "weight_shape": [2, 65536],
+      "axes": ["valence", "arousal"],
+      "estimator": "Ridge",
+      "solver": "lsqr",
+      "tolerance": 1e-07,
+      "folds": 5,
+      "seed": 1306,
+      "fit_unique": 1975,
+      "fit_alphas_valence_arousal": [0.1, 0.5],
+      "calibration_valid_for_both": 187
+    },
+    "chinese_affine": {
+      "source": "emotion_assistant/chinese_affect_calibration.py",
+      "version": "cvas-zh-affine-v1",
+      "fitted_rater": "qwen-zh-expressed-va-v1",
+      "fitted_model": "qwen3:8b",
+      "n_fit": 188,
+      "axes": {
+        "valence": {"intercept": 2.374059286610004, "slope": 0.4980813013794064},
+        "arousal": {"intercept": 3.2888845080251228, "slope": 0.3543039078855547}
+      }
+    },
+    "cped": {
+      "file": "cped-emotions-v1.npz",
+      "sha256": "32f1324704a4e0d9f376f453e1c7d93bf01538a4a3df1be44aa174ff72453871",
+      "labels": [
+        "anger",
+        "astonished",
+        "depress",
+        "disgust",
+        "fear",
+        "grateful",
+        "happy",
+        "negative-other",
+        "neutral",
+        "positive-other",
+        "relaxed",
+        "sadness",
+        "worried"
+      ],
+      "bias": [
+        0.6250012727648605,
+        0.10753634989802,
+        0.4857417324620021,
+        -0.755395406666267,
+        -0.6582240238450741,
+        -2.986863859607972,
+        0.14952399105593508,
+        0.8535427826579237,
+        1.509257357211812,
+        0.26444745191359154,
+        0.624317616810042,
+        -0.42335332136389603,
+        0.20446805673803653
+      ],
+      "threshold": 0.45,
+      "weight_shape": [30000, 13],
+      "estimator": "multinomial_logistic",
+      "C": 3,
+      "solver": "lbfgs",
+      "max_iter": 450,
+      "tol": 0.0002,
+      "min_df": 3,
+      "class_frequency_exponent": -0.5
+    },
+    "goemotions_fine": {
+      "file": "goemotions-fine-v1.npz",
+      "sha256": "1eb4bcd758ab5254594134930538e7ea88516a7ee080b7e1df9b43fc1610bef6",
+      "labels": [
+        "admiration",
+        "amusement",
+        "anger",
+        "annoyance",
+        "approval",
+        "caring",
+        "confusion",
+        "curiosity",
+        "desire",
+        "disappointment",
+        "disapproval",
+        "disgust",
+        "embarrassment",
+        "excitement",
+        "fear",
+        "gratitude",
+        "grief",
+        "joy",
+        "love",
+        "nervousness",
+        "optimism",
+        "pride",
+        "realization",
+        "relief",
+        "remorse",
+        "sadness",
+        "surprise",
+        "neutral"
+      ],
+      "bias": [
+        -3.8964716632708765,
+        -5.065813596800562,
+        -4.180605174906018,
+        -3.8975556061207506,
+        -3.568332617587906,
+        -5.202382433255616,
+        -4.8039515438127145,
+        -4.173443821862496,
+        -5.548846991014969,
+        -4.627637523834347,
+        -4.126788728277306,
+        -5.039842491735381,
+        -5.727879006430027,
+        -4.708739825044187,
+        -5.349434459830017,
+        -5.5521455802731,
+        -6.697136191289477,
+        -4.790961905053532,
+        -5.405011384657899,
+        -6.106342695147973,
+        -5.312478408006427,
+        -6.559629033469407,
+        -4.794296530256799,
+        -6.2502569171556015,
+        -6.261283780391471,
+        -4.582449705705114,
+        -4.811864674268693,
+        0.6510005392380825
+      ],
+      "weight_shape": [30000, 28],
+      "threshold_by_label": {
+        "admiration": 0.25,
+        "amusement": 0.15,
+        "anger": 0.2,
+        "annoyance": 0.15,
+        "approval": 0.15,
+        "caring": 0.125,
+        "confusion": 0.15,
+        "curiosity": 0.15,
+        "desire": 0.125,
+        "disappointment": 0.1,
+        "disapproval": 0.1,
+        "disgust": 0.2,
+        "embarrassment": 0.05,
+        "excitement": 0.1,
+        "fear": 0.1,
+        "gratitude": 0.3,
+        "grief": 0.075,
+        "joy": 0.175,
+        "love": 0.175,
+        "nervousness": 0.1,
+        "optimism": 0.2,
+        "pride": 0.05,
+        "realization": 0.1,
+        "relief": 0.125,
+        "remorse": 0.075,
+        "sadness": 0.125,
+        "surprise": 0.075,
+        "neutral": 0.225
+      },
+      "estimator": "one_vs_rest_logistic",
+      "C": 5,
+      "solver": "liblinear",
+      "max_iter": 250,
+      "seed": 0,
+      "min_df": 2,
+      "word_ngram_range": [1, 2]
+    },
+    "asr_character_intensity": {
+      "file": "asr-character-intensity.json.gz",
+      "sha256": "22db0448d6597475af0568b29563c57c9f3138a11aba1c4c2f12c7e8c26a8f15",
+      "schema": "en-asr-within-word-char-ridge-v1",
+      "model_version": "en-asr-within-word-char-ridge-v1-e585e3290f0cd504",
+      "intercept": 0.18089178,
+      "feature_count": 12000,
+      "clean_train_clips": 3374,
+      "clean_train_sources": 1512,
+      "training_rows_after_augmentation": 6748,
+      "alpha": 4.0,
+      "ngram_sizes": [3, 4, 5],
+      "max_features": 12000,
+      "seed": 20261124,
+      "delete_probability": 0.12,
+      "alternate_probability_on_remaining_listed_words": 0.08
+    },
+    "emobank_vad": {
+      "file": "emobank-vad.json.gz",
+      "sha256": "82ee41ea3859e30d4b2f39494803e1505f4eb0189151cd5b553c9b76f32a812b",
+      "schema": "emobank-tfidf-ridge-v1",
+      "axes": ["valence", "arousal", "dominance"],
+      "intercept": [2.9636250904, 2.9912942045, 3.0421273996],
+      "radii": [0.32842028170238313, 0.2729940211371784, 0.22898044090856118],
+      "feature_count": 39412,
+      "alpha": 2,
+      "solver": "lsqr",
+      "tolerance": 1e-07
+    },
+    "english_intensity": {
+      "file": "english-intensity.json.gz",
+      "sha256": "e3d20b8d43b19267fd9b461963339ca59dcd54aa703123cb9b2a5f96452f0804",
+      "schema": "en-intensity-tfidf-ridge-v1",
+      "model_version": "en-intensity-tfidf-ridge-v1-19bb2657c1f39159",
+      "alpha": 4.0,
+      "intercept": 0.156171537,
+      "feature_count": 5000,
+      "solver": "lsqr",
+      "tolerance": 1e-09
+    },
+    "english_polarity": {
+      "file": "english-polarity.json.gz",
+      "sha256": "12855fae1fe020751e03aa368cc0264d2fb7295b5f10abadbd15ca0975d61dde",
+      "schema": "english-tfidf-v1",
+      "model_version": "competition-en-polarity-tfidf-bd32f1fcf8b18d64",
+      "label_order": ["negative", "neutral", "positive"],
+      "intercept": [-0.4649192, 0.3180501, 0.1468692],
+      "feature_count": 5000,
+      "C": 4,
+      "min_df": 3,
+      "optimizer": "L-BFGS-B",
+      "max_iter": 500
+    },
+    "goemotions_reference": {
+      "file": "goemotions-reference.json.gz",
+      "sha256": "87aec5ced9d772712d76978003f3a13462929fa9051351e0bb8b4a16706677e4",
+      "schema": "goemotions-word-bigram-tfidf-lr-v1",
+      "label_order": ["negative", "neutral", "positive"],
+      "intercept": [-0.3150222783006431, 0.7430158057676928, -0.42799352746948094],
+      "feature_count": 49562,
+      "C": 1.0,
+      "class_weight": "balanced",
+      "solver": "lbfgs",
+      "max_iter": 300,
+      "min_df": 2,
+      "word_ngram_range": [1, 2]
+    },
+    "single_cue": {
+      "file": "single-cue-calibration.json",
+      "sha256": "7933a0b21b9b2fa6a02dcd927741aa5d400189c7dbd399c50d5aca690e2ff35a",
+      "label_order": ["positive", "neutral", "negative", "uncertain"],
+      "version": "7591b2a854c2dbb38c74f922acd07c11485b128adbe7d5f3aab90f1df7cf1393",
+      "branches": {
+        "visual": {
+          "ridge": 4.0,
+          "blend": 1.0,
+          "n_fit": 63,
+          "n_policy": 62,
+          "coefficient_shape": [4, 5]
+        },
+        "audio": {
+          "ridge": 1.0,
+          "blend": 1.0,
+          "n_fit": 62,
+          "n_policy": 57,
+          "coefficient_shape": [4, 5]
+        }
+      }
+    },
+    "content_policy": {
+      "file": "content-policy.json",
+      "sha256": "bae09daa80fe300735a2daa3287e93f0a1be8b15b7d89b24dd2e4fbab022ad42",
+      "model_version": "aligned-utterance-polarity-v1",
+      "policy": "text_first",
+      "av_cap": 0.25
+    }
+  },
+  "chsims_foundation_v1": {
+    "file": "chsims-foundation-v1.npz",
+    "sha256": "f7c5ae8fe83399abe95a53099a5087c16aed6f47048eae2d713a2e7c78a23393",
+    "labels": ["negative", "neutral", "positive"],
+    "solver": {"name": "lbfgs", "max_iterations": 3000, "tolerance": 1e-06},
+    "heads": {
+      "base": {
+        "train_available": 1368,
+        "validation_available": 456,
+        "C": 3.0,
+        "class_exponent": 0.5,
+        "optimizer_iterations": 82,
+        "coefficient_shape": [3, 2048],
+        "bias": [0.5426779985427856, -0.5595048666000366, 0.01682686246931553]
+      },
+      "qwen": {
+        "train_available": 1368,
+        "validation_available": 456,
+        "C": 0.3,
+        "class_exponent": 0.5,
+        "optimizer_iterations": 46,
+        "coefficient_shape": [3, 2048],
+        "bias": [0.3909471333026886, -0.34024956822395325, -0.05069756507873535]
+      },
+      "audio": {
+        "train_available": 255,
+        "validation_available": 128,
+        "C": 0.3,
+        "class_exponent": 0.0,
+        "optimizer_iterations": 20,
+        "coefficient_shape": [3, 768],
+        "bias": [0.740280032157898, -1.0506736040115356, 0.3103936016559601]
+      }
+    },
+    "expert_order": ["text", "audio_embedding", "audio_scores", "visual_scores"],
+    "weights": {"base": [0.25, 0.0, 1.0, 1.5], "no_qwen": [0.25, 1.0, 0.5, 1.5], "foundation": [1.0, 1.0, 0.5, 1.5]}
+  },
+  "chsims_adaptive_v2": {
+    "file": "chsims-adaptive-v2.json",
+    "sha256": "06c5fad9ec329da91615a87a035bfcce2c13b46375532ce3cae3a0d277371959",
+    "folds": 5,
+    "policies": {
+      "no_qwen": {
+        "C": 3.0,
+        "balance": 1.0,
+        "gate_l2": 0.01,
+        "gate_shape": [4, 3],
+        "calibrated_experts": 4,
+        "calibration_intercepts": [
+          [0.01828472312682662, -0.03567277518120161, 0.0173880520543763],
+          [0.1429475501451687, -0.3228582127535823, 0.1799106626084133],
+          [0.13325004834527696, -0.2705406701117763, 0.13729062176650036],
+          [0.157685838501442, -0.23620072854851276, 0.07851489004706373]
+        ]
+      },
+      "foundation": {
+        "C": 3.0,
+        "balance": 1.0,
+        "gate_l2": 0.01,
+        "gate_shape": [4, 3],
+        "calibrated_experts": 4,
+        "calibration_intercepts": [
+          [0.05238273971126273, -0.019259230769971655, -0.03312350894129199],
+          [0.1429475501451687, -0.3228582127535823, 0.1799106626084133],
+          [0.13325004834527696, -0.2705406701117763, 0.13729062176650036],
+          [0.157685838501442, -0.23620072854851276, 0.07851489004706373]
+        ]
+      },
+      "av": {
+        "C": 3.0,
+        "balance": 1.0,
+        "gate_l2": 0.01,
+        "gate_shape": [4, 3],
+        "calibrated_experts": 3,
+        "calibration_intercepts": [
+          null,
+          [0.1429475501451687, -0.3228582127535823, 0.1799106626084133],
+          [0.13325004834527696, -0.2705406701117763, 0.13729062176650036],
+          [0.157685838501442, -0.23620072854851276, 0.07851489004706373]
+        ]
+      }
+    }
+  },
+  "qwen_review_guard_targeted_complete": {
+    "file": "research/teacher/qwen-review-guard-v1.json",
+    "sha256": "26613aa529dc721bd025ac0e9bddaa06127ff3ce930e5083151d8eeebd024c36",
+    "input_dim": 12,
+    "intercept": 0.6292033252409975,
+    "directions": {
+      "negative/neutral": {
+        "threshold": 1.555881166131815,
+        "evidence": ["av_polarity_conflict"],
+        "train_sources": 3,
+        "validation_sources": 2,
+        "validation_gain": 2
+      }
+    }
+  },
+  "historical_only": {
+    "ravdess_cue_calibration": {
+      "file": "research-calibration.json",
+      "sha256": "d20c37a267557b1db883842d65eb675f809d2929a18314ef56b19823dba40015",
+      "feature_count": 10,
+      "branches": {
+        "visual": {
+          "model_version": "EmotiEffLib/enet_b0_8_best_afew@520a051c64cd",
+          "temperature": 1.8929097916143545,
+          "intercept": 0.28330424517077535,
+          "n_fit": 63
+        },
+        "audio": {
+          "model_version": "emotion2vec_plus_seed@7be9a30d52bd",
+          "temperature": 3.2222239804328674,
+          "intercept": 0.21421956890487717,
+          "n_fit": 62
+        }
+      },
+      "joint": {"n_policy": 57, "threshold": 0.3602586197848964, "target_empirical_error": 0.25}
+    },
+    "chsims_balanced_v3": {
+      "file": "chsims-balanced-v3.npz",
+      "sha256": "bc2d46bcc10d1c63862f86f126287712679be1a96e729b0f01a51387531d200e",
+      "policies": {
+        "av": {"fixed_share": 0.25, "boost": 0.5, "tilt": 0.0},
+        "foundation": {"fixed_share": 0.0, "boost": 0.0, "tilt": 4.0},
+        "no_qwen": {"fixed_share": 0.0, "boost": 0.0, "tilt": 4.0}
+      },
+      "ordinal_fit": {
+        "foundation": {
+          "clips": 1368,
+          "views": 1609,
+          "source_folds": 5,
+          "alpha": 3.0,
+          "bias": -0.17867724749878286,
+          "input_dim": 2048
+        },
+        "no_qwen": {
+          "clips": 1368,
+          "views": 1609,
+          "source_folds": 5,
+          "alpha": 3.0,
+          "bias": -0.17941046803896443,
+          "input_dim": 2048
+        },
+        "audio": {
+          "clips": 255,
+          "views": 255,
+          "source_folds": 5,
+          "alpha": 3.0,
+          "bias": -0.14023301443861527,
+          "input_dim": 768
+        }
+      }
+    },
+    "chsims_conflict_v4": {
+      "file": "chsims-conflict-v4.json",
+      "sha256": "f5b6281dfb8cfa047a0ade7702cdc56625105ae2eb9cf52d195d99f1ecca7904",
+      "arms": {
+        "foundation": {
+          "C": 0.3,
+          "raw_training_clips_with_text_and_av": 254,
+          "coefficient_shape": [3, 18],
+          "intercept": [0.7167875709188472, -0.9371810645403172, 0.2203934936214676],
+          "prior": 0.0,
+          "width": 1.0,
+          "strength": 0.35,
+          "neutral_threshold": 0.0
+        },
+        "no_qwen": {
+          "C": 0.3,
+          "raw_training_clips_with_text_and_av": 254,
+          "coefficient_shape": [3, 18],
+          "intercept": [0.7170051785778964, -1.0384307020815107, 0.32142552350360953],
+          "prior": 1.0,
+          "width": 0.5,
+          "strength": 1.0,
+          "neutral_threshold": 0.08
+        }
+      }
+    }
+  }
+}

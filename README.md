@@ -1,6 +1,6 @@
 # 观颜听语——基于音视频多模态的情绪量化与自适应调节系统
 
-**白学公组 · 金宝林、潘杭慧、李俊涛**　[教师阅览指南](docs/TEACHER.md) · [论文实验数据](research/paper/README.md) · [识别复算](docs/EVALUATION.md) · [桌面安装](docs/RESTORE.md)
+**白学公组 · 金宝林、潘杭慧、李俊涛**　[教师阅览指南](docs/TEACHER.md) · [模型关键参数](research/parameters/README.md) · [早期训练记录](research/parameters/early/README.md) · [论文实验数据](research/paper/README.md) · [识别复算](docs/EVALUATION.md) · [桌面安装](docs/RESTORE.md)
 
 系统先从声音、画面与文字判断情感极性，再由用户确认或纠正。调节模块结合本人感受、偏好和本次选择推荐练习，结束后分别记录自评与体验反馈。识别研究以 **Light-MER 为基线**，考察复合教师 T 和条件复核 C2 在不同输入下各自带来的变化。
 
@@ -13,6 +13,7 @@
 | 项目解决了什么问题 | [56 秒讲解视频](答辩材料/观颜听语-小观讲解版.mp4) · [答辩速查](答辩材料/答辩速查.md) | 从音视频输入到确认、练习和复测的完整过程 |
 | 为什么同一类候选有时改判、有时保留 | [离线互动演示](答辩材料/观颜听语-离线互动演示.html) → 换一组 → 一次选择 / 微笑的眼睛 → 整段 → 完整输入 → 决策过程 | 逐步对照教师初判、三方共识与两项预期增量 |
 | 用户能否纠正识别结果 | 在演示中点「一键调节与复测」，修改感受，再手选另一种活动 | 对比系统推荐、本轮实际练习和复测反馈 |
+| 组内实际训练了什么 | [论文主模型参数](research/parameters/README.md) · [早期训练与探索记录](research/parameters/early/README.md) | 查训练规模、候选配置、验证集选择、未采用的方案和两条真实改判样例 |
 | 识别效果如何 | [离线算法评估 HTML](答辩材料/观颜听语-算法评估.html) · [18 种方案对照表](research/paper/paper-comparisons.csv) · [转写对照表](research/paper/paper-asr.csv) | 页面交互比较五种主要方法，CSV 另列扩展对照及不同评测批次 |
 | 论文结果能否复核 | [获取当前 main 源码 ZIP](https://github.com/dianxingaoshou/GuanYanTingYu/archive/refs/heads/main.zip) → 解压 → 打开含 `README.md` 和 `start.cmd` 的目录 | 按需运行下面的命令，分别核对识别主实验、论文扩展表和调节逻辑 |
 | 如何用自己的音视频运行 | [安装桌面程序和准备本地模型](docs/RESTORE.md) | 先开桌面样例，再按需配置现场推理。已有权重可以复用 |
@@ -34,6 +35,26 @@ node research/paper/check-regulation.mjs --verify
 > 离线演示使用既有实测结果。识别复算从封存的 L、H、T 分数开始，不重新提取音视频特征。论文扩展表、原始素材和模型参数的提供范围见[数据说明](research/paper/README.md)。请以 `main` 的代码和说明为准，[v1.1.0 答辩包](https://github.com/dianxingaoshou/GuanYanTingYu/releases/download/v1.1.0/GuanYanTingYu-demo-v1.1.0.zip) 保留的是早期课堂版本。
 
 ![桌面首页，可选择音视频、进入演示中心或主动填写感受](docs/images/home.png)
+
+## 模型训练与研究过程
+
+从 [Light-MER 基线](research/parameters/backbones.json) 开始，项目分别研究了如何利用冻结特征、如何引入大模型、何时保留或修改初判。下表按研究问题组织，点击文件名可在 GitHub 直接看参数，无需下载模型。
+
+| 研究问题 | 工作与取舍 | 阅读入口 |
+|---|---|---|
+| 同一个主干能否给出另一种判断 | 冻结 Light-MER，在 156 段和 312 段两种规模下比较 32 个组合。入选的 H 读取 4,100 维特征，训练 12,303 个参数 | [H 与 T 的训练过程](research/parameters/README.md) · [候选得分](research/paper/branch-selection.json) |
+| 缺少一种模态时怎样使用大模型 | 以 2,722 段训练片、647 段验证片拟合和选择 T。7 种可用输入各配一个桌面头与一个联合头，共 14 个头，逐组选择融合比例 | [分类头参数](research/parameters/heads.json) · [训练实现](scripts/chsims_teacher_robustness.py) |
+| 哪些共识值得采纳 | LH、LT、HT、LHT 复用已有分数。C 与 C2 进一步核对中性改判、缺声音和负向转正向风险 | [融合参数](research/parameters/fusion.json) · [两条收益相反的真实样例](research/parameters/README.md#缺声音时怎样查表和复核) |
+| 为定型做过哪些探索 | 包括 4 个缺声音专用头、5 种学生训练方法 × 3 个种子、早期 21 个教师候选头、LoRA 适配和 6 组难例配对对照。保留未通过校准的记录 | [早期训练记录与取舍](research/parameters/early/README.md) · [中英文情绪及强度等辅助参数](research/parameters/auxiliary.json) |
+| 调节和对话怎样验证 | 在用户确认后按需求、偏好和练习反馈调整建议，分别检查推荐、调整和话术选择。回复语料用于离线分析 | [调节实验与话术来源](research/paper/README.md#调节实验与话术来源) |
+
+论文主方案和早期候选分开统计，训练行、原片、折次与种子不能直接相加。新参数目录提供可阅读的配置、阈值、偏置和文件摘要，完整基础模型及早期检查点不随目录分发。仓库原有的 H、T 运行参数仍在 [research/runtime](research/runtime/)。
+
+在完整仓库根目录执行下面的命令，可离线核对主模型参数与示例。只需 Python 3.12 标准库。早期目录仅检查结构和关键计数，具体范围见[核对说明](research/parameters/README.md#5-本地核对)。
+
+```powershell
+py -3.12 -B -S research/parameters/verify.py
+```
 
 ## 运行
 

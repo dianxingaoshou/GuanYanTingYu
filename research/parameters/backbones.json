@@ -1,0 +1,244 @@
+{
+  "Light-MER": {
+    "stage": "Stage 2 M-GRPO",
+    "checkpoint": {
+      "model_file": "checkpoint_005000_grpo.pth",
+      "sha256": "cc08dc7218ba6674a406f72fb6d97f12f6430046c391648acb56d8d55e429ed7",
+      "url": "https://huggingface.co/kevin233333/Light-MER/resolve/84f21949fc0ebe156f8d8e209b1daf388c227a58/stage2-mgrpo-qwen3-0.6b/checkpoint_005000_grpo.pth"
+    },
+    "upstream_architecture": {
+      "arch": "affectgpt",
+      "lora_r": 16,
+      "llama_model": "Qwen3_0.6B",
+      "acoustic_encoder": "HUBERT_BASE",
+      "visual_encoder": "CLIP_VIT_BASE",
+      "multi_fusion_type": "attention",
+      "video_fusion_type": "attention",
+      "audio_fusion_type": "attention",
+      "image_fusion_type": "mean",
+      "num_audio_query_token": 1,
+      "num_video_query_token": 1,
+      "num_multi_query_token": 1,
+      "num_image_query_token": 1,
+      "max_length": 1024
+    },
+    "upstream_training_recipe_only": {
+      "num_completions": 4,
+      "max_new_tokens": 120,
+      "gen_temperature": 0.9,
+      "gen_top_p": 0.9,
+      "clip_eps": 0.1,
+      "kl_coef": 1.0,
+      "lr": "1e-7",
+      "num_epochs": 3,
+      "max_steps": 5000,
+      "grad_accum": 4,
+      "w_format": 1.0,
+      "w_brevity": 0.3,
+      "w_no_reason": 0.5,
+      "w_clean_stop": 0.3,
+      "w_emotion": 2.0
+    },
+    "upstream_eval_video": {"name": "alpro_video_eval", "n_frms": 8, "image_size": 224},
+    "project_inference": {
+      "source": "scripts/light_mer_adapter.py",
+      "requires_grad": false,
+      "merge_lora": true,
+      "max_prompt_tokens": 1024,
+      "max_seconds": 60,
+      "sample_rate_hz": 16000,
+      "audio_window_samples": 32000,
+      "audio_windows": 8,
+      "visual_samples": 8,
+      "face_crop_pixels": [224, 224]
+    },
+    "configs": [
+      {
+        "model_file": "config.yaml",
+        "sha256": "afc6a3da331e1a93f82cedc0e0cbc769fe0c1802681dfd7c76ba6de5692f6179",
+        "url": "https://huggingface.co/kevin233333/Light-MER/resolve/84f21949fc0ebe156f8d8e209b1daf388c227a58/stage2-mgrpo-qwen3-0.6b/config.yaml"
+      },
+      {
+        "model_file": "config.json",
+        "sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "url": "https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/config.json"
+      },
+      {
+        "model_file": "config.json",
+        "sha256": "eaf1c9089a8553c913d27ea66407f8bfc2be9989c80c9f331ddb3d63d4c5e8ad",
+        "url": "https://huggingface.co/openai/clip-vit-base-patch16/resolve/57c216476eefef5ab752ec549e440a49ae4ae5f3/config.json"
+      },
+      {
+        "model_file": "preprocessor_config.json",
+        "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd",
+        "url": "https://huggingface.co/openai/clip-vit-base-patch16/resolve/57c216476eefef5ab752ec549e440a49ae4ae5f3/preprocessor_config.json"
+      },
+      {
+        "model_file": "config.json",
+        "sha256": "f6bd1bdef239518d022edcef31243acf344a2afa33d5428e16f221cac09cbcd0",
+        "url": "https://huggingface.co/TencentGameMate/chinese-hubert-base/resolve/fce0375452b1dd6c080ac3248d423d4d037bc831/config.json"
+      },
+      {
+        "model_file": "preprocessor_config.json",
+        "sha256": "dcd684124d06722947939d41ea6ae58dbf10968c60a11a29f23ddc602c64a29b",
+        "url": "https://huggingface.co/TencentGameMate/chinese-hubert-base/resolve/fce0375452b1dd6c080ac3248d423d4d037bc831/preprocessor_config.json"
+      }
+    ],
+    "Qwen3-0.6B": {
+      "model_type": "qwen3",
+      "hidden_size": 1024,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 28,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "max_position_embeddings": 40960,
+      "vocab_size": 151936,
+      "torch_dtype": "bfloat16"
+    },
+    "HuBERT": {
+      "model_type": "hubert",
+      "hidden_size": 768,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 12,
+      "num_attention_heads": 12,
+      "conv_kernel": [10, 3, 3, 3, 3, 2, 2],
+      "conv_stride": [5, 2, 2, 2, 2, 2, 2],
+      "sampling_rate": 16000,
+      "do_normalize": true
+    },
+    "CLIP-ViT-B-16": {
+      "model_type": "clip_vision_model",
+      "image_size": 224,
+      "patch_size": 16,
+      "hidden_size": 768,
+      "num_hidden_layers": 12,
+      "num_attention_heads": 12,
+      "intermediate_size": 3072,
+      "projection_dim": 512,
+      "image_mean": [0.48145466, 0.4578275, 0.40821073],
+      "image_std": [0.26862954, 0.26130258, 0.27577711]
+    }
+  },
+  "Qwen2.5-Omni-3B": {
+    "project_component": "Thinker",
+    "project_weight_shards": [
+      {
+        "model_file": "model-00001-of-00003.safetensors",
+        "sha256": "349972cebff443030e9e96e1e930d7230979c6961cf046fa29fc580e4bcf49a6",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-Omni-3B/resolve/f75b40e3da2003cdd6e1829b1f420ca70797c34e/model-00001-of-00003.safetensors"
+      },
+      {
+        "model_file": "model-00002-of-00003.safetensors",
+        "sha256": "b29a76dfefb3aa33a5bd0faa19c681d039a44de57223653ea0e933df728c6d8c",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-Omni-3B/resolve/f75b40e3da2003cdd6e1829b1f420ca70797c34e/model-00002-of-00003.safetensors"
+      }
+    ],
+    "configs": [
+      {
+        "model_file": "config.json",
+        "sha256": "20790f362c37a1718a3e764f597ae33dfc20177399762018dffaabf8321d4dd1",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-Omni-3B/resolve/f75b40e3da2003cdd6e1829b1f420ca70797c34e/config.json"
+      },
+      {
+        "model_file": "preprocessor_config.json",
+        "sha256": "b47055ce61463ce143e9aab741d55c0aa520801a0a5d63be73c5b17cecb6bc69",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-Omni-3B/resolve/f75b40e3da2003cdd6e1829b1f420ca70797c34e/preprocessor_config.json"
+      }
+    ],
+    "features": {
+      "source": "scripts/chsims_omni_teacher.py",
+      "frozen": true,
+      "dtype": "bfloat16",
+      "frame_period_s": 0.5,
+      "video_pixel_budget_per_frame": 50176,
+      "do_sample_frames": false
+    },
+    "text_config": {
+      "hidden_size": 2048,
+      "intermediate_size": 11008,
+      "num_hidden_layers": 36,
+      "num_attention_heads": 16,
+      "num_key_value_heads": 2,
+      "max_position_embeddings": 32768,
+      "vocab_size": 151936
+    },
+    "audio_config": {
+      "num_mel_bins": 128,
+      "d_model": 1280,
+      "encoder_layers": 32,
+      "encoder_attention_heads": 20,
+      "encoder_ffn_dim": 5120,
+      "output_dim": 2048,
+      "n_window": 100,
+      "max_source_positions": 1500
+    },
+    "vision_config": {
+      "depth": 32,
+      "embed_dim": 1280,
+      "num_heads": 16,
+      "out_hidden_size": 2048,
+      "patch_size": 14,
+      "temporal_patch_size": 2,
+      "spatial_merge_size": 2,
+      "window_size": 112,
+      "fullatt_block_indexes": [7, 15, 23, 31]
+    },
+    "preprocessor": {
+      "feature_size": 128,
+      "sampling_rate": 16000,
+      "hop_length": 160,
+      "n_fft": 400,
+      "patch_size": 14,
+      "temporal_patch_size": 2,
+      "merge_size": 2,
+      "image_mean": [0.48145466, 0.4578275, 0.40821073],
+      "image_std": [0.26862954, 0.26130258, 0.27577711]
+    },
+    "position_id_per_seconds": 25,
+    "seconds_per_chunk": 2
+  },
+  "emotion2vec_plus_seed": {
+    "config": {
+      "model_file": "config.yaml",
+      "sha256": "50674ec187406b4f1208925594ceaf1f28f16a22333b5f2ac5b3d0cbffdd670e",
+      "url": "https://huggingface.co/emotion2vec/emotion2vec_plus_seed/resolve/7be9a30d52bdc793cc24e6f7d25358d6648927c1/config.yaml"
+    },
+    "model": "Emotion2vec",
+    "model_conf": {
+      "depth": 8,
+      "num_heads": 12,
+      "embed_dim": 768,
+      "mlp_ratio": 4.0,
+      "average_top_k_layers": 8,
+      "encoder_dropout": 0.1,
+      "attention_dropout": 0.1
+    }
+  },
+  "SenseVoiceSmall": {
+    "config": {
+      "model_file": "config.yaml",
+      "sha256": "f71e239ba36705564b5bf2d2ffd07eece07b8e3f2bbf6d2c99d8df856339ac19",
+      "url": "https://huggingface.co/FunAudioLLM/SenseVoiceSmall/resolve/3847d57b6bdf2dd8875cb1508d2af43d80a16bf7/config.yaml"
+    },
+    "encoder": "SenseVoiceEncoderSmall",
+    "encoder_conf": {
+      "output_size": 512,
+      "attention_heads": 4,
+      "linear_units": 2048,
+      "num_blocks": 50,
+      "tp_blocks": 20,
+      "dropout_rate": 0.1,
+      "kernel_size": 11
+    },
+    "frontend": "WavFrontend",
+    "frontend_conf": {
+      "fs": 16000,
+      "n_mels": 80,
+      "frame_length": 25,
+      "frame_shift": 10,
+      "lfr_m": 7,
+      "lfr_n": 6
+    }
+  }
+}

@@ -65,6 +65,8 @@ node research/paper/check-regulation.mjs --verify
 
 ## 分支参数和模态编号
 
+[主模型参数与核对方法](../parameters/README.md)将基础模型配置、H 与 T 的训练设置、融合门限、辅助模型分开列出。[早期训练记录](../parameters/early/README.md)另列学生蒸馏、LoRA、教师候选头和难例配对实验。早期 21 个教师候选头与下表正式 T 的 14 个头属于不同实验。可在仓库根目录执行 `py -3.12 -B -S research/parameters/verify.py` 进行离线核对。
+
 | 文件 | 内容 | 核对方法 |
 |---|---|---|
 | [head.json.gz](../runtime/head.json.gz) | H 的特征顺序、标准化统计量、类别权重与偏置 | 读取 `input_dimension`、`training_conditions`、`selected` |

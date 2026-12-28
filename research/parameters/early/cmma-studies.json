@@ -1,0 +1,907 @@
+{
+  "schema": 1,
+  "scope": "historical_experiments_only",
+  "label_order": ["negative", "neutral", "positive"],
+  "hard_examples": {
+    "status": "dev_protected_candidate",
+    "selected": "hard_balanced",
+    "research_candidate": "hard_balanced",
+    "matched_control": "hard_balanced_no_qwen",
+    "source_counts": {"old_train": 882, "new_hard": 450, "validation": 532},
+    "seeds": [19, 73, 271],
+    "arms": {
+      "baseline_retrained": {
+        "projection": "baseline",
+        "rows": 942,
+        "qwen": true,
+        "emotion": false,
+        "dropout": false,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.45,
+        "route_count": 2
+      },
+      "hard_sentiment": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": true,
+        "emotion": false,
+        "dropout": false,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.0,
+        "route_count": 0
+      },
+      "hard_dual": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": true,
+        "emotion": true,
+        "dropout": false,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.45,
+        "route_count": 1
+      },
+      "hard_dropout": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": true,
+        "emotion": true,
+        "dropout": true,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.0,
+        "route_count": 0
+      },
+      "hard_balanced": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": true,
+        "emotion": true,
+        "dropout": true,
+        "strength": false,
+        "class_balance_power": 0.85,
+        "gate_mix": 0.25,
+        "route_count": 2
+      },
+      "hard_strength": {
+        "projection": "strength",
+        "rows": 1434,
+        "qwen": true,
+        "emotion": true,
+        "dropout": true,
+        "strength": true,
+        "class_balance_power": 0.5,
+        "gate_mix": 1.0,
+        "route_count": 2
+      },
+      "baseline_retrained_no_qwen": {
+        "projection": "baseline",
+        "rows": 942,
+        "qwen": false,
+        "emotion": false,
+        "dropout": false,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.25,
+        "route_count": 1
+      },
+      "hard_sentiment_no_qwen": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": false,
+        "emotion": false,
+        "dropout": false,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.65,
+        "route_count": 2
+      },
+      "hard_dual_no_qwen": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": false,
+        "emotion": true,
+        "dropout": false,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.65,
+        "route_count": 2
+      },
+      "hard_dropout_no_qwen": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": false,
+        "emotion": true,
+        "dropout": true,
+        "strength": false,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.0,
+        "route_count": 0
+      },
+      "hard_balanced_no_qwen": {
+        "projection": "hard",
+        "rows": 1392,
+        "qwen": false,
+        "emotion": true,
+        "dropout": true,
+        "strength": false,
+        "class_balance_power": 0.85,
+        "gate_mix": 0.0,
+        "route_count": 0
+      },
+      "hard_strength_no_qwen": {
+        "projection": "strength",
+        "rows": 1434,
+        "qwen": false,
+        "emotion": true,
+        "dropout": true,
+        "strength": true,
+        "class_balance_power": 0.5,
+        "gate_mix": 0.65,
+        "route_count": 2
+      }
+    }
+  },
+  "upstream_text": {
+    "winner": "sentiment",
+    "adopted_on_development": true,
+    "additional_native_transcripts": 595,
+    "affect_categories": ["anger", "disgust", "fear", "joy", "neutral", "sadness", "surprise"],
+    "author_classes": {"negative": 2379, "positive": 1724, "neutral": 8985},
+    "folds": 4,
+    "paired_training": 786,
+    "authors": 13088,
+    "author_sources": 1710,
+    "gates": {
+      "reference": {
+        "mix": 0.85,
+        "routes": [
+          {"from": 0, "to": 1, "max_baseline_lead": 0.5, "min_proposal_lead": 0.4},
+          {"from": 0, "to": 2, "max_baseline_lead": 0.5, "min_proposal_lead": 0.03}
+        ]
+      },
+      "sentiment": {"mix": 0.85, "routes": [{"from": 0, "to": 2, "max_baseline_lead": 0.5, "min_proposal_lead": 0.03}]},
+      "affect": {"mix": 0.85, "routes": [{"from": 0, "to": 2, "max_baseline_lead": 0.5, "min_proposal_lead": 0.03}]}
+    }
+  },
+  "lexical": {
+    "validation_sources_in_fit": 0,
+    "training_sources": 930,
+    "seed_count": 930,
+    "training_utterances": 7302,
+    "training_counts": [1507, 4444, 1351],
+    "blend": {"weight": 0.0, "confidence": 0.0, "min_characters": 1},
+    "terms_count": 13429,
+    "coefficient_shape": [3, 13429],
+    "intercept": [-0.38546251299434175, 0.8412784218517605, -0.4558159088583841]
+  },
+  "source_signal": {
+    "cmma_source_signal": {
+      "blocks": ["text", "speech", "prosody"],
+      "route": {"mix": 0.45, "confidence": 0.85, "domain_floor": 1.5, "targets": [0, 1, 2]},
+      "domain_intercept": 1.4717415304459138,
+      "head": {
+        "coefficient_shape": [3, 2907],
+        "intercept": [-0.3447839339931383, 0.5747953477324265, -0.23001141373921555]
+      }
+    },
+    "cmma_source_signal_without_prosody": {
+      "blocks": ["text", "speech"],
+      "route": {"mix": 0.65, "confidence": 0.45, "domain_floor": 3.0, "targets": [0, 2]},
+      "domain_intercept": 1.1275559674013431,
+      "head": {
+        "coefficient_shape": [3, 2816],
+        "intercept": [-0.463975537831068, 0.6806537078571194, -0.2166781700257427]
+      }
+    },
+    "cmma_source_signal_without_qwen_text": {
+      "blocks": ["speech", "prosody"],
+      "route": {"mix": 0.45, "confidence": 0.85, "domain_floor": 0.0, "targets": [0, 1, 2]},
+      "domain_intercept": 1.0757849688554197,
+      "head": {
+        "coefficient_shape": [3, 859],
+        "intercept": [-0.2830976203759357, 0.505256500066616, -0.22215887969066825]
+      }
+    }
+  },
+  "segment_supervision": {
+    "supervision_type": "author_labels_for_original_short_utterances",
+    "arms": {
+      "cmma_segment_supervised": {
+        "head": {
+          "coefficient_shape": [3, 77],
+          "intercept": [-0.3658231437071186, 0.6417568689800138, -0.27593372527290766]
+        },
+        "local": {
+          "coefficient_shape": [3, 15],
+          "intercept": [-0.260530056990725, 0.43820505287715406, -0.17767499588642272]
+        },
+        "pair": {
+          "coefficient_shape": [3, 36],
+          "intercept": [-0.007513142506048244, 0.7722536329905118, -0.7647404904844635]
+        },
+        "rules": [{"from": 2, "to": 1, "confidence": 0.78, "support": 0.07, "old_margin": 0.32, "weight": 0.58}]
+      },
+      "cmma_segment_supervised_whole_only": {
+        "head": {
+          "coefficient_shape": [3, 68],
+          "intercept": [-0.33903102798799395, 0.5776384465451959, -0.23860741855720072]
+        },
+        "local": null,
+        "pair": null,
+        "rules": []
+      },
+      "cmma_segment_supervised_unordered": {
+        "head": {
+          "coefficient_shape": [3, 77],
+          "intercept": [-0.3423389882336744, 0.5661940846649666, -0.22385509643129167]
+        },
+        "local": {
+          "coefficient_shape": [3, 15],
+          "intercept": [-0.260530056990725, 0.43820505287715406, -0.17767499588642272]
+        },
+        "pair": {
+          "coefficient_shape": [3, 36],
+          "intercept": [-0.04517848893041815, 0.7930865768227072, -0.7479080878922887]
+        },
+        "rules": [
+          {
+            "from": 0,
+            "to": 1,
+            "confidence": 0.9,
+            "support": 0.07,
+            "old_margin": 0.8,
+            "weight": 0.58
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "confidence": 0.78,
+            "support": 0.07,
+            "old_margin": 0.32,
+            "weight": 0.58
+          }
+        ]
+      }
+    }
+  },
+  "temporal_head": {
+    "groups": {
+      "cmma_train": {"n": 930, "sources": 930, "paired_window_rows": 913},
+      "cmma_valid": {"n": 652, "sources": 532, "paired_window_rows": 641},
+      "chsims_valid": {"n": 645, "sources": 120, "paired_window_rows": 640},
+      "cmma_valid_extra": {"n": 96, "sources": 96, "paired_window_rows": 96}
+    },
+    "arms": {
+      "cmma_temporal_weak_affect": {
+        "whole_features": 38,
+        "window_features": 16,
+        "hidden": 16,
+        "ordered": true,
+        "profile": {
+          "hidden": 16,
+          "epochs": 32,
+          "decay": 0.05,
+          "hard_share": 0.85,
+          "class_power": 1.0
+        },
+        "routes": [
+          {
+            "source": 0,
+            "target": 1,
+            "gap": 0.6,
+            "probability": 0.9,
+            "margin": 0.08,
+            "opposition": 0.5,
+            "conditional": false
+          },
+          {
+            "source": 2,
+            "target": 1,
+            "gap": 0.37,
+            "probability": 0.9,
+            "margin": 0.08,
+            "opposition": 0.32,
+            "conditional": false
+          }
+        ]
+      },
+      "cmma_temporal_weak_affect_pooled": {
+        "whole_features": 38,
+        "window_features": 16,
+        "hidden": 16,
+        "ordered": false,
+        "profile": {
+          "hidden": 16,
+          "epochs": 32,
+          "decay": 0.05,
+          "hard_share": 0.85,
+          "class_power": 1.0
+        },
+        "routes": [
+          {
+            "source": 0,
+            "target": 1,
+            "gap": 0.2,
+            "probability": 0.9,
+            "margin": 0.08,
+            "opposition": 0.5,
+            "conditional": false
+          },
+          {
+            "source": 2,
+            "target": 1,
+            "gap": 0.2,
+            "probability": 0.82,
+            "margin": 0.08,
+            "opposition": 0.32,
+            "conditional": false
+          }
+        ]
+      }
+    }
+  },
+  "corroborated-guard": {
+    "cmma_corroborated_guard_repair_only": [
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 0,
+        "gap": 0.2,
+        "threshold": 0.92,
+        "widen": 0.45,
+        "slope": 0.18,
+        "discount": 0.08,
+        "force_preserve": 0.43,
+        "c": 0.4,
+        "from_class": 1,
+        "slack": 0.0,
+        "refit": false,
+        "classifier": {"coefficient_shape": [31], "intercept": -0.9535870188481118, "rows": 94}
+      },
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 1,
+        "gap": 0.3,
+        "threshold": 0.63,
+        "widen": 1.65,
+        "slope": 0.75,
+        "discount": 0.08,
+        "force_preserve": 0.43,
+        "c": 0.025,
+        "from_class": 0,
+        "slack": 0.0,
+        "refit": false,
+        "classifier": {"coefficient_shape": [31], "intercept": 0.03985147477801339, "rows": 499}
+      },
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 2,
+        "gap": 0.75,
+        "threshold": 0.87,
+        "widen": 0.45,
+        "slope": 0.55,
+        "discount": 0.3,
+        "force_preserve": 0.43,
+        "c": 0.1,
+        "from_class": 1,
+        "slack": 0.0,
+        "refit": false,
+        "classifier": {"coefficient_shape": [31], "intercept": -0.1362479952279659, "rows": 94}
+      }
+    ],
+    "cmma_corroborated_guard": [
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 0,
+        "gap": 0.2,
+        "threshold": 0.96,
+        "widen": 1.65,
+        "slope": 0.45,
+        "discount": 0.18,
+        "force_preserve": 0.36,
+        "c": 1.6,
+        "from_class": 1,
+        "slack": 0.0,
+        "refit": true,
+        "opposition_relief": 0.0,
+        "classifier": {"coefficient_shape": [36], "intercept": -1.7957487837261854, "rows": 94}
+      },
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 1,
+        "gap": 0.1,
+        "threshold": 0.71,
+        "widen": 1.65,
+        "slope": 0.45,
+        "discount": 0.18,
+        "force_preserve": 0.5,
+        "c": 1.6,
+        "from_class": 0,
+        "slack": 0.0,
+        "refit": true,
+        "opposition_relief": 0.0,
+        "classifier": {"coefficient_shape": [36], "intercept": 0.06531072951348968, "rows": 499}
+      }
+    ],
+    "cmma_corroborated_guard_without_desktop": [
+      {
+        "desktop": false,
+        "dynamic": true,
+        "target": 0,
+        "gap": 0.2,
+        "threshold": 0.79,
+        "widen": 0.3,
+        "slope": 0.45,
+        "discount": 0.0,
+        "force_preserve": 0.36,
+        "c": 0.1,
+        "from_class": 1,
+        "slack": 0.0,
+        "refit": true,
+        "opposition_relief": 0.0,
+        "classifier": {"coefficient_shape": [25], "intercept": -0.6083008178979507, "rows": 94}
+      },
+      {
+        "desktop": false,
+        "dynamic": true,
+        "target": 1,
+        "gap": 0.3,
+        "threshold": 0.63,
+        "widen": 0.65,
+        "slope": 0.6,
+        "discount": 0.08,
+        "force_preserve": 0.36,
+        "c": 0.4,
+        "from_class": 0,
+        "slack": 0.0,
+        "refit": true,
+        "opposition_relief": 0.0,
+        "classifier": {"coefficient_shape": [25], "intercept": 0.04172184511923135, "rows": 499}
+      }
+    ]
+  },
+  "dynamic-guard": {
+    "cmma_dynamic_guard": [
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 0,
+        "gap": 0.2,
+        "threshold": 0.92,
+        "widen": 0.45,
+        "slope": 0.18,
+        "discount": 0.08,
+        "force_preserve": 0.43,
+        "c": 0.4,
+        "from_class": 1,
+        "classifier": {"coefficient_shape": [31], "intercept": -0.9535870188481118, "rows": 94}
+      },
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 1,
+        "gap": 0.3,
+        "threshold": 0.63,
+        "widen": 1.65,
+        "slope": 0.75,
+        "discount": 0.08,
+        "force_preserve": 0.43,
+        "c": 0.025,
+        "from_class": 0,
+        "classifier": {"coefficient_shape": [31], "intercept": 0.03985147477801339, "rows": 499}
+      },
+      {
+        "desktop": true,
+        "dynamic": true,
+        "target": 2,
+        "gap": 0.75,
+        "threshold": 0.87,
+        "widen": 0.45,
+        "slope": 0.55,
+        "discount": 0.3,
+        "force_preserve": 0.43,
+        "c": 0.1,
+        "from_class": 1,
+        "classifier": {"coefficient_shape": [31], "intercept": -0.1362479952279659, "rows": 94}
+      }
+    ],
+    "cmma_dynamic_guard_without_desktop": [
+      {
+        "desktop": false,
+        "dynamic": true,
+        "target": 0,
+        "gap": 0.2,
+        "threshold": 0.71,
+        "widen": 0.45,
+        "slope": 0.18,
+        "discount": 0.08,
+        "force_preserve": 0.43,
+        "c": 0.025,
+        "from_class": 1,
+        "classifier": {"coefficient_shape": [21], "intercept": -0.24716893394025355, "rows": 94}
+      },
+      {
+        "desktop": false,
+        "dynamic": true,
+        "target": 1,
+        "gap": 0.3,
+        "threshold": 0.63,
+        "widen": 0.45,
+        "slope": 0.75,
+        "discount": 0.08,
+        "force_preserve": 0.43,
+        "c": 1.6,
+        "from_class": 0,
+        "classifier": {"coefficient_shape": [21], "intercept": 0.03941120890694373, "rows": 499}
+      }
+    ],
+    "cmma_symmetric_fixed_guard": [
+      {
+        "desktop": true,
+        "dynamic": false,
+        "target": 0,
+        "gap": 0.2,
+        "threshold": 0.92,
+        "force_preserve": 0.12,
+        "c": 0.4,
+        "from_class": 1,
+        "classifier": {"coefficient_shape": [31], "intercept": -0.9535870188481118, "rows": 94}
+      },
+      {
+        "desktop": true,
+        "dynamic": false,
+        "target": 1,
+        "gap": 0.45,
+        "threshold": 0.79,
+        "force_preserve": 0.36,
+        "c": 0.1,
+        "from_class": 0,
+        "classifier": {"coefficient_shape": [31], "intercept": 0.04655759768648824, "rows": 499}
+      }
+    ]
+  },
+  "desktop-neutral": {
+    "cmma_desktop_neutral_review": [
+      {
+        "target": 0,
+        "threshold": 0.51,
+        "c": 0.025,
+        "guard": "corroborated",
+        "negative_margin": 0.4,
+        "desktop_agreement": false,
+        "mode": "combined",
+        "max_gap": 0.5,
+        "classifier": {"coefficient_shape": [40], "intercept": -0.44704013849192775, "rows": 94}
+      },
+      {
+        "target": 1,
+        "threshold": 0.75,
+        "c": 0.025,
+        "guard": "either",
+        "negative_margin": 0.2,
+        "desktop_agreement": true,
+        "mode": "combined",
+        "max_gap": 0.3,
+        "classifier": {"coefficient_shape": [40], "intercept": 0.05169043598113124, "rows": 686}
+      },
+      {
+        "target": 2,
+        "threshold": 0.75,
+        "c": 0.025,
+        "guard": "none",
+        "negative_margin": 0.0,
+        "desktop_agreement": true,
+        "mode": "combined",
+        "max_gap": 0.75,
+        "classifier": {"coefficient_shape": [40], "intercept": -0.17976071681870565, "rows": 94}
+      }
+    ],
+    "cmma_neutral_without_desktop": [
+      {
+        "target": 1,
+        "threshold": 0.84,
+        "c": 1.6,
+        "guard": "local",
+        "negative_margin": 0.35,
+        "desktop_agreement": false,
+        "mode": "teacher",
+        "max_gap": 0.3,
+        "classifier": {"coefficient_shape": [20], "intercept": 0.048895446560400346, "rows": 687}
+      },
+      {
+        "target": 2,
+        "threshold": 0.84,
+        "c": 0.4,
+        "guard": "none",
+        "negative_margin": 0.0,
+        "desktop_agreement": false,
+        "mode": "teacher",
+        "max_gap": 0.15,
+        "classifier": {"coefficient_shape": [20], "intercept": -0.29836813964216385, "rows": 94}
+      }
+    ],
+    "cmma_neutral_desktop_only": [
+      {
+        "target": 1,
+        "threshold": 0.92,
+        "c": 0.4,
+        "guard": "none",
+        "negative_margin": 0.0,
+        "desktop_agreement": false,
+        "mode": "desktop",
+        "max_gap": 0.15,
+        "classifier": {"coefficient_shape": [23], "intercept": 0.20227044985983875, "rows": 99}
+      },
+      {
+        "target": 2,
+        "threshold": 0.75,
+        "c": 0.1,
+        "guard": "none",
+        "negative_margin": 0.0,
+        "desktop_agreement": false,
+        "mode": "desktop",
+        "max_gap": 0.75,
+        "classifier": {"coefficient_shape": [23], "intercept": -0.15313228284949829, "rows": 15}
+      }
+    ]
+  },
+  "segment-acoustic": {
+    "cmma_segment_acoustic_review": [
+      {
+        "target": 1,
+        "gap": 0.35,
+        "threshold": 0.52,
+        "widen": 0.35,
+        "slope": 0.45,
+        "discount": 0.0,
+        "c": 0.025,
+        "from_class": 0,
+        "segment_audio": true,
+        "preserve": 0.36,
+        "one_half_share": 0.5,
+        "cross_modal_floor": 0.14,
+        "pairwise": false,
+        "classifier": {"coefficient_shape": [64], "intercept": 0.06388896845326425, "rows": 496}
+      }
+    ],
+    "cmma_segment_acoustic_without_local": [
+      {
+        "target": 0,
+        "gap": 0.25,
+        "threshold": 0.52,
+        "widen": 0.35,
+        "slope": 0.45,
+        "discount": 0.0,
+        "c": 0.025,
+        "from_class": 1,
+        "segment_audio": false,
+        "preserve": 0.36,
+        "one_half_share": 0.0,
+        "cross_modal_floor": 0.06,
+        "pairwise": false,
+        "classifier": {"coefficient_shape": [41], "intercept": -0.3864517994694584, "rows": 96}
+      },
+      {
+        "target": 1,
+        "gap": 0.35,
+        "threshold": 0.52,
+        "widen": 0.35,
+        "slope": 0.45,
+        "discount": 0.0,
+        "c": 0.025,
+        "from_class": 0,
+        "segment_audio": false,
+        "preserve": 0.36,
+        "one_half_share": 0.0,
+        "cross_modal_floor": 0.06,
+        "pairwise": false,
+        "classifier": {"coefficient_shape": [41], "intercept": 0.04610228885535468, "rows": 496}
+      },
+      {
+        "target": 2,
+        "gap": 0.25,
+        "threshold": 0.6,
+        "widen": 0.35,
+        "slope": 0.45,
+        "discount": 0.0,
+        "c": 0.025,
+        "from_class": 1,
+        "segment_audio": false,
+        "preserve": 0.36,
+        "one_half_share": 0.0,
+        "cross_modal_floor": 0.06,
+        "pairwise": false,
+        "classifier": {"coefficient_shape": [41], "intercept": -0.08614278711710253, "rows": 96}
+      }
+    ]
+  },
+  "temporal-polarity": {
+    "cmma_temporal_polarity_protect_only": {
+      "protect": [
+        {
+          "strength": 0.64,
+          "evidence": "backed",
+          "anchor_floor": 0.1,
+          "class": 0,
+          "classifier": null
+        },
+        {
+          "strength": 0.55,
+          "evidence": "any",
+          "anchor_floor": 0.2,
+          "class": 2,
+          "classifier": null
+        }
+      ],
+      "recover": []
+    },
+    "cmma_temporal_polarity_review": {
+      "protect": [
+        {
+          "strength": 0.64,
+          "evidence": "backed",
+          "anchor_floor": 0.1,
+          "class": 0,
+          "classifier": null
+        },
+        {
+          "strength": 0.55,
+          "evidence": "any",
+          "anchor_floor": 0.2,
+          "class": 2,
+          "classifier": null
+        }
+      ],
+      "recover": [
+        {
+          "target": 0,
+          "gap": 0.4,
+          "strength": 0.16,
+          "evidence": "either",
+          "max_counter": 0.65,
+          "transition": 0.0,
+          "mixed_calibration": true,
+          "min_reference": 0.0,
+          "posterior": 0.53,
+          "counter": "backed",
+          "ordered": true,
+          "classifier": {"coefficient_shape": [21], "intercept": -0.6763768395590352, "rows": 134}
+        }
+      ]
+    },
+    "cmma_temporal_polarity_without_late": {
+      "protect": [
+        {
+          "strength": 0.64,
+          "evidence": "backed",
+          "anchor_floor": 0.1,
+          "class": 0,
+          "classifier": null
+        },
+        {
+          "strength": 0.55,
+          "evidence": "any",
+          "anchor_floor": 0.2,
+          "class": 2,
+          "classifier": null
+        }
+      ],
+      "recover": []
+    }
+  },
+  "transition-review": {
+    "cmma_transition_text_protect_only": {
+      "veto": [
+        {"anchor_floor": 0.0, "source": 0, "feature": "text_local", "minimum": 0.52},
+        {"anchor_floor": 0.0, "source": 0, "feature": "visual_audio", "minimum": 0.52},
+        {"anchor_floor": 0.0, "source": 2, "feature": "text_local", "minimum": 0.52}
+      ],
+      "recovery": []
+    },
+    "cmma_transition_review": {
+      "veto": [
+        {"anchor_floor": 0.0, "source": 0, "feature": "text_local", "minimum": 0.52},
+        {"anchor_floor": 0.0, "source": 0, "feature": "visual_audio", "minimum": 0.52},
+        {"anchor_floor": 0.0, "source": 2, "feature": "text_local", "minimum": 0.52}
+      ],
+      "recovery": [
+        {
+          "target": 0,
+          "gap": 0.42,
+          "widen": 0.0,
+          "strength": 0.4,
+          "evidence": "backed",
+          "counter": 0.38,
+          "fitting": {
+            "c": 0.025,
+            "groups": 94,
+            "fit_rows": 104,
+            "polar": 14,
+            "neutral": 90
+          },
+          "probability": 0.62,
+          "matched": false,
+          "mixed": true,
+          "first_floor": 0.0,
+          "classifier": {"coefficient_shape": [18], "intercept": -0.2753817616941607, "rows": 104}
+        },
+        {
+          "target": 2,
+          "gap": 0.25,
+          "widen": 0.4,
+          "strength": 0.12,
+          "evidence": "backed",
+          "counter": 0.38,
+          "fitting": {
+            "c": 2.0,
+            "groups": 101,
+            "fit_rows": 101,
+            "polar": 22,
+            "neutral": 79
+          },
+          "probability": 0.72,
+          "matched": true,
+          "mixed": false,
+          "first_floor": 0.05,
+          "classifier": {"coefficient_shape": [18], "intercept": -0.2775303242063714, "rows": 101}
+        }
+      ]
+    },
+    "cmma_transition_without_match": {
+      "veto": [
+        {"anchor_floor": 0.0, "source": 0, "feature": "text_local", "minimum": 0.52},
+        {"anchor_floor": 0.0, "source": 0, "feature": "visual_audio", "minimum": 0.52},
+        {"anchor_floor": 0.0, "source": 2, "feature": "text_local", "minimum": 0.52}
+      ],
+      "recovery": [
+        {
+          "target": 0,
+          "gap": 0.42,
+          "widen": 0.0,
+          "strength": 0.4,
+          "evidence": "backed",
+          "counter": 0.38,
+          "fitting": {
+            "c": 0.025,
+            "groups": 94,
+            "fit_rows": 104,
+            "polar": 14,
+            "neutral": 90
+          },
+          "probability": 0.62,
+          "matched": false,
+          "mixed": true,
+          "first_floor": 0.0,
+          "classifier": {"coefficient_shape": [18], "intercept": -0.2753817616941607, "rows": 104}
+        },
+        {
+          "target": 2,
+          "gap": 0.25,
+          "widen": 0.4,
+          "strength": 0.12,
+          "evidence": "backed",
+          "counter": 0.38,
+          "fitting": {
+            "c": 0.12,
+            "groups": 101,
+            "fit_rows": 109,
+            "polar": 19,
+            "neutral": 90
+          },
+          "probability": 0.72,
+          "matched": false,
+          "mixed": true,
+          "first_floor": 0.05,
+          "classifier": {"coefficient_shape": [18], "intercept": -0.29816032950481386, "rows": 109}
+        }
+      ]
+    }
+  }
+}

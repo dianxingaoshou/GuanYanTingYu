@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "scope": "historical_experiments_only",
+  "primary_fusion": "../fusion.json",
+  "reliability": {
+    "availability": {
+      "mode": "availability",
+      "ridge": 0.05,
+      "fit_dataset": "chsims",
+      "fit_role": "dev",
+      "feature_count": 4,
+      "weight_l2_norm": 0.37631094207527455
+    },
+    "counterfactual": {
+      "mode": "counterfactual",
+      "ridge": 0.05,
+      "fit_dataset": "chsims",
+      "fit_role": "dev",
+      "feature_count": 8,
+      "weight_l2_norm": 0.7643697290170757
+    },
+    "fixed_arbitration": {
+      "mode": "evidence_arbitration",
+      "fit_dataset": "chsims",
+      "fit_role": "dev",
+      "feature_count": 6,
+      "weight_l2_norm": 0.0
+    },
+    "global": {
+      "mode": "global",
+      "ridge": 0.05,
+      "fit_dataset": "chsims",
+      "fit_role": "dev",
+      "feature_count": 1,
+      "weight_l2_norm": 0.03691563266700569
+    },
+    "learned_arbitration": {
+      "mode": "evidence_arbitration",
+      "ridge": 0.05,
+      "fit_dataset": "chsims",
+      "fit_role": "dev",
+      "development_disagreements": 79,
+      "feature_count": 6,
+      "weight_l2_norm": 1.1019544997758168
+    },
+    "reliability": {
+      "mode": "reliability",
+      "ridge": 0.05,
+      "fit_dataset": "chsims",
+      "fit_role": "dev",
+      "feature_count": 7,
+      "weight_l2_norm": 0.6828729812592073
+    },
+    "quality": {
+      "mode": "quality_soft_gate",
+      "name": "soft_visual",
+      "strengths": {"audio": 0.1, "visual": 0.4, "text": 0.0},
+      "complete_guard": true
+    }
+  },
+  "dual_expert": {
+    "experts": {
+      "audio": {
+        "intercept": [0.7270395651049678, -0.9509028761335936, 0.22386331102862944],
+        "regularization": 0.22,
+        "training_examples": 392,
+        "input_dim": 18
+      },
+      "visual": {
+        "intercept": [0.2680152971717791, -0.7421954899531056, 0.4741801927813272],
+        "regularization": 0.08,
+        "training_examples": 292,
+        "input_dim": 18
+      }
+    },
+    "router": {
+      "family": "experts_only",
+      "intercept": [0.7357375986120305, 0.2559633213226637, -0.9917009199346923],
+      "min_expected_gain": 0.4,
+      "preserve_unanimous_neutral": true,
+      "input_dim": 17
+    },
+    "decision": "exploratory_failed_calibration"
+  },
+  "guards": {
+    "static": {
+      "ridge": 1.0,
+      "neutral_loss_cost": 3,
+      "mode": "static",
+      "intercept": 0.20168685251797497,
+      "decision": "exploratory_failed_calibration",
+      "probability_threshold": 0.67,
+      "input_dim": 4
+    },
+    "temporal": {
+      "ridge": 1.0,
+      "neutral_loss_cost": 3,
+      "mode": "temporal",
+      "intercept": 0.4299278393580124,
+      "decision": "exploratory_failed_calibration",
+      "probability_threshold": 0.67,
+      "input_dim": 7
+    },
+    "speaker_temporal": {
+      "mode": "temporal",
+      "intercept": 0.6007738497062924,
+      "decision": "exploratory_failed_calibration",
+      "probability_threshold": 0.67,
+      "acoustic_neutral_veto": true,
+      "input_dim": 7
+    },
+    "conflict-balanced-policy": {
+      "family": "additive",
+      "intercept": [0.7391527014572368, -0.4789430695627165, -0.26020963189451773],
+      "min_expected_gain": 0.08,
+      "decision": "exploratory_failed_calibration",
+      "input_dim": 17
+    },
+    "conflict-neutral-policy": {
+      "family": "conflict",
+      "intercept": [0.7233158582614853, -0.45940187023668344, -0.2639139880247993],
+      "min_expected_gain": 0.7,
+      "decision": "exploratory_failed_calibration",
+      "input_dim": 22
+    },
+    "conflict-policy-v2": {
+      "family": "conflict",
+      "intercept": [0.7233158582614853, -0.45940187023668344, -0.2639139880247993],
+      "min_expected_gain": 0.7,
+      "decision": "exploratory_failed_calibration",
+      "input_dim": 22
+    },
+    "conflict-policy": {
+      "family": "additive",
+      "intercept": [0.7391527014572368, -0.4789430695627165, -0.26020963189451773],
+      "min_expected_gain": 0.4,
+      "decision": "exploratory_failed_calibration",
+      "input_dim": 17
+    },
+    "temporal_recheck": {
+      "veto": {
+        "pattern": "all_windows",
+        "margin": 0.1,
+        "require_matching_face_window": true,
+        "max_face_margin_span": null
+      },
+      "recovery_margin": null,
+      "decision": "exploratory_failed_calibration"
+    },
+    "no-audio-assist": {"decision": "exploratory_failed_development", "direction": "neutral_only", "min_net_margin": 0.05},
+    "no-text-neutral-evidence": {
+      "intercept": -1.049822080973216,
+      "decision": "disabled_no_calibration_changes",
+      "probability_threshold": null,
+      "input_dim": 4
+    },
+    "stance-review": {"decision": "exploratory_failed_development", "neutral_log_odds_bonus": 1.0}
+  },
+  "text_visual_repair": {
+    "text": {
+      "n": 246,
+      "bias": [-0.04586322739312707, 0.01904990944520256, 0.026813317947925984],
+      "labels": {"positive": 96, "negative": 96, "neutral": 54},
+      "input_dim": 22
+    },
+    "visual": {
+      "n": 125,
+      "bias": [0.07995388390308644, -0.01627181488620358, -0.06368206901688271],
+      "labels": {"negative": 46, "neutral": 37, "positive": 42},
+      "input_dim": 32
+    }
+  },
+  "limited_review": {
+    "gain": {
+      "input_dim": 14,
+      "budget_fraction": 0.25,
+      "intercept": -0.17708333333333334,
+      "development_examples": 96,
+      "penalty": 12.0,
+      "streaming_thresholds": {"complete": 0.0, "no_audio": 0.007036693933114596, "no_text": 0.025977486645360814, "no_visual": 0.0}
+    },
+    "threshold": {
+      "review_budget_s": 1.5,
+      "mode": "net_benefit",
+      "target_fraction": 0.4,
+      "thresholds": {
+        "complete": -0.052430734256351454,
+        "no_visual": -0.03151661178209285,
+        "no_audio": -0.04981801771035215,
+        "no_text": -0.013785403218947057
+      },
+      "confidence": 0.9,
+      "margin": 0.35
+    },
+    "debias_v2": {
+      "strength": 1.0,
+      "guard": "evidence",
+      "override": {"require_same_evidence": true, "allow_refusal": true},
+      "dev_complete_min_delta": 0.03452380952380962,
+      "passes_development_gate": true,
+      "budget_seconds": 1.5,
+      "budget_fraction": 0.25,
+      "max_log_shift": 1.5
+    }
+  }
+}

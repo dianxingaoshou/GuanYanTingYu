@@ -1,0 +1,872 @@
+{
+  "schema": 1,
+  "scope": "historical_experiments_only",
+  "primary_T": "../heads.json",
+  "labels": ["negative", "neutral", "positive"],
+  "pilot_calibration": {
+    "teacher": {
+      "text": {
+        "C": 0.03,
+        "fitted": 252,
+        "class_weight": null,
+        "coefficient_shape": [3, 2],
+        "bias": [0.32236419313904563, -0.4530314299925696, 0.13066723685352355]
+      },
+      "audio": {
+        "C": 0.03,
+        "fitted": 256,
+        "class_weight": "balanced",
+        "coefficient_shape": [3, 2],
+        "bias": [0.02533347323045004, 0.021946561634521695, -0.04728003486497157]
+      },
+      "visual": {
+        "C": 3.0,
+        "fitted": 256,
+        "class_weight": null,
+        "coefficient_shape": [3, 2],
+        "bias": [0.4472547816118417, -0.31093783522882523, -0.1363169463830156]
+      },
+      "full": {
+        "C": 0.03,
+        "fitted": 256,
+        "class_weight": "balanced",
+        "coefficient_shape": [3, 2],
+        "bias": [0.039581535869254655, 0.09822451519184842, -0.13780605106110286]
+      }
+    },
+    "baseline": {
+      "text": {
+        "C": 1.0,
+        "fitted": 252,
+        "class_weight": null,
+        "coefficient_shape": [3, 2],
+        "bias": [0.21372716433044045, -0.20232907100288125, -0.011398093327559661]
+      },
+      "audio": {
+        "C": 0.3,
+        "fitted": 252,
+        "class_weight": null,
+        "coefficient_shape": [3, 2],
+        "bias": [0.35446606521862345, -0.5245914145368614, 0.17012534931823842]
+      },
+      "visual": {
+        "C": 1.0,
+        "fitted": 132,
+        "class_weight": null,
+        "coefficient_shape": [3, 2],
+        "bias": [0.6087105444646047, -0.42811900454015167, -0.18059153992445207]
+      },
+      "full": {
+        "C": 0.03,
+        "fitted": 255,
+        "class_weight": "balanced",
+        "coefficient_shape": [3, 2],
+        "bias": [0.1288517704131373, -0.12903232574297824, 0.00018055532984127945]
+      }
+    }
+  },
+  "cross-source-audio": {
+    "record_sha256": "980c8c2141e9e142e2cb6adc31024f1a12e7796e1ab8d7526f4f25d67d5da699",
+    "heads": {
+      "omni": {
+        "features": ["context", "acoustic"],
+        "C": 2.0,
+        "source_rank": 0,
+        "balance": 0.5,
+        "prior_correction": 0.0,
+        "temperature": 1.0846035532110305,
+        "fitted": 2722,
+        "coefficient_shape": [3, 6145],
+        "bias": [0.15241042979835934, -0.2570137363525915, 0.10460330655428182]
+      },
+      "encoder": {
+        "features": ["acoustic"],
+        "C": 2.0,
+        "source_rank": 16,
+        "balance": 0.5,
+        "prior_correction": 0.0,
+        "temperature": 0.6960269141568205,
+        "fitted": 2722,
+        "coefficient_shape": [3, 4097],
+        "bias": [0.20851575500614758, -0.30565394732605783, 0.09713819231935815]
+      },
+      "specialist": {
+        "features": ["speech", "expert_scores", "expert_quality"],
+        "C": 0.3,
+        "source_rank": 0,
+        "balance": 0.5,
+        "prior_correction": 0.5,
+        "temperature": 0.841091297789495,
+        "fitted": 2695,
+        "coefficient_shape": [3, 775],
+        "bias": [0.06727750952737746, -0.7214276669328867, -0.23229141222859528]
+      },
+      "joint": {
+        "features": ["context", "acoustic", "speech", "expert_scores", "expert_quality"],
+        "C": 0.3,
+        "source_rank": 0,
+        "balance": 1.0,
+        "prior_correction": 0.5,
+        "temperature": 0.8310596353935125,
+        "fitted": 2722,
+        "coefficient_shape": [3, 6920],
+        "bias": [-0.20489772752328203, -1.1020524051710618, -0.46926546377138456]
+      }
+    },
+    "policies": {"pure_omni": {"omni": 1.0}, "hybrid": {"joint": 0.55, "specialist": 0.45}}
+  },
+  "cross-source-visual": {
+    "record_sha256": "c237cc643f17991d108ed67b3df5e5039844e6605e930d929062259c2d8b0268",
+    "heads": {
+      "scene": {
+        "features": ["context", "frames"],
+        "C": 0.3,
+        "source_rank": 0,
+        "balance": 0.0,
+        "prior_correction": 0.0,
+        "temperature": 0.9480690595467869,
+        "fitted": 2722,
+        "coefficient_shape": [3, 6145],
+        "bias": [0.32142081546563067, -0.4290011767874801, 0.10758036132188206]
+      },
+      "face": {
+        "features": ["face_context", "face_frames"],
+        "C": 2.0,
+        "source_rank": 0,
+        "balance": 0.0,
+        "prior_correction": 0.0,
+        "temperature": 1.1243700383223227,
+        "fitted": 2147,
+        "coefficient_shape": [3, 6145],
+        "bias": [0.4198909622312616, -0.5775873963216623, 0.1576964340905043]
+      },
+      "specialist": {
+        "features": ["expert_scores", "expert_quality"],
+        "C": 2.0,
+        "source_rank": 0,
+        "balance": 0.0,
+        "prior_correction": 0.0,
+        "temperature": 1.0611253961789087,
+        "fitted": 1501,
+        "coefficient_shape": [3, 6],
+        "bias": [0.2765228566133965, -0.29683140413510367, 0.020308547521745053]
+      },
+      "joint": {
+        "features": ["context", "frames", "face_context", "face_frames", "expert_scores", "expert_quality"],
+        "C": 0.3,
+        "source_rank": 0,
+        "balance": 0.0,
+        "prior_correction": 0.0,
+        "temperature": 1.060039403010467,
+        "fitted": 2722,
+        "coefficient_shape": [3, 12296],
+        "bias": [0.34987542395883187, -0.45482314440878735, 0.10494772044998632]
+      }
+    },
+    "policies": {"pure_omni": {"scene": 0.35, "face": 0.65}, "hybrid": {"scene": 0.175, "face": 0.325, "specialist": 0.5}}
+  },
+  "omni-comparison-audio": {
+    "record_sha256": "fdaf1dbc83933e7f22dee162ec20d9a50269fc92f319ffad42262f01028831a9",
+    "heads": {
+      "desktop_matched": {
+        "features": ["audio_desk", "audio_speech", "audio_expert_scores", "audio_expert_quality"],
+        "C": 0.3,
+        "temperature": 0.8382051539800557,
+        "neutral_shift": 0.0,
+        "validation_neutral_floor": 17,
+        "coefficient_shape": [3, 779],
+        "bias": [0.3138684667000058, -0.3498300052168564, 0.03596153851684639]
+      },
+      "qwen": {
+        "features": ["audio_context", "audio_acoustic"],
+        "C": 0.3,
+        "temperature": 0.805435992875063,
+        "neutral_shift": 0.25,
+        "validation_neutral_floor": 17,
+        "coefficient_shape": [3, 6146],
+        "bias": [0.1860389014099059, -0.2871603128330508, 0.10112141142312402]
+      },
+      "minicpm": {
+        "features": ["audio_mini_middle", "audio_mini_native"],
+        "C": 0.3,
+        "temperature": 0.664499502719528,
+        "neutral_shift": 0.5,
+        "validation_neutral_floor": 17,
+        "coefficient_shape": [3, 4098],
+        "bias": [0.26491376487050594, -0.4097430543328988, 0.14482928946239004]
+      },
+      "qwen_and_desktop": {
+        "features": [
+          "audio_desk",
+          "audio_speech",
+          "audio_expert_scores",
+          "audio_expert_quality",
+          "audio_context",
+          "audio_acoustic"
+        ],
+        "C": 0.3,
+        "temperature": 0.845283483350794,
+        "neutral_shift": -0.25,
+        "validation_neutral_floor": 17,
+        "coefficient_shape": [3, 6925],
+        "bias": [0.39966130992957954, -0.5314088975852009, 0.13174758765560934]
+      },
+      "minicpm_and_desktop": {
+        "features": [
+          "audio_desk",
+          "audio_speech",
+          "audio_expert_scores",
+          "audio_expert_quality",
+          "audio_mini_middle",
+          "audio_mini_native"
+        ],
+        "C": 2.0,
+        "temperature": 1.1464299013158357,
+        "neutral_shift": -0.25,
+        "validation_neutral_floor": 17,
+        "coefficient_shape": [3, 4877],
+        "bias": [0.5088723652990897, -0.8693278303712006, 0.3604554650721008]
+      }
+    }
+  },
+  "omni-comparison-full": {
+    "record_sha256": "7b00a0bb6d5a935fad5873b21580dce6e6007bd3876405254178288ec92c6cfe",
+    "heads": {
+      "desktop_matched": {
+        "features": [
+          "text_desk",
+          "audio_desk",
+          "audio_speech",
+          "audio_expert_scores",
+          "audio_expert_quality",
+          "visual_desk",
+          "visual_expert_scores",
+          "visual_expert_quality"
+        ],
+        "C": 0.3,
+        "temperature": 1.2035644253362279,
+        "neutral_shift": 0.25,
+        "validation_neutral_floor": 32,
+        "coefficient_shape": [3, 792],
+        "bias": [0.3534954082096521, -0.7566790251053896, 0.40318361689577387]
+      },
+      "qwen": {
+        "features": [
+          "text_context",
+          "visual_context",
+          "visual_frames",
+          "visual_face_context",
+          "visual_face_frames",
+          "audio_context",
+          "audio_acoustic"
+        ],
+        "C": 0.3,
+        "temperature": 1.32539840215217,
+        "neutral_shift": 0.5,
+        "validation_neutral_floor": 32,
+        "coefficient_shape": [3, 20487],
+        "bias": [0.42392550304331383, -0.6081005465024776, 0.1841750434591889]
+      },
+      "qwen_and_desktop": {
+        "features": [
+          "text_desk",
+          "audio_desk",
+          "audio_speech",
+          "audio_expert_scores",
+          "audio_expert_quality",
+          "visual_desk",
+          "visual_expert_scores",
+          "visual_expert_quality",
+          "text_context",
+          "visual_context",
+          "visual_frames",
+          "visual_face_context",
+          "visual_face_frames",
+          "audio_context",
+          "audio_acoustic"
+        ],
+        "C": 0.3,
+        "temperature": 1.4888242052913732,
+        "neutral_shift": 0.5,
+        "validation_neutral_floor": 32,
+        "coefficient_shape": [3, 21279],
+        "bias": [0.4168349281396727, -0.5913633453968659, 0.17452841725725557]
+      },
+      "minicpm_audio_and_desktop": {
+        "features": [
+          "text_desk",
+          "audio_desk",
+          "audio_speech",
+          "audio_expert_scores",
+          "audio_expert_quality",
+          "visual_desk",
+          "visual_expert_scores",
+          "visual_expert_quality",
+          "text_context",
+          "visual_context",
+          "visual_frames",
+          "visual_face_context",
+          "visual_face_frames",
+          "audio_mini_middle",
+          "audio_mini_native"
+        ],
+        "C": 0.3,
+        "temperature": 1.4500995445717495,
+        "neutral_shift": 0.5,
+        "validation_neutral_floor": 32,
+        "coefficient_shape": [3, 19231],
+        "bias": [0.38764456257032254, -0.560595669172947, 0.17295110660267962]
+      }
+    }
+  },
+  "audio-factorized": {
+    "record_sha256": "1ced01f28486edf70856d0dc6adec8cbcd3ef69aaaf9a91f292a0fb9fd1ac562",
+    "heads": {
+      "direction": {
+        "features": ["context", "acoustic", "speech", "expert_scores", "expert_quality"],
+        "C": 2.0,
+        "source_power": 0.5,
+        "coefficient_shape": [6919],
+        "bias": -0.2700467057675032
+      },
+      "neutral": {
+        "features": ["speech", "expert_scores", "expert_quality"],
+        "C": 15.0,
+        "source_power": 0.0,
+        "coefficient_shape": [774],
+        "bias": -5.536809449480834
+      }
+    },
+    "choice": ["speech_and_omni", "speech", 0.75]
+  },
+  "teacher_supervision": {
+    "record_sha256": "15fcb7a479a729a956ad31518199fd6fea776b7c1f8a48eb82b5790799068ecc",
+    "heads": {
+      "text": {
+        "desktop_calibrated": {
+          "features": ["scores"],
+          "C": 0.1,
+          "temperature": 0.9903235412168082,
+          "fitted": 2688,
+          "balance_exponent": 0.5,
+          "coefficient_shape": [3, 2],
+          "intercept": [0.09446921626279077, -0.0781264000645881, -0.016342816198202447]
+        },
+        "omni_calibrated": {
+          "features": ["scores"],
+          "C": 0.1,
+          "temperature": 1.150410624925732,
+          "fitted": 2695,
+          "balance_exponent": 0.0,
+          "coefficient_shape": [3, 2],
+          "intercept": [0.2589228613338202, -0.4114095853300464, 0.15248672399622476]
+        },
+        "omni_selected": {
+          "features": ["scores", "context"],
+          "C": 10.0,
+          "temperature": 1.2508615298031862,
+          "fitted": 2695,
+          "balance_exponent": 0.5,
+          "coefficient_shape": [3, 2050],
+          "intercept": [0.07657389862902846, -0.20229706746307838, 0.12572316883443763]
+        }
+      },
+      "audio": {
+        "desktop_calibrated": {
+          "features": ["scores"],
+          "C": 1.0,
+          "temperature": 0.9029949425314214,
+          "fitted": 2695,
+          "balance_exponent": 0.0,
+          "coefficient_shape": [3, 2],
+          "intercept": [0.39945098555618375, -0.6407456336970714, 0.24129464814084703]
+        },
+        "omni_calibrated": {
+          "features": ["scores"],
+          "C": 0.1,
+          "temperature": 0.92283354455949,
+          "fitted": 2722,
+          "balance_exponent": 0.5,
+          "coefficient_shape": [3, 2],
+          "intercept": [0.1494158114680052, -0.18722488283493433, 0.03780907136693545]
+        },
+        "omni_selected": {
+          "features": ["context", "acoustic"],
+          "C": 1.0,
+          "temperature": 0.9773131550328128,
+          "fitted": 2722,
+          "balance_exponent": 1.0,
+          "coefficient_shape": [3, 6145],
+          "intercept": [0.012736276377280642, -0.04133559388988113, 0.02859931751257738]
+        },
+        "desktop_acoustic": {
+          "features": ["scores", "speech"],
+          "C": 10.0,
+          "temperature": 0.9825143788687842,
+          "fitted": 2695,
+          "balance_exponent": 0.0,
+          "coefficient_shape": [3, 771],
+          "intercept": [0.33016672594151286, -0.5485999389829325, 0.21843321304143254]
+        }
+      },
+      "visual": {
+        "desktop_calibrated": {
+          "features": ["scores"],
+          "C": 1.0,
+          "temperature": 0.9334500768647584,
+          "fitted": 1430,
+          "balance_exponent": 0.0,
+          "coefficient_shape": [3, 2],
+          "intercept": [0.537671462635078, -0.5704982928747278, 0.03282683023966399]
+        },
+        "omni_calibrated": {
+          "features": ["scores"],
+          "C": 0.1,
+          "temperature": 0.9940369652202182,
+          "fitted": 2722,
+          "balance_exponent": 1.0,
+          "coefficient_shape": [3, 2],
+          "intercept": [0.0009396907387732683, 0.06896297457969763, -0.06990266531846778]
+        },
+        "omni_selected": {
+          "features": ["context", "frames"],
+          "C": 1.0,
+          "temperature": 1.0218922390022418,
+          "fitted": 2722,
+          "balance_exponent": 0.5,
+          "coefficient_shape": [3, 6145],
+          "intercept": [0.23424925986095207, -0.30777369752520506, 0.07352443766423501]
+        }
+      },
+      "full": {
+        "desktop_calibrated": {
+          "features": ["scores"],
+          "C": 1.0,
+          "temperature": 0.990569862469577,
+          "fitted": 2710,
+          "balance_exponent": 0.5,
+          "coefficient_shape": [3, 2],
+          "intercept": [0.29559290002423105, -0.40077043782361654, 0.10517753779939137]
+        },
+        "omni_calibrated": {
+          "features": ["scores"],
+          "C": 0.1,
+          "temperature": 0.9991028010665548,
+          "fitted": 2722,
+          "balance_exponent": 1.0,
+          "coefficient_shape": [3, 2],
+          "intercept": [-0.08540022671621655, 0.26000935690766513, -0.17460913019144986]
+        },
+        "omni_selected": {
+          "features": ["context", "acoustic", "frames"],
+          "C": 1.0,
+          "temperature": 1.0932719715589725,
+          "fitted": 2722,
+          "balance_exponent": 0.5,
+          "coefficient_shape": [3, 10242],
+          "intercept": [0.25526557064664707, -0.378580371229894, 0.12331480058316849]
+        }
+      }
+    }
+  },
+  "teacher_refinement": {
+    "record_sha256": "8ae3bfe3199bd2c25348ebd69a602324cd66d45162d0544581bdda2af0f6d4db",
+    "mask_bits": {"text": 1, "audio": 2, "visual": 4},
+    "masks": {
+      "1": {
+        "heads": {
+          "qwen": {
+            "temperature": 0.34214804978193963,
+            "neutral_offset": 0.25,
+            "kernel_weight": 0.5,
+            "neutral_conflict_bonus": 0.7,
+            "strength": 1.0,
+            "feature_width": 2050,
+            "coefficient_shape": [2244, 3],
+            "anchors": 192,
+            "gamma": 0.25,
+            "bias": [0.4598369896411896, 0.16339947283267975, 0.37676742672920227]
+          },
+          "desktop": {
+            "temperature": 0.34073985010108854,
+            "neutral_offset": 0.75,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 2,
+            "coefficient_shape": [195, 3],
+            "anchors": 192,
+            "gamma": 0.5,
+            "bias": [0.46917882561683655, 0.13230033218860626, 0.39852166175842285]
+          },
+          "mini_hybrid": {
+            "temperature": 0.3198967547297637,
+            "neutral_offset": 0.5,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 2050,
+            "coefficient_shape": [2244, 3],
+            "anchors": 192,
+            "gamma": 0.25,
+            "bias": [0.49171197414398193, 0.15263473987579346, 0.35565638542175293]
+          }
+        },
+        "audio_blend": {"mini_share": 0.0, "when_uncertain": false},
+        "correction": {"proposal": "balanced", "max_margin": 0.025}
+      },
+      "2": {
+        "heads": {
+          "qwen": {
+            "temperature": 0.2354182792523504,
+            "neutral_offset": 0.0,
+            "kernel_weight": 0.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 6919,
+            "coefficient_shape": [7117, 3],
+            "anchors": 192,
+            "gamma": 0.0833333358168602,
+            "bias": [0.49746173620224, 0.11667338013648987, 0.3858659565448761]
+          },
+          "desktop": {
+            "temperature": 0.30556284818874896,
+            "neutral_offset": 0.75,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 1.0,
+            "feature_width": 775,
+            "coefficient_shape": [971, 3],
+            "anchors": 192,
+            "gamma": 0.125,
+            "bias": [0.440258651971817, 0.17478066682815552, 0.38495928049087524]
+          },
+          "mini_hybrid": {
+            "temperature": 0.24738162402727773,
+            "neutral_offset": 1.0,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 4871,
+            "coefficient_shape": [5069, 3],
+            "anchors": 192,
+            "gamma": 0.0833333358168602,
+            "bias": [0.5227954387664795, 0.09816437214612961, 0.3790404498577118]
+          }
+        },
+        "audio_blend": {"mini_share": 0.15, "when_uncertain": true},
+        "correction": {"proposal": "previous", "max_margin": 0.0}
+      },
+      "3": {
+        "heads": {
+          "qwen": {
+            "temperature": 0.26544444660372746,
+            "neutral_offset": 0.25,
+            "kernel_weight": 0.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 8969,
+            "coefficient_shape": [9169, 3],
+            "anchors": 192,
+            "gamma": 0.0625,
+            "bias": [0.5120026469230652, 0.1981392800807953, 0.28985780477523804]
+          },
+          "desktop": {
+            "temperature": 0.29987067260347583,
+            "neutral_offset": 0.5,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 1.0,
+            "feature_width": 777,
+            "coefficient_shape": [974, 3],
+            "anchors": 192,
+            "gamma": 0.10000000149011612,
+            "bias": [0.602240800857544, 0.19818544387817383, 0.19957686960697174]
+          },
+          "mini_hybrid": {
+            "temperature": 0.2675519115303864,
+            "neutral_offset": 0.75,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 6921,
+            "coefficient_shape": [7121, 3],
+            "anchors": 192,
+            "gamma": 0.0625,
+            "bias": [0.5352309942245483, 0.18938925862312317, 0.2753791809082031]
+          }
+        },
+        "audio_blend": {"mini_share": 0.3, "when_uncertain": true},
+        "correction": {"proposal": "previous", "max_margin": 0.0}
+      },
+      "4": {
+        "heads": {
+          "qwen": {
+            "temperature": 0.4250625011673704,
+            "neutral_offset": 0.25,
+            "kernel_weight": 0.25,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 1.0,
+            "feature_width": 12295,
+            "coefficient_shape": [12494, 3],
+            "anchors": 192,
+            "gamma": 0.0714285746216774,
+            "bias": [0.48384222388267517, 0.11597178876399994, 0.4001789391040802]
+          },
+          "desktop": {
+            "temperature": 0.2750034384303597,
+            "neutral_offset": 0.75,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 1.0,
+            "feature_width": 7,
+            "coefficient_shape": [202, 3],
+            "anchors": 192,
+            "gamma": 0.1666666716337204,
+            "bias": [0.43162795901298523, 0.2161371409893036, 0.3522331416606903]
+          },
+          "mini_hybrid": {
+            "temperature": 0.295479306742569,
+            "neutral_offset": 1.0,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 12295,
+            "coefficient_shape": [12494, 3],
+            "anchors": 192,
+            "gamma": 0.0714285746216774,
+            "bias": [0.4365943968296051, 0.1270148605108261, 0.43639224767684937]
+          }
+        },
+        "audio_blend": {"mini_share": 0.0, "when_uncertain": false},
+        "correction": {"proposal": "balanced", "max_margin": 0.025}
+      },
+      "5": {
+        "heads": {
+          "qwen": {
+            "temperature": 0.3020012268219014,
+            "neutral_offset": 0.0,
+            "kernel_weight": 0.25,
+            "neutral_conflict_bonus": 0.7,
+            "strength": 1.0,
+            "feature_width": 14345,
+            "coefficient_shape": [14546, 3],
+            "anchors": 192,
+            "gamma": 0.0555555559694767,
+            "bias": [0.6412704586982727, 0.1995558887720108, 0.15917375683784485]
+          },
+          "desktop": {
+            "temperature": 0.2810456857138775,
+            "neutral_offset": 0.5,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 9,
+            "coefficient_shape": [205, 3],
+            "anchors": 192,
+            "gamma": 0.125,
+            "bias": [0.5368266701698303, 0.14469414949417114, 0.31847989559173584]
+          },
+          "mini_hybrid": {
+            "temperature": 0.2565823811858711,
+            "neutral_offset": 1.0,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 14345,
+            "coefficient_shape": [14546, 3],
+            "anchors": 192,
+            "gamma": 0.0555555559694767,
+            "bias": [0.5176962614059448, 0.18586303293704987, 0.29643958806991577]
+          }
+        },
+        "audio_blend": {"mini_share": 0.0, "when_uncertain": false},
+        "correction": {"proposal": "balanced", "max_margin": 0.05}
+      },
+      "6": {
+        "heads": {
+          "qwen": {
+            "temperature": 0.23586837184780396,
+            "neutral_offset": 0.0,
+            "kernel_weight": 0.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 19214,
+            "coefficient_shape": [19419, 3],
+            "anchors": 192,
+            "gamma": 0.03846153989434242,
+            "bias": [0.47109872102737427, 0.13368478417396545, 0.39521852135658264]
+          },
+          "desktop": {
+            "temperature": 0.2816216558046368,
+            "neutral_offset": 0.75,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 1.0,
+            "feature_width": 782,
+            "coefficient_shape": [981, 3],
+            "anchors": 192,
+            "gamma": 0.0714285746216774,
+            "bias": [0.5686579942703247, 0.062408603727817535, 0.3689400553703308]
+          },
+          "mini_hybrid": {
+            "temperature": 0.25524778861398373,
+            "neutral_offset": 1.0,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 17166,
+            "coefficient_shape": [17371, 3],
+            "anchors": 192,
+            "gamma": 0.03846153989434242,
+            "bias": [0.5172052383422852, 0.0983763188123703, 0.38441944122314453]
+          }
+        },
+        "audio_blend": {"mini_share": 0.0, "when_uncertain": false},
+        "correction": {"proposal": "previous", "max_margin": 0.0}
+      },
+      "7": {
+        "heads": {
+          "qwen": {
+            "temperature": 0.24759906875022675,
+            "neutral_offset": 0.25,
+            "kernel_weight": 0.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 21264,
+            "coefficient_shape": [21471, 3],
+            "anchors": 192,
+            "gamma": 0.03333333507180214,
+            "bias": [0.4958401620388031, 0.1345057636499405, 0.36965271830558777]
+          },
+          "desktop": {
+            "temperature": 0.268364664162505,
+            "neutral_offset": 0.5,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 5.0,
+            "feature_width": 784,
+            "coefficient_shape": [984, 3],
+            "anchors": 192,
+            "gamma": 0.0625,
+            "bias": [0.7073221802711487, 0.035213321447372437, 0.25745970010757446]
+          },
+          "mini_hybrid": {
+            "temperature": 0.25132327116426695,
+            "neutral_offset": 0.5,
+            "kernel_weight": 1.0,
+            "neutral_conflict_bonus": 0.0,
+            "strength": 20.0,
+            "feature_width": 19216,
+            "coefficient_shape": [19423, 3],
+            "anchors": 192,
+            "gamma": 0.03333333507180214,
+            "bias": [0.5406078696250916, 0.12936507165431976, 0.33002418279647827]
+          }
+        },
+        "audio_blend": {"mini_share": 0.0, "when_uncertain": false},
+        "correction": {"proposal": "previous", "max_margin": 0.0}
+      }
+    }
+  },
+  "timeline_fusion": {
+    "record_sha256": "4a48f6de62f605ff592dedf43358d9a10e72b966f4ef3fbeb439821e3c814cd2",
+    "specialists": {
+      "text": {
+        "features": ["text_context", "text_embedding", "text_desk"],
+        "C": 0.75,
+        "temperature": 1.0,
+        "neutral_shift": 0.0,
+        "training_rows": 5378,
+        "coefficient_shape": [3, 3077],
+        "bias": [0.6345750836524842, -0.6572443180712445, 0.02266923441873549]
+      },
+      "audio": {
+        "features": ["audio_context", "audio_acoustic", "audio_speech", "audio_expert_scores", "audio_desk"],
+        "C": 0.75,
+        "temperature": 1.0,
+        "neutral_shift": 0.0,
+        "training_rows": 5444,
+        "coefficient_shape": [3, 6921],
+        "bias": [0.35308774805381976, -0.5640371311697584, 0.21094938311593248]
+      },
+      "window_text": {
+        "features": ["text_embedding"],
+        "C": 0.75,
+        "temperature": 1.0,
+        "neutral_shift": 0.0,
+        "training_rows": 5313,
+        "coefficient_shape": [3, 1025],
+        "bias": [0.21324908412582186, -0.3155696912141425, 0.10232060708856695]
+      },
+      "window_audio": {
+        "features": ["audio_speech"],
+        "C": 0.75,
+        "temperature": 1.0,
+        "neutral_shift": 0.0,
+        "training_rows": 5370,
+        "coefficient_shape": [3, 769],
+        "bias": [0.22672956811645842, -0.4152082096353326, 0.1884786415189154]
+      },
+      "window_visual": {
+        "features": ["visual_frames"],
+        "C": 0.75,
+        "temperature": 1.0,
+        "neutral_shift": 0.0,
+        "training_rows": 5444,
+        "coefficient_shape": [3, 4097],
+        "bias": [0.27399799545795367, -0.36468883436627786, 0.09069083890840197]
+      }
+    },
+    "policies": {
+      "no_visual": {"penalty": 0.015, "share": 0.25, "neutral_offset": -0.2, "input_dim": 17},
+      "synchronous_gap": {"penalty": 0.015, "share": 0.75, "neutral_offset": 0.4, "input_dim": 10}
+    }
+  },
+  "audio_prior": {
+    "classes": ["negative", "neutral", "positive"],
+    "training_counts": [1241, 453, 1028],
+    "correction": [-0.7854493980068042, -1.7932300577283773, -0.9737517371963009],
+    "temperature": {
+      "omni": 1.7978244177484919,
+      "desktop_scores": 1.4017378517361818,
+      "desktop_embedding": 1.4360648624584,
+      "omni_prior": 1.2653392533687637
+    },
+    "weights": {"omni_prior": 1.0}
+  },
+  "audio_review": {
+    "temperature": {"baseline": 0.9029949425314214, "teacher": 1.2653392533687637},
+    "thresholds": [0.55, 1.0, 0.75],
+    "protected_thresholds": [0.55, 1.0, 0.75]
+  },
+  "upstream_comparison_configs": {
+    "MiniCPM-o-4_5": {
+      "config_sha256": "b0c03cf9f0cfc1178ade50e4ba62727ca7a77aa6a6a71eda6668d8f289e96c1d",
+      "architectures": ["MiniCPMO"],
+      "model_type": "minicpmo",
+      "hidden_size": 4096,
+      "num_attention_heads": 32,
+      "num_hidden_layers": 36,
+      "vocab_size": 151748,
+      "intermediate_size": 12288,
+      "torch_dtype": "bfloat16",
+      "num_key_value_heads": 8,
+      "audio_config": {"num_hidden_layers": 24, "d_model": 1024, "encoder_layers": 24},
+      "vision_config": {"hidden_size": 1152, "num_attention_heads": 16, "num_hidden_layers": 27}
+    },
+    "emotion2vec_plus_large": {
+      "config_sha256": "f4fa0eb82cc78bfebb43c56d68791afb01788085a18897d20999af7bc45d51d3",
+      "model": "Emotion2vec",
+      "model_conf": {
+        "depth": 8,
+        "num_heads": 16,
+        "embed_dim": 1024,
+        "mlp_ratio": 4.0,
+        "average_top_k_layers": 16,
+        "encoder_dropout": 0.1,
+        "attention_dropout": 0.1
+      }
+    }
+  }
+}
